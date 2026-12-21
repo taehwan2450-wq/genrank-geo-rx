@@ -95,7 +95,9 @@ npx tsc --noEmit && npm run lint && npm run build   # ✓ 정적 84페이지 (/p
 GENRANK_API_KEY=… node projects/genrank-geo-rx-research/verify6.mjs   # 106/106 ✓ (verify6_out.json)
 node projects/genrank-geo-rx-research/e2e6.mjs                        # Playwright 79/79 ✓ · 콘솔 에러 0 (e2e6_out.json)
 ```
-- 홈 394,634B · `genrank.com/ko-kr/` 링크 86개 · 지도 링크 9개(3 역설×3) · 상태 바 필수 문구 6종 SSR · `/play/` 22개 정적 페이지·`sitemap.xml` 56 URL · verify6 **106/106** · e2e6 **79/79**(첫 화면 상태 바·퀴즈 폴드 안·정답 공개·지도 링크 3·결과 카드·확률 계산 33%·링크 복사·PNG `/api/og` 200·`.ics` 다운로드 `DTSTART 20261228T090000`·업종 전환·오류/빈 상태 주입·도전장 페이지 `?c=1` 카드 전환·새 측정 주차 배지 + 다시 채점·모바일 390×844 오버플로 0·터치 44px+·콘솔 에러 0).
+- 홈 394,634B(로컬) / **394,934B(배포)** · `genrank.com/ko-kr/` 링크 86개 · 지도 링크 9개(3 역설×3) · 상태 바 필수 문구 6종 SSR · `/play/` 22개 정적 페이지·`sitemap.xml` 56 URL · verify6 **106/106** · e2e6 **79/79**(첫 화면 상태 바·퀴즈 폴드 안·정답 공개·지도 링크 3·결과 카드·확률 계산 33%·링크 복사·PNG `/api/og` 200·`.ics` 다운로드 `DTSTART 20261228T090000`·업종 전환·오류/빈 상태 주입·도전장 페이지 `?c=1` 카드 전환·새 측정 주차 배지 + 다시 채점·모바일 390×844 오버플로 0·터치 44px+·콘솔 에러 0).
+- **배포 라이브 자가 점검(v9, `livecheck9.mjs` → `livecheck9_out.json`, 2026-12-22 08:14 KST)**: 배포 홈 200 · **394,934B < 400,000** · title `GEO Patch Studio — 일일 AI 인용 블라인드 문장 게임 & 도전장 | GenRank` · desc 128자 · `/play/` 4개 업종 200·title `“{질문}” AI 인용 감별 도전장 — 3지선다 | GEO Patch Studio`·desc 136~145자·canonical·`og:image` 200 `image/png` · 없는 도전장 슬러그 404 · `sitemap.xml` 56 URL(`/play/` 22) · `/api/genrank/freshness` 200 · `/api/genrank/patch` 200 · **자가 URL 크롤 100/100**(13항목 전부 통과 · 본문 **26,886자** · JSON-LD `WebSite·WebApplication·Offer·Organization·FAQPage(5문항)` · H1 `AI가 실제로 인용한 문장, 맞혀 보세요`). 자가 크롤 결과 원본: `projects/genrank-geo-rx-research/v9/audit-prod-v9.json`.
+- **커밋·배포**: `b09d75a` (v9 기능·스크린샷·README) → GitHub main 푸시 `7d32344..b09d75a` → Vercel 자동 배포 확인.
 
 ## 서버 API 호출 경로 (상세)
 
