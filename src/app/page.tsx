@@ -1,74 +1,76 @@
 import type { Metadata } from "next";
-import DiagnosisApp, { type LatestWeek } from "@/components/DiagnosisApp";
-import LandingExamplePreview from "@/components/LandingExamplePreview";
-import { SAMPLE_BUNDLES } from "@/data/samples";
-import { buildExamplePayload } from "@/lib/exampleData";
-import { ogImageMeta } from "@/lib/og";
-import { PLAY_CATEGORIES, buildPlayData } from "@/lib/play";
-import { measurementWeek } from "@/lib/week";
-import { summarizeWeeklyChange } from "@/lib/weekly";
+import { Suspense } from "react";
+import { BubbleBoardView, EmptyBoard } from "@/components/bubble/BubbleBoardView";
+import { CATEGORY_TABS, DEFAULT_CATEGORY, getBubbleBoard, getCrossCategory } from "@/lib/bubble";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const examplePayload = await buildExamplePayload("services-health-dental");
-  const week = measurementWeek(examplePayload?.diagnosis.meta.weekStart ?? "2026-12-20");
-  const scoreLine = examplePayload ? `${examplePayload.patch.score.total}점 → 패치 후 ${examplePayload.patch.simulation.after.total}점` : "초안 채점 → 패치";
-  const title = "GEO Patch Studio — 일일 AI 인용 블라인드 문장 게임 & 도전장 | GenRank";
-  const description =
-    "2026-52주 GenRank 실측 AI 답변으로 AI가 실제로 인용한 문장을 맞히는 일일 3지선다 문장 게임. 풀면 내 감별 점수 카드·친구 도전장·지도·재측정 .ics와 실측 역설 3종이 열립니다. 출처: GenRank.com";
-  const ogParams = {
-    title: "AI가 실제로 인용한 문장, 맞혀 보세요",
-    sub: "2026-52주 GenRank 실측 AI 답변 발췌로 바로 푸는 일일 블라인드 문장 게임. 정답을 고르면 내 점수 카드와 친구에게 보낼 도전장이 열립니다.",
-    badge: `치과 예시 ${scoreLine}`,
-    kicker: "일일 AI 인용 문장 게임 · GEO Patch Studio",
-    foot: `데이터 출처: GenRank.com · 측정 주차 ${week?.short ?? "–"}`,
-  };
-  return {
-    title,
-    description,
-    alternates: { canonical: "/" },
-    openGraph: { title: "AI가 실제로 인용한 문장, 맞혀 보세요 — GEO Patch Studio", description, type: "website", locale: "ko_KR", url: "/", images: ogImageMeta(ogParams) },
-    twitter: { card: "summary_large_image", title: "AI가 실제로 인용한 문장, 맞혀 보세요", description, images: ogImageMeta(ogParams).map((img) => img.url) },
-  };
-}
+const TITLE = "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳 | GenRank 2027";
 
-/** 예시 스냅샷에 기록된 최신 GenRank 측정 주차(week_start)를 화면 상단 표기에 사용한다. */
-function latestKnownWeek(): LatestWeek | null {
-  const weekStarts = Object.values(SAMPLE_BUNDLES)
-    .map((bundle) => bundle.rankings?.week_start ?? bundle.matrix?.meta?.week_start ?? "")
-    .filter(Boolean)
-    .sort();
-  const latest = weekStarts[weekStarts.length - 1];
-  const week = measurementWeek(latest);
-  if (!week) return null;
-  return {
-    weekStart: week.weekStart,
-    isoLabel: week.isoLabel,
-    basisDate: week.basisDate,
-    rangeLabel: week.rangeLabel,
-    short: week.short,
-    full: week.full,
-  };
-}
+export const metadata: Metadata = {
+  title: TITLE,
+  description:
+    "GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조해 AI만 미는 거품과 AI가 놓친 진짜 인기(보석)를 찾는 판독기. 트로트·K-Pop·K-드라마·한국 영화·산·암호화폐·기업·순문학 8개 업종. 출처: GenRank.com × Wikimedia Pageviews API",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: TITLE,
+    description:
+      "AI가 1위라던 것, 사람들은 얼마나 찾았을까? 한국어 위키백과 최근 30일 실제 조회수와 GenRank AI 6곳 추천 순위를 정면 대조한 영수증.",
+    type: "website",
+    locale: "ko_KR",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: "한국어 위키 30일 실제 조회수 vs GenRank AI 6곳 추천 순위 — AI 거품과 놓친 보석을 찾는 판독기.",
+  },
+};
 
-export default async function Home() {
-  // 첫 화면(서버 렌더 HTML)에 실제 블라인드 퀴즈 카드와 실측 역설 3종이 바로 보이도록 치과 예시를 계산한다.
-  const examplePayload = await buildExamplePayload("services-health-dental");
-  const play = await buildPlayData("services-health-dental");
-  // 첫 HTML(RSC payload)을 400KB 아래로 유지하려고 초기 렌더에는 퀴즈 카드 1개만 싣는다(발췌도 짧게).
-  // 하이드레이션 직후 PlayGround가 /api/genrank/play 로 전체 카드(8개)를 채우고, 업종 탭 전환도 같은 API를 쓴다.
-  const initialPlay = {
-    ...play,
-    // HTML 예산: 첫 카드의 발췌는 100자만 싣고, 하이드레이션 뒤 전체 카드(320자 발췌 8개)로 교체된다.
-    quiz: play.quiz.slice(0, 1).map((card) => ({ ...card, excerpt: card.excerpt.slice(0, 100) })),
-    totalQuizCards: play.quiz.length,
-  };
+function BoardSkeleton() {
   return (
-    <DiagnosisApp
-      latestWeek={latestKnownWeek()}
-      weeklySummary={examplePayload ? summarizeWeeklyChange(examplePayload.diagnosis) : null}
-      exampleSlot={examplePayload ? <LandingExamplePreview payload={examplePayload} /> : null}
-      initialPlay={initialPlay}
-      playCategories={PLAY_CATEGORIES}
-    />
+    <div className="min-h-screen text-stone-900" role="status" aria-live="polite">
+      <header className="border-b border-stone-100/15 bg-stone-900 text-stone-100">
+        <div className="mx-auto flex h-11 max-w-6xl items-center gap-2.5 px-4 sm:h-12 sm:px-6">
+          <span className="flex h-7 w-7 items-center justify-center border border-stone-100/60 font-mono text-[10px] font-black">BD</span>
+          <span className="display-serif text-[15px] font-black sm:text-[17px]">AI 거품 판독기</span>
+        </div>
+      </header>
+      <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+        <div className="h-8 w-4/5 max-w-xl animate-pulse bg-stone-900/10" />
+        <div className="mt-3 h-4 w-full max-w-2xl animate-pulse bg-stone-900/10" />
+        <div className="mt-4 flex gap-1.5">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-11 w-20 animate-pulse border border-stone-900/10 bg-stone-900/5" />
+          ))}
+        </div>
+        <div className="mt-3 grid gap-2.5 md:grid-cols-2 md:gap-4">
+          <div className="h-56 animate-pulse border border-stone-900/10 bg-[#fbf9f3]" />
+          <div className="h-56 animate-pulse border border-stone-900/10 bg-[#fbf9f3]" />
+        </div>
+        <p className="mt-5 font-mono text-[10px] text-stone-500">
+          GenRank AI 순위와 Wikimedia 최근 30일 위키 조회수를 대조하고 있습니다. 잠시만 기다려 주세요.
+        </p>
+      </div>
+    </div>
   );
 }
+
+async function HomeBoard({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
+  const sp = await searchParams;
+  const raw = Array.isArray(sp.c) ? sp.c[0] : sp.c;
+  const requested = (raw ?? "").trim();
+  if (requested && !CATEGORY_TABS.some((c) => c.key === requested)) {
+    return <EmptyBoard requestedKey={requested} />;
+  }
+  const board = await getBubbleBoard(requested || DEFAULT_CATEGORY);
+  if (!board) return <EmptyBoard requestedKey={requested} />;
+  return <BubbleBoardView board={board} activeKey={board.category.key} cross={getCrossCategory()} />;
+}
+
+export default function Home({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
+  return (
+    <Suspense fallback={<BoardSkeleton />}>
+      <HomeBoard searchParams={searchParams} />
+    </Suspense>
+  );
+}
+

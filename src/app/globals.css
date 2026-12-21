@@ -6,6 +6,12 @@
   --ink: #1c1917;
   --accent: #c2410c;
   --foreground: #1c1917;
+  /* AI 거품 판독기 — 종이·잉크 + 적/청 한 쌍만 쓴다 */
+  --bubble: #b3261e;
+  --bubble-soft: #f6dcd8;
+  --gem: #1d4ed8;
+  --gem-soft: #dbe4fb;
+  --stone-muted: #78716c;
 }
 
 @theme inline {
