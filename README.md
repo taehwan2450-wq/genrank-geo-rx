@@ -4,6 +4,9 @@
 > 단순 순위표가 아닌, GenRank.com 공개 API v2 데이터를 규칙 기반으로 분석해 **오늘 바로 실행할 GEO(Generative Engine Optimization) 액션 플랜**을 만들어 주는 웹앱입니다.
 > 데이터 출처: **GenRank.com** (https://www.genrank.com)
 
+- **배포 URL:** https://genrank-geo-rx.vercel.app
+- **GitHub:** https://github.com/taehwan2450-wq/genrank-geo-rx (Public)
+
 ![홈 화면](docs/screenshots/home.png)
 
 ## 이 앱이 하는 일
@@ -110,10 +113,18 @@ src/
     samples/*.json                    # 예시 4개 업종 실측 응답 스냅샷
 ```
 
+## 배포 (Vercel)
+
+- Vercel 프로젝트 `genrank-geo-rx` (team `dddd-9eb6`)가 GitHub `main` 브랜치와 연결되어 있으며, `main`에 푸시할 때마다 자동으로 프로덕션 배포됩니다.
+- 환경변수 `GENRANK_API_KEY`는 Vercel 프로젝트의 **Production / Preview** 환경에 `Sensitive` 타입으로 등록되어 있으며, 이 저장소에는 값이 없습니다.
+- 이 저장소를 다른 Vercel 계정으로 직접 배포하려면: `vercel.com/new`에서 저장소 Import → Environment Variables에 `GENRANK_API_KEY` 입력 → Deploy.
+- 2026-12-21 배포 후 `https://genrank-geo-rx.vercel.app`에서 예시 스냅샷 진단·실시간 API 진단(임플란트/오스템임플란트)·모바일 화면·리포트 복사를 Playwright로 검증했고 콘솔 에러 0건이었습니다.
+
 ## 검증
 
 - `npm run build` 통과, `tsc --noEmit`·`eslint` 경고 0
 - 로컬 프로덕션 서버(`next start`)에서 Playwright로 홈 → 예시 진단 → 리포트/FAQ 클립보드 복사 → 공유 링크 재진입 → 실시간 API 진단(임플란트·오스템임플란트) → 미순위 브랜드 진단 → 모바일 뷰까지 E2E 확인, 콘솔 에러 0
+- 배포 URL(`https://genrank-geo-rx.vercel.app`)에서도 동일하게 예시 진단·실시간 진단·모바일 뷰·리포트 복사를 검증
 - 스크린샷: `docs/screenshots/`
 
 ## 데이터 출처 및 고지
