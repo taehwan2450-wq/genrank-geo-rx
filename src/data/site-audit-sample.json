@@ -4,38 +4,46 @@
   "finalUrl": "https://genrank-geo-rx.vercel.app/",
   "host": "genrank-geo-rx.vercel.app",
   "status": 200,
-  "fetchedAt": "2026-12-21T10:26:50.126Z",
-  "elapsedMs": 99,
-  "bytes": 72322,
+  "fetchedAt": "2026-12-21T10:33:39.854Z",
+  "elapsedMs": 117,
+  "bytes": 187645,
   "contentType": "text/html; charset=utf-8",
   "error": null,
   "title": "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   "titleLength": 51,
-  "metaDescription": "홈페이지·블로그 글을 발행하기 직전, 소상공인·웹제작자·마케터가 여는 AI 인용 패치 스튜디오. 업종과 초안을 붙여넣으면 GenRank.com의 실제 AI 질문·실제 인용 출처와 대조해 AI 인용 적합도를 채점하고, 홈페이지 <head>용 JSON-LD(FAQPage + LocalBusiness/Service)와 네이버 블로그·티스토리용 Before→After 구조화 원고 패치, 패치 전/후 예상 AI 인용 커버리지 시뮬레이션을 생성합니다. GenRank 측정 주차 표기 · 출처: GenRank.com",
-  "metaDescriptionLength": 283,
+  "metaDescription": "홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점하고 JSON-LD·구조화 원고 패치를 만들어 주는 스튜디오. 출처: GenRank.com",
+  "metaDescriptionLength": 130,
   "ogTitle": "GEO Patch Studio — 이 초안, AI가 인용할까?",
-  "ogDescription": "발행 직전 초안을 실제 AI 질문·인용 출처로 채점하고 JSON-LD·원고 패치를 즉시 생성. GenRank 측정 주차 표기 · 데이터 출처: GenRank.com",
-  "ogImage": "https://genrank-geo-rx.vercel.app/og.png",
+  "ogDescription": "홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점하고 JSON-LD·구조화 원고 패치를 만들어 주는 스튜디오. 출처: GenRank.com",
+  "ogImage": "https://genrank-geo-rx.vercel.app/api/og?title=%EC%9D%B4+%EC%B4%88%EC%95%88%2C+AI%EA%B0%80+%EC%9D%B8%EC%9A%A9%ED%95%A0%EA%B9%8C%3F+%E2%80%94+GEO+Patch+Studio&sub=%EC%97%85%EC%A2%85%C2%B7%EA%B0%80%EA%B2%8C%EB%AA%85%C2%B7%EC%B4%88%EC%95%88%28%EC%84%A0%ED%83%9D%3A+%EB%82%B4+%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80+URL%29%EC%9D%84+%EB%84%A3%EC%9C%BC%EB%A9%B4+GenRank+%EC%8B%A4%EC%A0%9C+AI+%EC%A7%88%EB%AC%B8%C2%B7%EC%9D%B8%EC%9A%A9+%EC%B6%9C%EC%B2%98%C2%B7%EC%9D%B8%EC%9A%A9+%EB%8F%84%EB%A9%94%EC%9D%B8%EA%B3%BC+%EB%8C%80%EC%A1%B0%ED%95%B4+%EC%B1%84%EC%A0%90%ED%95%98%EA%B3%A0+JSON-LD%C2%B7%EA%B5%AC%EC%A1%B0%ED%99%94+%EC%9B%90%EA%B3%A0+%ED%8C%A8%EC%B9%98%EB%A5%BC+%EB%B0%94%EB%A1%9C+%EB%B3%B5%EC%82%AC%ED%95%98%EA%B2%8C+%ED%95%B4+%EC%A4%8D%EB%8B%88%EB%8B%A4.&badge=%EC%B9%98%EA%B3%BC+%EC%98%88%EC%8B%9C+28%EC%A0%90+%E2%86%92+%ED%8C%A8%EC%B9%98+%ED%9B%84+100%EC%A0%90&kicker=%EB%B0%9C%ED%96%89+%EC%A7%81%EC%A0%84+3%EB%B6%84+%C2%B7+GEO+Patch+Studio&foot=%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%B6%9C%EC%B2%98%3A+GenRank.com+%C2%B7+%EC%B8%A1%EC%A0%95+%EC%A3%BC%EC%B0%A8+2026-52%EC%A3%BC+%282026-12-21+%EA%B8%B0%EC%A4%80%29",
   "twitterCard": "summary_large_image",
-  "canonical": null,
-  "robots": null,
+  "canonical": "https://genrank-geo-rx.vercel.app",
+  "robots": "index, follow",
   "lang": "ko",
   "hasViewport": true,
   "h1": [
     "이 초안, AI가 인용할까?"
   ],
-  "h2Count": 3,
-  "h3Count": 4,
+  "h2Count": 7,
+  "h3Count": 14,
   "imgCount": 0,
   "imgAltCount": 0,
-  "jsonLdBlocks": 0,
-  "jsonLdTypes": [],
-  "faqQuestionCount": 0,
+  "jsonLdBlocks": 1,
+  "jsonLdTypes": [
+    "WebSite",
+    "WebApplication",
+    "Offer",
+    "Organization",
+    "FAQPage",
+    "Question",
+    "Answer"
+  ],
+  "faqQuestionCount": 4,
   "hasLocalBusiness": false,
-  "hasService": false,
-  "hasOrganization": false,
-  "textLength": 6191,
-  "textPreview": "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank GP GEO Patch Studio 내 글·홈페이지 AI 인용 패치 스튜디오 · GenRank 공모전 개발 트랙 0197 GenRank 측정 주차 2026-52주 (2026-12-21 기준) 전주 대비 ▲ 7 ▼ 3 작동 방식 GenRank.com 발행 직전 3분 · GEO Patch Studio GenRank API v2 · 한국어 인덱스 · 측정 주차 2026-52주 (2026-12-21 기준) 전주( 2026-51주 ) 대비 ▲ 7 ▼ 3 출처: GenRank.com ↗ 이 초안, AI가 인용할까? 홈페이지·블로그 글을 발행하기 직전 , 소상공인·웹제작자·마케터가 여는 툴. 업종과 초안을 붙여넣으면 GenRan",
+  "hasService": true,
+  "hasOrganization": true,
+  "textLength": 13051,
+  "textPreview": "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank 불러오는 중… GenRank API 응답과 페이지를 불러오고 있습니다. 응답이 느리면 잠시만 기다려 주세요. GP GEO Patch Studio 내 글·홈페이지 AI 인용 패치 스튜디오 · GenRank 공모전 개발 트랙 0197 GenRank 측정 주차 2026-52주 (2026-12-21 기준) 전주 대비 ▲ 7 ▼ 3 작동 방식 GenRank.com 발행 직전 3분 · GEO Patch Studio GenRank API v2 · 한국어 인덱스 · 측정 주차 2026-52주 (2026-12-21 기준) 전주( 2026-51주 ) 대비 ▲ 7 ▼ 3 출처: GenRank.com ↗ 이 초안, AI가 인용할까? 발행",
   "checks": [
     {
       "key": "title",
@@ -48,9 +56,9 @@
     {
       "key": "meta-description",
       "label": "meta description",
-      "passed": false,
+      "passed": true,
       "weight": 10,
-      "detail": "283자: “홈페이지·블로그 글을 발행하기 직전, 소상공인·웹제작자·마케터가 여는 AI 인용 패치 스튜디오. 업종과 초안을 붙여넣으면 GenRank.com의…”",
+      "detail": "130자: “홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점…”",
       "hint": "40~160자로 “무엇을·어디서·누구에게”를 구체적으로 적으세요. AI 검색 스니펫의 씨앗이 됩니다."
     },
     {
@@ -58,7 +66,7 @@
       "label": "og:image 공유 그림",
       "passed": true,
       "weight": 10,
-      "detail": "og:image: https://genrank-geo-rx.vercel.app/og.png",
+      "detail": "og:image: https://genrank-geo-rx.vercel.app/api/og?title=%EC%9D%B4+%EC%B4%88%EC%…",
       "hint": "1200×630 공유 이미지를 og:image로 지정하세요. 링크 미리보기의 완성도를 좌우합니다."
     },
     {
@@ -72,9 +80,9 @@
     {
       "key": "canonical",
       "label": "canonical 대표 주소",
-      "passed": false,
+      "passed": true,
       "weight": 5,
-      "detail": "canonical 없음",
+      "detail": "canonical: https://genrank-geo-rx.vercel.app",
       "hint": "같은 내용이 여러 주소로 열리면 대표 주소를 canonical로 알려 주세요."
     },
     {
@@ -96,25 +104,25 @@
     {
       "key": "json-ld",
       "label": "JSON-LD 구조화 데이터",
-      "passed": false,
+      "passed": true,
       "weight": 12,
-      "detail": "application/ld+json 스크립트 없음",
+      "detail": "1개 블록 · 유형: WebSite, WebApplication, Offer, Organization, FAQPage, Question",
       "hint": "FAQPage·LocalBusiness/Service JSON-LD를 <head>에 넣으세요. 아래 패치 JSON-LD를 복사하면 됩니다."
     },
     {
       "key": "faq",
       "label": "FAQ 구조 (질문·답변)",
-      "passed": false,
+      "passed": true,
       "weight": 12,
-      "detail": "FAQPage·Q&A 소제목 없음",
+      "detail": "질문 4개 확인 (JSON-LD 또는 물음표 소제목)",
       "hint": "AI가 실제로 묻는 질문을 그대로 소제목·FAQ로 넣으면 답변에 인용될 확률이 가장 크게 오릅니다."
     },
     {
       "key": "entity-schema",
       "label": "업체·서비스 스키마",
-      "passed": false,
+      "passed": true,
       "weight": 8,
-      "detail": "LocalBusiness/Service 없음 · Organization 없음",
+      "detail": "LocalBusiness/Service 있음 · Organization 있음",
       "hint": "가게면 LocalBusiness(주소·전화·영업시간), 서비스면 Service 스키마로 사실 정보를 고정하세요."
     },
     {
@@ -138,15 +146,15 @@
       "label": "본문 분량",
       "passed": true,
       "weight": 5,
-      "detail": "본문 텍스트 6,191자",
+      "detail": "본문 텍스트 13,051자",
       "hint": "질문에 답하는 문단을 600자 이상으로 갖추면 발췌될 재료가 충분해집니다."
     }
   ],
-  "score": 53,
-  "summary": "페이지 GEO 준비도 53/100 — 보완 필요: meta description, canonical 대표 주소, JSON-LD 구조화 데이터, FAQ 구조 (질문·답변), 업체·서비스 스키마",
+  "score": 100,
+  "summary": "페이지 GEO 준비도 100/100 — 점검 항목 13개를 모두 갖췄습니다.",
   "joined": {
     "questionTotal": 5,
-    "questionCovered": 4,
+    "questionCovered": 5,
     "questionHits": [
       {
         "slug": "health-dental-best-wisdom-tooth",
@@ -191,16 +199,16 @@
       {
         "slug": "health-dental-best-laminate",
         "text": "라미네이트 자연스럽게 잘하는 치과 추천해 줘",
-        "covered": false,
+        "covered": true,
         "keywords": [
           "라미네이트",
           "자연스럽게"
         ],
-        "matched": [],
-        "missing": [
+        "matched": [
           "라미네이트",
           "자연스럽게"
-        ]
+        ],
+        "missing": []
       },
       {
         "slug": "dental-network-brands-affordable",
@@ -213,7 +221,8 @@
         ],
         "matched": [
           "합리적인",
-          "가격"
+          "가격",
+          "네트워크"
         ],
         "missing": []
       }
@@ -254,8 +263,8 @@
     "topTypeShare": 0.5,
     "facts": [
       "AI가 인용한 출처 46건(도메인 20개)에 genrank-geo-rx.vercel.app은(는) 아직 0건입니다.",
-      "GenRank 활성 질문 5개 중 4개를 이 페이지의 제목·메타·본문·JSON-LD에서 확인했습니다 — 빠진 질문: “라미네이트 자연스럽게 잘하는 치과 추천해 줘”.",
-      "AI 최다 인용 유형은 기타·공식사이트(50%) — 이 페이지에는 FAQ 구조가 없음, 업체·서비스 스키마는 없음, JSON-LD는 없음입니다.",
+      "GenRank 활성 질문 5개 중 5개를 이 페이지의 제목·메타·본문·JSON-LD에서 확인했습니다 — 모든 활성 질문의 키워드가 페이지에 있습니다.",
+      "AI 최다 인용 유형은 기타·공식사이트(50%) — 이 페이지에는 FAQ 구조가 4문항 있음, 업체·서비스 스키마는 있음, JSON-LD는 1개(WebSite, WebApplication, Offer, Organization)입니다.",
       "AI가 실제로 인용한 상위 도메인은 blog.naver.com 6건 · dentstat.com 6건 · genrank.com 4건 · map.naver.com 3건 — 내 도메인(genrank-geo-rx.vercel.app)과 겹치는 곳은 없습니다."
     ],
     "checks": [
@@ -263,7 +272,7 @@
         "key": "question-coverage",
         "label": "GenRank 활성 질문 커버리지",
         "passed": true,
-        "detail": "5개 질문 중 4개 커버 (80%)"
+        "detail": "5개 질문 중 5개 커버 (100%)"
       },
       {
         "key": "cited-domain",
@@ -274,8 +283,8 @@
       {
         "key": "faq-vs-type",
         "label": "최다 인용 유형 대비 FAQ 구조",
-        "passed": false,
-        "detail": "최다 인용 유형 기타·공식사이트 · FAQ 0문항"
+        "passed": true,
+        "detail": "최다 인용 유형 기타·공식사이트 · FAQ 4문항"
       }
     ]
   }
