@@ -9,11 +9,33 @@
 - **GitHub:** https://github.com/taehwan2450-wq/genrank-geo-rx (Public)
 - **시연 영상:** https://youtu.be/eWOXFRg4V-Y (새 GEO Patch Studio 시연 · 32초 · 측정 주차 2026-52주 기준)
 
-| 데스크톱 홈 (1440×950) | 모바일 홈 (390×844) |
-| --- | --- |
-| ![홈 화면](docs/screenshots/home.png) | ![모바일 홈 화면](docs/screenshots/mobile-home.png) |
+## 최신 화면 스크린샷 — 종이·잉크 에디토리얼 디자인
 
-> 모바일 390×844에서도 같은 첫 화면(측정 주차·주간 변화 읽기·만든 사람의 문제의식·예시 결과)이 가로 스크롤 없이 보입니다. 자세한 반응형 근거와 스크린샷은 아래 [모바일 반응형 (390×844)](#모바일-반응형-390844)을 보세요.
+따뜻한 미색 종이 바탕 · 먹색 헤더 바 · 주황 강조 한 점, 그림자·그라데이션·이모지 아이콘 없이 세리프 제목과 활자 중심으로 짠 **종이·잉크 에디토리얼 디자인**입니다.
+
+| 데스크톱 화면 (1440×950) | 모바일 화면 (390×844) |
+| --- | --- |
+| ![데스크톱 화면](docs/screenshots/home.png) | ![모바일 화면](docs/screenshots/mobile-home.png) |
+
+모바일 390×844에서도 같은 첫 화면(측정 주차·주간 변화 읽기·만든 사람의 문제의식·예시 결과)이 가로 스크롤 없이 보입니다. 자세한 반응형 근거와 스크린샷은 아래 [모바일 반응형 (390×844)](#모바일-반응형-390844)을 보세요.
+
+## 서버 API 호출 경로
+
+| 서버 라우트 | 호출하는 GenRank API v2 엔드포인트 | 역할 |
+| --- | --- | --- |
+| `POST /api/genrank/patch` | `GET /categories/{key}/questions` · `/citations` · `/rankings` · `/matrix` · `/graph` · `GET /entities/search` | **핵심 라우트.** 발행 직전 초안을 실제 AI 질문·인용 출처에 대조해 100점 채점 → 누락 질문·출처 구조 갭 → JSON-LD·Before→After 원고 패치 → 패치 전/후 시뮬레이션 반환 |
+| `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` (이름 검색 0건이면 `GET /categories?q=`) | 업종 목록 서버 캐시 + 업종명·키·영문명 검색 |
+| `GET /api/genrank/diagnose?category=...&brand=...` | `GET /categories/{key}/rankings` · `/matrix` · `/citations` · `/graph` · `/questions` · `GET /entities/search` | 6개 AI 사각지대 진단·인용 출처 X-Ray·처방전 데이터만 JSON으로 반환 |
+| `GET /api/genrank/freshness` | 직접 호출 없음 (서버 캐시 상태·관측된 최신 `week_start`·예시 스냅샷 주차 반환) | 새 측정 주차 감지 시 이전 주차 캐시 폐기·재조회 상태 확인 |
+
+## 로컬 실행 및 검증
+
+```bash
+GENRANK_API_KEY=grk_... npm install && npm run build && npm run start   # http://localhost:3000 (Node.js 20.9+)
+curl -s http://localhost:3000/api/genrank/freshness                     # 캐시·측정 주차 상태 200 확인
+curl -s "http://localhost:3000/api/genrank/categories?q=치과"            # 업종 검색 200 확인
+curl -s -X POST http://localhost:3000/api/genrank/patch -H 'Content-Type: application/json' -d '{"category":"services-health-dental","brand":"미소플러스치과","draft":"20자 이상 초안"}'   # 초안 채점·패치 200 확인
+```
 
 ## 누가, 언제, 왜 여나요?
 
@@ -116,22 +138,15 @@
   - 본문: `overflow-wrap: anywhere; word-break: keep-all`(`src/app/globals.css`)로 긴 URL·JSON이 모바일 가로 스크롤을 만들지 않음
 - **검증 기록 (Playwright E2E, `projects/genrank-geo-rx-research/e2e3.mjs`)**: 390×844 모바일 컨텍스트에서 `document.documentElement.scrollWidth - window.innerWidth = 0`(홈·예시 리포트 모두 가로 오버플로 0), `innerWidth 390 / innerHeight 844`, 뷰포트 메타 `width=device-width, initial-scale=1`, 콘솔 에러 0. 홈·예시 결과·패치 섹션 스크린샷도 같은 실행에서 저장합니다(`docs/screenshots/mobile-home.png` 등).
 
-## 빠른 시작
+## 빠른 시작 (개발용)
+
+가장 빠른 실행은 위 [로컬 실행 및 검증](#로컬-실행-및-검증)의 1줄 명령입니다. 개발·검증 중에는 `.env.local`에 키를 두고 `npm run dev`를 씁니다(Node.js 20.9 이상 / 개발·검증은 Node 22.24로 진행).
 
 ```bash
-# 1) 의존성 설치 (Node.js 20.9 이상 / 개발·검증은 Node 22.24로 진행)
 npm install
-
-# 2) 서버 전용 환경변수 설정 (.env.local 은 .gitignore 로 제외됨)
-cp .env.example .env.local
-#   GENRANK_API_KEY=grk_...   ← https://www.genrank.com/api-key (Google 로그인 후 무료 발급)
-
-# 3) 개발 서버
-npm run dev
-
-# 4) 프로덕션 빌드 & 실행
-npm run build
-npm start
+cp .env.example .env.local      # GENRANK_API_KEY=grk_... ← https://www.genrank.com/api-key (Google 로그인 후 무료 발급, .env.local은 .gitignore 제외)
+npm run dev                     # 개발 서버
+npx tsc --noEmit && npm run lint  # 타입·린트 검증
 ```
 
 ### 무료 API 키 한도·캐시·측정 주차 갱신
@@ -148,16 +163,16 @@ npm start
 GENRANK_API_KEY=... node scripts/capture-samples.mjs
 ```
 
-## API Routes
+## API Routes 상세
 
-| Route | 설명 |
-| --- | --- |
-| `POST /api/genrank/patch` | **핵심 라우트.** body `{ category, brand, draft }` → 서버에서 진단(아래 GenRank API 병렬 호출) 후 초안 채점 · 누락 질문/출처 구조 갭 · JSON-LD · Before→After 원고 · 전/후 시뮬레이션을 `{ ok: true, diagnosis, patch }`로 반환. `draft` 20~3,000자 검증. **원클릭 예시 브랜드+예시 초안과 정확히 일치하면** 예시 값(`facts`)을 채워 `patch.exampleFilled: true`로 반환하고, 그 외 사용자 입력은 `[대괄호]` 자리표시자 안내를 유지합니다. |
-| `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` 목록을 서버 캐시하고 업종명·키·영문명 검색. 이름으로 찾지 못하면 GenRank `q` 검색에 1회 위임. |
-| `GET /api/genrank/diagnose?category=...&brand=...` | 진단 데이터만 반환(서버 간 경쟁 참고 경로). |
-| `GET /api/genrank/freshness` | 서버 캐시 상태·관측된 최신 `week_start`·예시 스냅샷 주차. |
+입력·검증 규칙과 응답 형태(호출 엔드포인트 요약은 위 [서버 API 호출 경로](#서버-api-호출-경로) 표).
 
-`patch`/`diagnose`가 호출하는 GenRank API v2 엔드포인트:
+- `POST /api/genrank/patch` — body `{ category, brand, draft }` → `{ ok: true, diagnosis, patch }`. `draft` 20~3,000자 검증. **원클릭 예시 브랜드+예시 초안과 정확히 일치하면** 예시 값(`facts`)을 채워 `patch.exampleFilled: true`로 반환하고, 그 외 사용자 입력은 `[대괄호]` 자리표시자 안내를 유지합니다.
+- `GET /api/genrank/categories?q=치과` — 응답 `{ ok, total, categories[], source: "live" | "snapshot", query }`. 이름으로 찾지 못하면 GenRank `q` 검색에 1회 위임.
+- `GET /api/genrank/diagnose?category=...&brand=...` — 서버 간 경쟁 참고용 진단 데이터만 반환(업종 키 형식·브랜드 60자 이하 검증).
+- `GET /api/genrank/freshness` — `{ ok, ...getCacheFreshness(), exampleSnapshotWeekStart, checkedAt }`.
+
+`patch`/`diagnose`가 호출하는 GenRank API v2 쿼리 파라미터:
 
 - `GET /categories/{key}/questions?language=ko&limit=12` — 실제 AI 질문(초안 질문 커버리지·FAQ·JSON-LD 재료)
 - `GET /categories/{key}/citations?language=ko&limit=20&urls=3` — 9개 도메인 유형별 인용 비중 · 실제 인용 도메인·URL(출처 유형 구조 갭·예시 제목)
