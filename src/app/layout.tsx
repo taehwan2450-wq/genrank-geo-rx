@@ -13,7 +13,7 @@ const SITE_JSON_LD = {
       alternateName: "내 글·홈페이지 AI 인용 패치 스튜디오",
       inLanguage: "ko-KR",
       description:
-        "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 초안과 내 홈페이지 URL을 GenRank.com 공개 API v2의 실제 AI 질문·인용 출처·인용 도메인·순위 데이터와 대조해 채점하고 JSON-LD·구조화 원고 패치를 생성하는 웹앱.",
+        "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 초안을 넣으면 1위 경쟁사의 인용 출처와 1위가 비어 있는 질문을 1:1로 대조하고, 문장 블록을 켜고 끄며 인용 자리가 바뀌는 과정을 AI 인용 쟁탈 실험실에서 바로 확인한다.",
     },
     {
       "@type": "WebApplication",
@@ -37,7 +37,7 @@ const SITE_JSON_LD = {
           name: "GEO Patch Studio는 무엇을 하나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오입니다. 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 GenRank.com 공개 API v2의 실제 AI 질문과 인용 출처·인용 도메인에 대조해 AI 인용 적합도를 100점으로 채점하고, JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치를 생성합니다.",
+            text: "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오입니다. 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 GenRank.com 공개 API v2의 실제 AI 질문·인용 출처·인용 도메인에 대조해 AI 인용 적합도를 100점으로 채점하고, AI 인용 쟁탈 실험실에서 1위 경쟁사의 인용 출처·비어 있는 질문, 실제 AI 답변 6개의 인용 도메인을 보며 문장 블록을 켜고 끄어 인용 자리가 바뀌는 과정을 바로 계산합니다. JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치도 함께 생성합니다.",
           },
         },
         {
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://genrank-geo-rx.vercel.app"),
   title: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   description:
-    "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 출처: GenRank.com",
+    "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 1위 경쟁사 인용 출처·비어 있는 질문을 1:1로 대조하는 AI 인용 쟁탈 실험실. 출처: GenRank.com",
   keywords: [
     "GenRank",
     "GEO",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "GEO Patch Studio — 이 초안, AI가 인용할까?",
     description:
-      "발행 직전 초안을 실제 AI 질문·인용 출처로 채점하고 JSON-LD·원고 패치를 즉시 생성. GenRank 측정 주차 표기 · 데이터 출처: GenRank.com",
+      "발행 직전 초안을 실제 AI 질문·인용 출처로 채점하고, 1위 경쟁사 인용 출처·빈 질문을 1:1로 대조하는 AI 인용 쟁탈 실험실과 JSON-LD·원고 패치를 제공. GenRank 측정 주차 표기 · 데이터 출처: GenRank.com",
     type: "website",
     locale: "ko_KR",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오" }],

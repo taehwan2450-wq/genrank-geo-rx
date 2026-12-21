@@ -45,7 +45,7 @@ export async function buildExamplePayload(categoryKey: string, brandOverride?: s
   const diagnosisRaw = await runDiagnosis(categoryKey, brand);
   const diagnosis = fillDiagnosisExample(diagnosisRaw, preset.facts);
   const patch = buildPatchStudio(diagnosis, preset.draft, preset.facts);
-  return { ok: true, diagnosis, patch };
+  return { ok: true, diagnosis, patch, exampleFacts: preset.facts };
 }
 
 export const EXAMPLE_CATEGORY_KEYS = EXAMPLE_PRESETS.map((preset) => preset.key);

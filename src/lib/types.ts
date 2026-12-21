@@ -1,4 +1,5 @@
 import type { ChannelStatus } from "./labels";
+import type { ExampleFacts } from "./examples";
 
 /* ───────────────────────────── GenRank API v2 raw shapes (subset we use) ───────────────────────────── */
 
@@ -204,6 +205,74 @@ export interface ApiEntitySearchResponse {
   entities: ApiEntitySearchItem[];
 }
 
+/* ── 엔티티 개요(경쟁사 인용 역설계 · 0-언급 질문 발굴용, v7) ── */
+
+export interface ApiEntityOverviewQuestionModel {
+  model_id: string;
+  trials: number;
+  mentions: number;
+  mean_rank: number | null;
+  cited: number | null;
+}
+
+export interface ApiEntityOverviewQuestion {
+  slug: string;
+  text: string;
+  status: string;
+  from_week?: string;
+  to_week?: string;
+  inclusion_rate_4w: number;
+  mean_rank: number | null;
+  models?: ApiEntityOverviewQuestionModel[];
+}
+
+export interface ApiEntityOverviewSource {
+  domain: string;
+  type: string;
+  answers: number;
+  questions: number;
+  surfaces: number;
+}
+
+export interface ApiEntityOverview {
+  meta: ApiMeta;
+  entity: {
+    id: string;
+    slug: string;
+    name: string;
+    type?: string;
+    description?: string;
+    website?: string | null;
+    score_summary?: { inclusion_rate_4w: number; trials_4w: number; mentions_4w: number; questions: number };
+    site?: { host?: string | null; cited_answers?: number | null } | null;
+  };
+  categories?: { key: string; name_ko: string; rank: number; total?: number; score?: number; mentions_4w?: number; questions?: number }[];
+  questions: ApiEntityOverviewQuestion[];
+  co_mentions?: { id?: string; slug?: string; name: string; answers: number; questions: number; surfaces: number }[];
+  sources?: ApiEntityOverviewSource[];
+}
+
+/* ── 질문별 실제 AI 답변 요약 (v7) ── */
+
+export interface QuestionAnswerDigest {
+  model_id: string;
+  modelName: string;
+  status: string;
+  entityNames: string[];
+  entityCount: number;
+  citations: { domain: string; title: string | null; url: string | null; type: string | null }[];
+  citationCount: number;
+  excerpt: string;
+}
+
+export interface QuestionDigest {
+  slug: string;
+  text: string;
+  weekStart: string | null;
+  capturedAt: string;
+  responses: QuestionAnswerDigest[];
+}
+
 export interface SampleBundle {
   capturedAt: string;
   categoryKey: string;
@@ -215,6 +284,12 @@ export interface SampleBundle {
   graph: ApiGraphResponse;
   questions: ApiQuestionsResponse | null;
   sampleBrandEntitySearch: ApiEntitySearchResponse | null;
+  /** v7: 1위·2위 브랜드 엔티티 개요(질문별 포함률·언급 채널·인용 출처) */
+  topBrandOverview?: ApiEntityOverview | null;
+  runnerUpOverview?: ApiEntityOverview | null;
+  /** v7: 활성 질문 상위 2개의 실제 AI 답변 요약(모델별 인용 도메인·언급 브랜드·발췌) */
+  questionDigests?: QuestionDigest[] | null;
+  enrichedAt?: string | null;
 }
 
 /* ───────────────────────────── Our API shapes ───────────────────────────── */
@@ -435,6 +510,14 @@ export interface DiagnosisResponse {
   citations: CitationsView;
   graph: GraphView;
   questions: { slug: string; text: string; intent: string; intentLabel: string; topic: string }[];
+  /** v7: 1위 경쟁사 인용 역설계 — 4주 포함률·빈 질문·인용 출처 스택 (엔티티 개요 응답 기반) */
+  competitor?: CompetitorView | null;
+  /** v7: 2위 브랜드와의 대조(자사 도메인 인용 여부 등) */
+  runnerUp?: CompetitorView | null;
+  /** v7: 대상 질문의 실제 AI 답변 요약(인용 도메인·언급 브랜드·발췌) */
+  questionDigests?: QuestionDigest[];
+  /** v7: 채널별 인용 출처 유형 구성 (citations.types[].by_model 기준) */
+  channelCitationMix?: ChannelCitationMix[];
   plan: {
     actions: PrescriptionAction[];
     templates: PrescriptionTemplate[];
@@ -446,6 +529,72 @@ export interface DiagnosisResponse {
     apiDocUrl: string;
     note: string;
   };
+}
+
+/* ── 경쟁사 인용 역설계 (v7) ── */
+
+export interface CompetitorSourceView {
+  domain: string;
+  type: string;
+  typeLabel: string;
+  answers: number;
+  questions: number;
+  surfaces: number;
+  href: string;
+}
+
+export interface CompetitorQuestionView {
+  slug: string;
+  text: string;
+  status: string;
+  /** 4주 포함률(0~1). 측정된 질문이 상위 10개 밖이면 null */
+  inclusionRate: number | null;
+  mentions: number;
+  trials: number;
+  meanRank: number | null;
+  /** 주 채널별 언급 기록 */
+  channels: { model_id: string; short: string; mentions: number; trials: number }[];
+  zeroChannels: number;
+  /** 이 업종 /categories/{key}/questions 의 활성 질문인지 */
+  inCategory: boolean;
+  active: boolean;
+  href: string;
+}
+
+export interface CompetitorView {
+  name: string;
+  slug: string;
+  rank: number;
+  score: number;
+  previousRank: number | null;
+  entityId: string | null;
+  website: string | null;
+  citedAnswers: number | null;
+  inclusionRate4w: number | null;
+  trials4w: number | null;
+  mentions4w: number | null;
+  questionsScored: number | null;
+  sources: CompetitorSourceView[];
+  questions: CompetitorQuestionView[];
+  /** 활성 질문 중 1위 포함률이 낮은(빈) 질문 — 오름차순 */
+  weakQuestions: CompetitorQuestionView[];
+  /** 활성 질문 중 1위가 독점하는 질문 — 내림차순 */
+  strongQuestions: CompetitorQuestionView[];
+  coMentions: { name: string; slug: string | null; answers: number; questions: number; surfaces: number }[];
+  weekStart: string | null;
+  href: string;
+}
+
+export interface ChannelCitationMix {
+  model_id: string;
+  short: string;
+  weightPct: number;
+  answers: number;
+  citedAnswers: number;
+  citeRate: number;
+  /** 'other'를 제외한 유형별 응답 수(많은 순) */
+  types: { type: string; label: string; responses: number; share: number; color: string }[];
+  otherResponses: number;
 }
 
 /* ───────────────────────────── GEO Patch Studio shapes ───────────────────────────── */
@@ -660,4 +809,6 @@ export interface PatchApiResponse {
   patch: PatchStudioResult;
   /** 내 홈페이지 URL을 함께 넣었을 때만 반환 */
   siteAudit?: SiteAuditResult | null;
+  /** 예시 페이지(정적 예시 브랜드·예시 초안)에서만 채워지는 구체 예시 값 — 실험실 블록을 예시 값으로 계산 */
+  exampleFacts?: ExampleFacts;
 }

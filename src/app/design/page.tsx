@@ -17,13 +17,13 @@ const BREAKPOINTS = [
   { name: "mobile", width: "390×844", css: "기본값 (1단)", applied: "헤더 세로 쌓임 · 입력 1열 · 카드 1열 · 표 가로 압축" },
   { name: "sm", width: "≥ 640px", css: "@media (min-width: 640px)", applied: "헤더 한 줄 · 누가/언제 3열 · 버튼 가로 배치 · 스크롤바 얇게" },
   { name: "md", width: "≥ 768px", css: "@media (min-width: 768px)", applied: "입력 카드 2열(업종·가게명) · 상단 '작동 방식' 링크 노출" },
-  { name: "lg", width: "≥ 1024px", css: "@media (min-width: 1024px)", applied: "히어로 2열 · 예시 결과 2열 · 패치 JSON-LD 2열 · 상단 주간 변화 칩" },
+  { name: "lg", width: "≥ 1024px", css: "@media (min-width: 1024px)", applied: "AI 인용 쟁탈 실험실 2단(편집기·인용 프리뷰) · 예시 결과 2열 · 패치 JSON-LD 2열 · 상단 주간 변화 칩" },
 ];
 
 export const metadata: Metadata = (() => {
   const title = "디자인 시스템 — 종이·잉크 에디토리얼 | GEO Patch Studio";
   const description =
-    "GEO Patch Studio의 디자인 토큰(색 변수 --paper #f2eee4 · --ink #1c1917 · --accent #c2410c), 세리프·산세리프 활자, 640/768/1024px 반응형 브레이크포인트와 390×844 모바일 화면 실측 스크린샷을 한 장에 정리한 디자인 명세 페이지입니다.";
+    "GEO Patch Studio의 디자인 토큰(색 변수 --paper #f2eee4 · --ink #1c1917 · --accent #c2410c), 세리프·산세리프 활자, 640/768/1024px 반응형 브레이크포인트와 390×844 모바일 · 1280×900 데스크톱(AI 인용 쟁탈 실험실·경쟁사 인용 역설계 포함) 실측 스크린샷을 정리한 디자인 명세 페이지입니다.";
   const ogParams = {
     title: "디자인 시스템 — 종이·잉크 에디토리얼",
     sub: "색 변수 · 활자 · 640/768/1024 반응형 규칙 · 390×844 모바일 실측 스크린샷",
@@ -149,19 +149,20 @@ body { background-color: var(--paper); word-break: keep-all; overflow-wrap: anyw
         </section>
 
         <section className="mt-10" aria-labelledby="shots-title">
-          <h2 id="shots-title" className="display-serif text-2xl font-black tracking-tight">실제 화면 — 데스크톱 1440×950 · 모바일 390×844</h2>
+          <h2 id="shots-title" className="display-serif text-2xl font-black tracking-tight">실제 화면 — 데스크톱 1280×900 · 모바일 390×844</h2>
           <p className="mt-1 text-xs text-stone-600">Playwright(Chromium)로 배포 빌드에서 캡처한 실제 화면입니다. 같은 원본이 저장소 <code className="font-mono text-[11px]">docs/screenshots/</code>에 있습니다.</p>
           <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)]">
             <figure className="card overflow-hidden">
               <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
-                데스크톱 홈 1440×950 <span>docs/screenshots/home.png</span>
+                데스크톱 홈 1280×900 <span>docs/screenshots/home.png</span>
               </figcaption>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/screenshots/home.png" alt="GEO Patch Studio 데스크톱 홈 화면 1440×950 — 이 초안, AI가 인용할까? 히어로와 입력 카드, 치과 예시 결과" width={1440} height={950} className="h-auto w-full" />
+              <img src="/screenshots/home.png" alt="GEO Patch Studio 데스크톱 홈 화면 1280×900 — 이 초안, AI가 인용할까? 히어로와 입력 카드" width={1280} height={900} className="h-auto w-full" />
             </figure>
-            <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
               {[
                 { src: "/screenshots/mobile-home.png", label: "모바일 홈 390×844", file: "mobile-home.png" },
+                { src: "/screenshots/mobile-lab.png", label: "모바일 AI 인용 쟁탈 실험실", file: "mobile-lab.png" },
                 { src: "/screenshots/mobile-report.png", label: "모바일 리포트", file: "mobile-report.png" },
                 { src: "/screenshots/mobile-patch.png", label: "모바일 JSON-LD 패치", file: "mobile-patch.png" },
               ].map((shot) => (
@@ -173,6 +174,26 @@ body { background-color: var(--paper); word-break: keep-all; overflow-wrap: anyw
               ))}
             </div>
           </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <figure className="card overflow-hidden">
+              <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                AI 인용 쟁탈 실험실 (전부 켠 상태) 1280×900 <span>docs/screenshots/lab.png</span>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/screenshots/lab.png" alt="AI 인용 쟁탈 실험실 — 왼쪽 인용 쟁탈 블록 5개 토글, 오른쪽 AI 답변 인용 프리뷰 1280×900" width={1280} height={900} className="h-auto w-full" />
+            </figure>
+            <figure className="card overflow-hidden">
+              <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                경쟁사 인용 역설계 1:1 대조표 1280×900 <span>docs/screenshots/competitor-reverse.png</span>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/screenshots/competitor-reverse.png" alt="경쟁사 인용 역설계 — 1위 서울대학교치과병원 vs 내 초안 1:1 대조표 1280×900" width={1280} height={900} className="h-auto w-full" />
+            </figure>
+          </div>
+          <p className="mt-2 break-keep text-[11px] leading-relaxed text-stone-600">
+            실험실은 데스크톱(<code className="font-mono">lg</code>)에서 왼쪽 편집기 + 오른쪽 인용 프리뷰 2단(<code className="font-mono">grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]</code>), 모바일에서는 1단으로 쌓입니다.
+            역설계 대조표는 <code className="font-mono">min-w-[720px]</code> 표를 <code className="font-mono">overflow-x-auto</code> 컨테이너 안에서 가로 스크롤하며, 페이지 전체 가로 오버플로는 0입니다.
+          </p>
         </section>
 
         <p className="mt-10 border-t border-stone-300 pt-4 text-[11px] leading-relaxed text-stone-500">

@@ -5,7 +5,7 @@ import { listExampleQuestions } from "@/lib/exampleData";
 const BASE = "https://genrank-geo-rx.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lastModified = new Date("2026-12-21T00:00:00+09:00");
+  const lastModified = new Date("2026-12-22T00:00:00+09:00");
   const questions = await listExampleQuestions();
   return [
     { url: `${BASE}/`, lastModified, changeFrequency: "weekly", priority: 1 },

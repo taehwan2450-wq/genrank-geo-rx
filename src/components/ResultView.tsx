@@ -4,7 +4,9 @@ import { genrankCategoryUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/lin
 import type { PatchApiResponse } from "@/lib/types";
 import ActionBar from "./ActionBar";
 import BlindSpotSection from "./BlindSpotSection";
+import CitationLab from "./CitationLab";
 import CitationsSection from "./CitationsSection";
+import CompetitorReverse from "./CompetitorReverse";
 import FindingsSection from "./FindingsSection";
 import GapAnalysisSection from "./GapAnalysisSection";
 import PatchOutputSection from "./PatchOutputSection";
@@ -34,6 +36,13 @@ export default function ResultView({ data }: { data: PatchApiResponse }) {
         </div>
       )}
       <ActionBar data={data} />
+      <CitationLab
+        diagnosis={diagnosis}
+        initialDraft={patch.manuscript.before}
+        facts={data.exampleFacts}
+        weekLabel={patch.week?.isoLabel}
+      />
+      <CompetitorReverse diagnosis={diagnosis} patch={patch} />
       <PatchScoreSection data={data} />
       <GapAnalysisSection data={data} />
       <FindingsSection diagnosis={diagnosis} />

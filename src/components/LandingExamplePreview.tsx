@@ -4,6 +4,8 @@ import { genrankCategoryUrl, genrankQuestionUrl, genrankWeekUrl } from "@/lib/li
 import type { PatchApiResponse } from "@/lib/types";
 import { summarizeWeeklyChange } from "@/lib/weekly";
 import { ArrowUpRightIcon } from "./Icons";
+import CitationLab from "./CitationLab";
+import CompetitorReverse from "./CompetitorReverse";
 import FindingsSection from "./FindingsSection";
 import UrlAuditSection from "./UrlAuditSection";
 import sampleSiteAuditRaw from "@/data/site-audit-sample.json";
@@ -26,10 +28,24 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
 
   return (
     <>
-    {/* 첫 화면 상단: 순위표만 봐선 모르는 교차 사실을 입력란 바로 아래에 먼저 보여 준다 */}
+    {/* v7 첫 화면: 입력란 바로 아래에서 만져 보는 AI 인용 쟁탈 실험실(서버 렌더 + 클라이언트 토글) */}
     <div className="mt-10 sm:mt-14">
+      <CitationLab
+        diagnosis={diagnosis}
+        initialDraft={patch.manuscript.before}
+        facts={payload.exampleFacts}
+        weekLabel={patch.week?.isoLabel}
+      />
+    </div>
+
+    <div className="mt-10 sm:mt-12">
+      <CompetitorReverse diagnosis={diagnosis} patch={patch} />
+    </div>
+
+    <div className="mt-10 sm:mt-12">
       <FindingsSection diagnosis={diagnosis} />
     </div>
+
     <section id="example-result" className="mt-10 scroll-mt-24 sm:mt-12">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 pb-2">
         <div>

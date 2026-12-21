@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     // 선택: 내 홈페이지 URL 실제 크롤 검사 × GenRank 데이터 교차
     const siteAudit = urlRaw ? await inspectSite(urlRaw, diagnosis) : null;
 
-    return Response.json({ ok: true, diagnosis, patch, siteAudit }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ok: true, diagnosis, patch, siteAudit, ...(isExampleDraft && preset ? { exampleFacts: preset.facts } : {}) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return toErrorResponse(error);
   }

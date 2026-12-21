@@ -37,7 +37,7 @@ export default function FindingsSection({
       <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-stone-900 pb-2">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700">
-            GEO 발견 · 교차 계산 인사이트 · 이 서비스가 아니면 알 수 없는 사실
+            교차 계산 발견 · GenRank 응답 4종을 맞대야 보이는 사실
           </p>
           <h2 id="findings-title" className="display-serif mt-1 text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
             GenRank 순위표만 봐선 절대 모릅니다 — <span className="text-orange-700">응답을 맞대야 보이는 교차 사실 {findings.length}가지</span>

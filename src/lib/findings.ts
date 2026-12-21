@@ -9,6 +9,7 @@ import {
 } from "./links";
 import type { DiagnosisResponse } from "./types";
 import { measurementWeek } from "./week";
+import { josa } from "./lab";
 
 /**
  * "이 서비스가 아니면 알 수 없던 사실" — GenRank의 여러 응답(rankings · matrix · citations · graph)을
@@ -78,6 +79,212 @@ function brandLink(byName: Map<string, string>, name: string | null | undefined)
   if (!name) return {};
   const slug = byName.get(name);
   return slug ? linkTo(genrankEntityUrl(slug)) : {};
+}
+
+/* ── v7-1. 1위가 비어 있는 질문 (Zero-Mention Gap) — entities/{id}/overview.questions ── */
+function zeroMentionGapFinding(d: DiagnosisResponse): Finding | null {
+  const pct1 = (ratio: number) => fmtPct(ratio, 1);
+  const comp = d.competitor;
+  if (!comp) return null;
+  const activeWeak = comp.weakQuestions.filter((q) => q.active && q.inCategory !== false);
+  if (activeWeak.length === 0) return null;
+  // 수치가 있는 빈 질문을 먼저(가장 낮은 포함률부터), 없으면 상위 10개 밖 질문을 쓴다.
+  const numeric = activeWeak.filter((q) => q.inclusionRate !== null).sort((a, b) => (a.inclusionRate ?? 1) - (b.inclusionRate ?? 1));
+  const target = numeric[0] ?? activeWeak.find((q) => q.inclusionRate === null) ?? activeWeak[0];
+  if (!target) return null;
+
+  const week = measurementWeek(d.meta.weekStart);
+  const entityLink = linkTo(comp.href);
+  const questionLink = linkTo(target.href);
+  const measuredChannels = target.channels.filter((c) => c.trials > 0).length;
+  const strong = comp.strongQuestions[0] ?? null;
+  const minTop = Math.min(...comp.questions.map((q) => (q.inclusionRate === null ? 1 : q.inclusionRate)));
+  const totalTrialsAll = comp.trials4w ?? null;
+  const totalMentionsAll = comp.mentions4w ?? null;
+
+  if (target.inclusionRate !== null) {
+    const rate = target.inclusionRate;
+    return {
+      id: "zero-mention-gap",
+      kicker: "1위가 비어 있는 질문 (Zero-Mention Gap)",
+      short: `1위 ${comp.name}, “${target.text.slice(0, 18)}” 질문 ${pct1(rate)} (${target.mentions}/${target.trials}) · ${target.zeroChannels}개 채널 0회`,
+      title: `종합 1위 ${comp.name}도 “${target.text}” 질문에서는 4주 ${target.trials}회 중 ${target.mentions}회(${pct1(rate)})만 언급 — 주 채널 ${measuredChannels}개 중 ${target.zeroChannels}개에서 0회`,
+      body: `${comp.name}의 4주 전체 포함률은 ${comp.inclusionRate4w !== null ? pct1(comp.inclusionRate4w) : "–"}${totalMentionsAll !== null && totalTrialsAll !== null ? `(${fmtInt(totalMentionsAll)}/${fmtInt(totalTrialsAll)}회)` : ""}이지만 질문별로는 다릅니다.${
+        strong ? ` “${strong.text}” 같은 질문에서는 ${strong.inclusionRate !== null ? pct1(strong.inclusionRate) : "–"}로 독점에 가깝지만,` : ""
+      } “${target.text}”에서는 ${pct1(rate)}에 그칩니다${target.zeroChannels > 0 ? `(주 채널 ${measuredChannels}개 중 ${target.zeroChannels}개 채널 0회)` : ""}. 1위가 이 질문에서 비어 있다는 뜻이라, 내 초안이 이 질문에 직접 답하면 경쟁 상대가 없는 자리에 먼저 들어갈 수 있습니다.`,
+      metrics: [
+        { label: `1위 ${comp.name} 이 질문 4주 포함률`, value: `${pct1(rate)} (${target.mentions}/${target.trials}회)`, ...questionLink },
+        { label: "0회인 주 채널", value: `${target.zeroChannels}/${measuredChannels}개 채널`, ...entityLink },
+        { label: `1위 전체 4주 포함률`, value: comp.inclusionRate4w !== null ? `${pct1(comp.inclusionRate4w)}` : "–", ...entityLink },
+      ],
+      evidence: [
+        {
+          source: "GET /entities/{id}/overview → questions[].inclusion_rate_4w·models",
+          detail: `${comp.name} 엔티티 개요의 4주 질문 ${comp.questionsScored ?? comp.questions.length}개(상위 10개) 중 이 질문 포함률 ${pct1(rate)} · 모델 언급 ${target.trials}회 중 ${target.mentions}회 · 주 채널 ${measuredChannels}개 중 ${target.zeroChannels}개 0회`,
+        },
+      ],
+      links: [
+        { label: `질문 “${target.text}”`, href: target.href },
+        { label: `${comp.name} 엔티티 페이지`, href: comp.href },
+        { label: `${d.category.name} 업종 페이지`, href: genrankCategoryUrl(d.category.key) },
+        ...(week ? [{ label: `${week.isoLabel} 에디션`, href: genrankWeekUrl(d.meta.weekStart, d.category.key) ?? genrankCategoryUrl(d.category.key) }] : []),
+      ],
+    };
+  }
+
+  // 상위 10개 질문 밖(포함률 수치 없음) 질문을 빈 질문으로 제시
+  const minTopPct = pct1(minTop);
+  return {
+    id: "zero-mention-gap",
+    kicker: "1위가 비어 있는 질문 (Zero-Mention Gap)",
+    short: `1위 ${comp.name}의 4주 포함률 상위 10개 밖 — “${target.text.slice(0, 18)}” 질문`,
+    title: `종합 1위 ${comp.name}의 4주 포함률 상위 10개 질문에도 “${target.text}”가 없습니다 — 1위가 가장 비어 있는 업종 활성 질문`,
+    body: `${comp.name}의 4주 포함률은 ${comp.inclusionRate4w !== null ? pct1(comp.inclusionRate4w) : "–"}${totalMentionsAll !== null && totalTrialsAll !== null ? `(${fmtInt(totalMentionsAll)}/${fmtInt(totalTrialsAll)}회)` : ""}, 질문 ${comp.questionsScored ?? comp.questions.length}개에서 측정됐습니다. GenRank 엔티티 개요의 질문별 포함률 상위 10개 중 가장 낮은 값이 ${minTopPct}인데, “${target.text}”는 그 10개에 들지 못했습니다(4주 포함률 ${minTopPct} 이하로 추정).${
+        strong ? ` 반대로 “${strong.text}”에서는 ${strong.inclusionRate !== null ? pct1(strong.inclusionRate) : "–"}로 압도적입니다.` : ""
+      } 1위가 정면으로 답하지 않는 질문이므로 새 브랜드가 먼저 자리를 잡을 수 있습니다.`,
+    metrics: [
+      { label: `1위 ${comp.name} 이 질문 포함률`, value: `상위 10개 밖 (≤${minTopPct})`, ...questionLink },
+      { label: "상위 10개 질문 최하 포함률", value: minTopPct, ...entityLink },
+      { label: `1위 전체 4주 포함률`, value: comp.inclusionRate4w !== null ? `${pct1(comp.inclusionRate4w)}` : "–", ...entityLink },
+    ],
+    evidence: [
+      {
+        source: "GET /entities/{id}/overview → questions[] (상위 10개) × GET /categories/{key}/questions",
+        detail: `${comp.name}의 4주 질문별 포함률 상위 10개에 이 업종 활성 질문 “${target.text}”가 없음 — 포함률 상위 10개 최하값 ${minTopPct}`,
+      },
+    ],
+    links: [
+      { label: `질문 “${target.text}”`, href: target.href },
+      { label: `${comp.name} 엔티티 페이지`, href: comp.href },
+      { label: `${d.category.name} 업종 페이지`, href: genrankCategoryUrl(d.category.key) },
+      ...(week ? [{ label: `${week.isoLabel} 에디션`, href: genrankWeekUrl(d.meta.weekStart, d.category.key) ?? genrankCategoryUrl(d.category.key) }] : []),
+    ],
+  };
+}
+
+/* ── v7-2. 1위 경쟁사 인용 출처 스택 역설계 (entities/{id}/overview.sources × runnerUp.site) ── */
+function competitorSourceStackFinding(d: DiagnosisResponse): Finding | null {
+  const comp = d.competitor;
+  if (!comp || comp.sources.length === 0) return null;
+  const top = comp.sources.slice(0, 3);
+  const run = d.runnerUp;
+  const runOwn = run?.website ? run.sources.find((s) => s.domain === run.website || s.domain.endsWith(`.${run.website}`) || run.website!.endsWith(`.${s.domain}`)) ?? null : null;
+  const runLine = run
+    ? runOwn
+      ? `2위 ${run.name}는 자사 사이트 ${runOwn.domain}이 ${runOwn.answers}답변에 인용됩니다`
+      : run.citedAnswers !== null
+        ? `2위 ${run.name}는 자사 사이트 인용 ${run.citedAnswers}답변${run.website ? ` (${run.website})` : ""}`
+        : `2위 ${run.name}는 자사 사이트 인용 0답변`
+    : "";
+  const topOwnLine = comp.citedAnswers === 0
+    ? `1위 ${comp.name}의 공식 사이트${comp.website ? ` ${comp.website}` : ""}는 4주 인용 0답변`
+    : comp.website
+      ? `1위 ${comp.name}의 공식 사이트 ${comp.website}는 4주 인용 ${comp.citedAnswers ?? "–"}답변`
+      : `1위 ${comp.name}는 GenRank에 저장된 공식 웹사이트가 없어 인용 출처 ${comp.sources.length}개가 모두 제3자 도메인`;
+  const entityLink = linkTo(comp.href);
+  const sourcesLink = linkTo(genrankSourcesUrl);
+  const topQuestion = d.questions[0];
+
+  return {
+    id: "competitor-source-stack",
+    kicker: "1위 경쟁사 인용 출처 역설계",
+    short: `1위 ${comp.name} 인용 출처: ${top.map((s) => `${s.domain} ${s.answers}`).join(" · ")}답변`,
+    title: `1위 ${josa(comp.name, "이가")} AI에 불릴 때 인용되는 출처 Top ${top.length}: ${top.map((s) => `${s.domain}(${s.answers}답변·${s.surfaces}채널)`).join(" · ")}${runLine ? ` — ${runLine}` : ""}`,
+    body: `${comp.name}를 언급한 답변에서 실제로 인용된 출처 ${comp.sources.length}개(상위 10개)입니다. ${topOwnLine}.${
+      comp.website === null && comp.sources.every((s) => !s.domain.includes(comp.name)) ? " 인용은 모두 블로그·디렉터리·뉴스 같은 제3자 도메인에서 일어납니다." : ""
+    }${runLine ? ` ${runLine} — 1위는 제3자 출처에 기대고, 2위는 자기 사이트가 직접 인용되는 구조인지 이 표로 확인했습니다.` : ""} 내 초안이 이 도메인 유형 중 어디에 올라갈 수 있는지 정하고 글을 쓰면 인용될 자리가 분명해집니다.`,
+    metrics: [
+      ...top.slice(0, 2).map((s, index) => ({
+        label: `${s.domain} (${s.typeLabel})`,
+        value: `${s.answers}답변 · ${s.questions}질문 · ${s.surfaces}채널`,
+        ...(index === 0 ? entityLink : sourcesLink),
+      })),
+      {
+        label: run && runOwn ? `2위 ${run.name} 자사 사이트` : comp.website ? `1위 ${comp.name} 공식 사이트 인용` : "1위 공식 웹사이트",
+        value: run && runOwn ? `${runOwn.domain} ${runOwn.answers}답변` : comp.website ? `${comp.website} · ${comp.citedAnswers ?? "–"}답변` : "GenRank에 없음(null)",
+        ...(run && runOwn ? linkTo(run.href) : entityLink),
+      },
+    ],
+    evidence: [
+      {
+        source: "GET /entities/{id}/overview → sources[]·site.cited_answers × runner-up overview",
+        detail: `${comp.name}를 언급한 답변의 인용 출처 상위 ${top.length}개(답변·질문·채널 수) · 자사 사이트 인용 ${comp.citedAnswers ?? "–"}답변${run ? ` · 2위 ${run.name} 자사 사이트 인용 ${run.citedAnswers ?? "–"}답변` : ""}`,
+      },
+    ],
+    links: [
+      { label: `${comp.name} 엔티티 페이지`, href: comp.href },
+      { label: "GenRank 전체 인용 출처", href: genrankSourcesUrl },
+      ...(run ? [{ label: `2위 ${run.name} 엔티티 페이지`, href: run.href }] : []),
+      { label: `${d.category.name} 업종 페이지`, href: genrankCategoryUrl(d.category.key) },
+      ...(topQuestion ? [{ label: `질문 “${topQuestion.text}”`, href: genrankQuestionUrl(topQuestion.slug) }] : []),
+    ],
+  };
+}
+
+/* ── v7-3. AI 채널마다 다른 인용 출처 유형 (citations.types[].by_model × answers) ── */
+function channelCitationTypeFinding(d: DiagnosisResponse): Finding | null {
+  const mix = (d.channelCitationMix ?? []).filter((m) => m.citedAnswers > 0);
+  if (mix.length < 2) return null;
+  const typed = mix.filter((m) => m.types.length > 0);
+  if (typed.length < 2) return null;
+  const withText = typed.map((m) => ({
+    ...m,
+    summary: m.types
+      .slice(0, 2)
+      .map((t) => `${t.label} ${t.responses}`)
+      .join("·"),
+  }));
+  const topByType = (type: string) =>
+    [...mix].sort((a, b) => (b.types.find((t) => t.type === type)?.responses ?? 0) - (a.types.find((t) => t.type === type)?.responses ?? 0))[0];
+  const portalChampion = topByType("portal");
+  const directoryChampion = topByType("directory");
+  const publicChampion = topByType("public");
+  const portalResp = portalChampion?.types.find((t) => t.type === "portal")?.responses ?? 0;
+  const dirResp = directoryChampion?.types.find((t) => t.type === "directory")?.responses ?? 0;
+  const pubResp = publicChampion?.types.find((t) => t.type === "public")?.responses ?? 0;
+  const distinctFirst = new Set(typed.map((m) => m.types[0]?.type)).size;
+  const week = measurementWeek(d.meta.weekStart);
+  const categoryLink = linkTo(genrankCategoryUrl(d.category.key));
+  const weekLink = linkTo(genrankWeekUrl(d.meta.weekStart, d.category.key) ?? genrankCategoryUrl(d.category.key));
+  const sourcesLink = linkTo(genrankSourcesUrl);
+  const topQuestion = d.questions[0];
+  const examples = withText
+    .slice(0, 4)
+    .map((m) => `${m.short} ${m.summary}`)
+    .join(" / ");
+
+  const metrics: FindingMetric[] = [];
+  if (portalResp > 0 && portalChampion) {
+    metrics.push({ label: `포털 인용 최다: ${portalChampion.short}`, value: `포털 ${portalResp}응답 · 인용률 ${pct(portalChampion.citeRate)}`, ...categoryLink });
+  }
+  if (dirResp > 0 && directoryChampion) {
+    metrics.push({ label: `디렉터리 인용 최다: ${directoryChampion.short}`, value: `디렉터리 ${dirResp}응답 · 인용률 ${pct(directoryChampion.citeRate)}`, ...weekLink });
+  }
+  if (pubResp > 0 && publicChampion) {
+    metrics.push({ label: `공공기관 인용 최다: ${publicChampion.short}`, value: `공공 ${pubResp}응답 · 인용률 ${pct(publicChampion.citeRate)}`, ...sourcesLink });
+  }
+  if (metrics.length === 0) return null;
+
+  return {
+    id: "channel-citation-type-mix",
+    kicker: "AI 채널별 인용 출처 유형 조합",
+    short: `${mix.length}개 AI 채널의 인용 출처 유형 1순위가 ${distinctFirst}가지로 갈림`,
+    title: `같은 업종 질문인데 AI 채널마다 인용하는 출처 유형이 다릅니다 — ${examples}`,
+    body: `인용한 답변 ${mix.reduce((s, m) => s + m.citedAnswers, 0)}건을 채널별로 쪼개면, 채널마다 실제로 달고 있는 출처 유형 조합이 다릅니다(‘기타·공식사이트’ 유형 제외). ${typed.length}개 채널 중 ${distinctFirst}개 채널은 1순위 유형부터 서로 다릅니다. 네이버 블로그(포털) 한 곳에만 쓰면 그 유형을 안 다는 채널의 답변에는 인용 출처로 잡히지 않는다는 뜻이라, 채널마다 다른 유형의 페이지(블로그·디렉터리·공공기관·커뮤니티)에 같은 표현으로 올려야 합니다.`,
+    metrics,
+    evidence: [
+      {
+        source: "GET /categories/{key}/citations → types[].by_model × answers[]",
+        detail: `${mix.length}개 채널의 cited_answers ${mix.reduce((s, m) => s + m.citedAnswers, 0)}건을 유형별로 교차 집계(‘other’ 제외 시 채널별 상위 유형: ${typed.map((m) => `${m.short} ${m.types[0]?.label ?? "–"}`).join(" · ")})`,
+      },
+    ],
+    links: [
+      { label: `${d.category.name} 업종 페이지`, href: genrankCategoryUrl(d.category.key) },
+      ...(week ? [{ label: `${week.isoLabel} 에디션`, href: genrankWeekUrl(d.meta.weekStart, d.category.key) ?? genrankCategoryUrl(d.category.key) }] : []),
+      { label: "GenRank 전체 인용 출처", href: genrankSourcesUrl },
+      ...(topQuestion ? [{ label: `질문 “${topQuestion.text}”`, href: genrankQuestionUrl(topQuestion.slug) }] : []),
+    ],
+  };
 }
 
 /* ── 1. 채널별 '출처 인용률' 격차 (citations.answers × matrix.surfaces) ── */
@@ -204,7 +411,7 @@ function channelLeaderFinding(d: DiagnosisResponse): Finding | null {
     id: "channel-leader-split",
     kicker: "채널별 1위 불일치",
     short: `종합 1위 ${champion}, ${divergent.length}개 채널에선 1위 아님`,
-    title: `종합 1위 ${champion}가 6개 AI 중 ${divergent.length}개 채널에서는 1위가 아닙니다 — ${channelNames}`,
+    title: `종합 1위 ${josa(champion, "이가")} 6개 AI 중 ${divergent.length}개 채널에서는 1위가 아닙니다 — ${channelNames}`,
     body: `${detailLine}. 같은 업종인데도 채널마다 1위 후보가 갈립니다. 종합 순위표만 보면 놓치는 '아직 1위가 정해지지 않은 채널'이 남아 있다는 뜻이고, 그 채널이 새 브랜드가 먼저 끼어들 자리입니다.`,
     metrics: [
       { label: `종합 1위 ${champion}`, value: `${championRow?.score?.toFixed(1) ?? "–"}점`, ...championLink },
@@ -427,8 +634,11 @@ function genrankCitedFinding(d: DiagnosisResponse): Finding | null {
  */
 export function buildFindings(diagnosis: DiagnosisResponse): Finding[] {
   const candidates: (Finding | null)[] = [
-    citationRateFinding(diagnosis),
+    zeroMentionGapFinding(diagnosis),
+    competitorSourceStackFinding(diagnosis),
+    channelCitationTypeFinding(diagnosis),
     channelLeaderFinding(diagnosis),
+    citationRateFinding(diagnosis),
     citationDomainFinding(diagnosis),
     channelSkewFinding(diagnosis),
     coMentionFinding(diagnosis),

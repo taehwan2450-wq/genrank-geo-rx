@@ -873,7 +873,7 @@ function buildManuscript(params: {
   const after = [
     titleSuggestion,
     "",
-    `■ 한눈에 보는 ${ctx.brandName}`,
+    `■ ${ctx.brandName} 핵심 요약`,
     `· 무엇을 하는 곳: ${summaryLine}`,
     `· 핵심 강점: ${strengthsLine}`,
     `· 가격·이용: ${priceLine}`,

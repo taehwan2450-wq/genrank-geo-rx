@@ -58,6 +58,12 @@ const FEATURES = [
     description:
       "순위(rankings)·4주 언급 매트릭스(matrix)·인용 출처(citations)·동시 언급(graph)을 맞대어 채널별 출처 인용률 격차·인용 도메인 편중·채널별 1위 불일치·채널 쏠림 브랜드를 근거 수치와 함께 보여 줍니다.",
   },
+  {
+    number: "07",
+    title: "AI 인용 쟁탈 실험실 (v7)",
+    description:
+      "문장 블록을 켜고 끄면 같은 채점 엔진이 점수·질문 커버·인용 문장을 바로 다시 계산합니다. 실험실 오른쪽은 1위 경쟁사가 비어 있는 질문, 채널별 언급 기록, GenRank가 수집한 실제 AI 답변 6개의 인용 도메인을 보여 줍니다.",
+  },
 ];
 
 const AUDIENCE = [
@@ -148,12 +154,10 @@ export default function DiagnosisApp({
   latestWeek,
   weeklySummary,
   exampleSlot,
-  heroFindings,
 }: {
   latestWeek: LatestWeek | null;
   weeklySummary?: WeeklyChangeSummary | null;
   exampleSlot?: ReactNode;
-  heroFindings?: ReactNode;
 }) {
   const [selected, setSelected] = useState<SelectedCategory | null>(null);
   const [brand, setBrand] = useState("");
@@ -504,14 +508,6 @@ export default function DiagnosisApp({
                 <span className="inline-flex items-center border border-stone-400 px-2.5 py-1 font-mono text-[10px] font-bold text-stone-600">
                   GenRank API v2{latestWeek ? ` · 측정 주차 ${latestWeek.short}` : ""}
                 </span>
-                {weeklySummary && (
-                  <span
-                    className="inline-flex items-center border border-orange-700 bg-orange-50 px-2.5 py-1 font-mono text-[10px] font-bold text-orange-800"
-                    title={`${weeklySummary.detailLine} · ${weeklySummary.brandLine}`}
-                  >
-                    전주({weeklySummary.previousLabel ?? "–"}) 대비 ▲{weeklySummary.risers} ▼{weeklySummary.fallers}
-                  </span>
-                )}
                 <SourceLink />
               </div>
 
@@ -524,9 +520,8 @@ export default function DiagnosisApp({
                 <span className="underline decoration-orange-400 decoration-2 underline-offset-4">소상공인·에디터용 스튜디오</span>
               </p>
               <p className="mt-1.5 max-w-3xl break-keep text-xs font-medium leading-relaxed text-stone-600">
-                업종·초안만 넣으면 GenRank 실제 AI 질문·인용 출처와 대조해 채점 · 결과는 이 브라우저에 저장, 새 측정 주차 때 알림
+                업종·초안(선택: 홈페이지 URL)을 넣으면 1위 경쟁사 인용 출처·비어 있는 질문을 1:1로 대조하고, 문장을 켜고 끄며 인용 자리를 바꾸는 <b className="font-bold text-stone-800">AI 인용 쟁탈 실험실</b>이 열립니다. 결과는 이 브라우저에 저장되고 새 측정 주차 때 알립니다.
               </p>
-              {heroFindings}
             </div>
           </div>
 
@@ -806,7 +801,7 @@ export default function DiagnosisApp({
               <h2 className="display-serif text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
                 순위표가 아니라, <span className="text-orange-700">발행 전 패치</span>입니다
               </h2>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">How it works · 01–06</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">How it works · 01–07</p>
             </div>
             <ol className="mt-5 grid gap-0 sm:grid-cols-2">
               {FEATURES.map((feature, index) => (

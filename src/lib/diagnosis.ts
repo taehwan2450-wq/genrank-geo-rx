@@ -16,10 +16,12 @@ import {
   type ChannelStatus,
 } from "./labels";
 import { GENRANK_API_DOC, GENRANK_HOME, TTL, genrankGet } from "./genrank";
+import { buildChannelCitationMix, buildCompetitorView } from "./competitor";
 import type {
   ApiCategoriesResponse,
   ApiCategory,
   ApiCitationsResponse,
+  ApiEntityOverview,
   ApiEntitySearchItem,
   ApiEntitySearchResponse,
   ApiGraphResponse,
@@ -38,6 +40,7 @@ import type {
   PrescriptionAction,
   PrescriptionTemplate,
   RankingRow,
+  QuestionDigest,
   SlotSummary,
 } from "./types";
 
@@ -54,6 +57,9 @@ type RawBundle = {
   citations: ApiCitationsResponse;
   graph: ApiGraphResponse;
   questions: ApiQuestionsResponse | null;
+  topOverview?: ApiEntityOverview | null;
+  runnerUpOverview?: ApiEntityOverview | null;
+  questionDigests?: QuestionDigest[] | null;
 };
 
 type BundleResult = {
@@ -94,6 +100,9 @@ async function fetchCategoryBundle(categoryKey: string): Promise<BundleResult> {
         citations: sample.citations,
         graph: sample.graph,
         questions: sample.questions,
+        topOverview: sample.topBrandOverview ?? null,
+        runnerUpOverview: sample.runnerUpOverview ?? null,
+        questionDigests: sample.questionDigests ?? null,
       },
       snapshot: true,
       capturedAt: sample.capturedAt,
@@ -109,8 +118,22 @@ async function fetchCategoryBundle(categoryKey: string): Promise<BundleResult> {
     genrankGet<ApiQuestionsResponse>(`/categories/${key}/questions`, { limit: 12 }, { ttlMs: TTL.questions }).catch(() => null),
   ]);
 
+  // 1위·2위 브랜드 엔티티 개요: 경쟁사 인용 역설계·빈 질문 발굴에 쓴다. 실패해도 진단은 계속한다.
+  const topSlug = rankings.rankings?.[0]?.slug;
+  const secondSlug = rankings.rankings?.[1]?.slug;
+  const overview = async (slug: string | undefined): Promise<ApiEntityOverview | null> => {
+    if (!slug) return null;
+    try {
+      return await genrankGet<ApiEntityOverview>(`/entities/${encodeURIComponent(slug)}/overview`, {}, { ttlMs: TTL.categoryData });
+    } catch {
+      return null;
+    }
+  };
+  const topOverview = await overview(topSlug);
+  const runnerUpOverview = secondSlug ? await overview(secondSlug) : null;
+
   return {
-    raw: { rankings, matrix, citations, graph, questions },
+    raw: { rankings, matrix, citations, graph, questions, topOverview, runnerUpOverview },
     snapshot: false,
     capturedAt: null,
   };
@@ -550,6 +573,12 @@ export async function runDiagnosis(categoryKey: string, brandInputRaw: string): 
 
   const weekStart = rankings.week_start ?? bundle.raw.matrix.meta.week_start ?? "";
   const methodologyVersion = rankings.methodology_version ?? bundle.raw.matrix.meta.methodology_version ?? "";
+
+  /* 7-b) 경쟁사 인용 역설계 (v7) — 엔티티 개요 × 주 채널 × 업종 질문 목록 */
+  const rawQuestionList = (bundle.raw.questions?.questions ?? []).map((q) => ({ slug: q.slug, text: q.text, status: q.status }));
+  const competitor = buildCompetitorView(bundle.raw.topOverview, rankings.rankings?.[0], channels, rawQuestionList);
+  const runnerUp = buildCompetitorView(bundle.raw.runnerUpOverview, rankings.rankings?.[1], channels, rawQuestionList);
+  const channelCitationMix = buildChannelCitationMix(channels, citationsView);
   // 정적 프리렌더에서도 같은 값이 나오도록 현재 시각 대신 응답의 generated_at·스냅샷 캡처 시각을 쓴다.
   const generatedAt =
     rankings.meta?.generated_at ?? citations.meta?.generated_at ?? bundle.capturedAt ?? `${weekStart}T00:00:00.000Z`;
@@ -651,6 +680,10 @@ export async function runDiagnosis(categoryKey: string, brandInputRaw: string): 
     citations: citationsView,
     graph: graphView,
     questions,
+    competitor,
+    runnerUp,
+    questionDigests: bundle.raw.questionDigests ?? [],
+    channelCitationMix,
     plan: { actions, templates },
     reportText,
     source: SOURCE,
