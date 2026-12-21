@@ -13,7 +13,7 @@ const SITE_JSON_LD = {
       alternateName: "내 글·홈페이지 AI 인용 패치 스튜디오",
       inLanguage: "ko-KR",
       description:
-        "발행 직전 초안과 내 홈페이지 URL을 GenRank.com 공개 API v2의 실제 AI 질문·인용 출처·인용 도메인·순위 데이터와 대조해 채점하고 JSON-LD·구조화 원고 패치를 생성하는 웹앱.",
+        "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 초안과 내 홈페이지 URL을 GenRank.com 공개 API v2의 실제 AI 질문·인용 출처·인용 도메인·순위 데이터와 대조해 채점하고 JSON-LD·구조화 원고 패치를 생성하는 웹앱.",
     },
     {
       "@type": "WebApplication",
@@ -37,7 +37,7 @@ const SITE_JSON_LD = {
           name: "GEO Patch Studio는 무엇을 하나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "홈페이지·블로그 글을 발행하기 직전 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 GenRank.com 공개 API v2의 실제 AI 질문과 인용 출처·인용 도메인에 대조해 AI 인용 적합도를 100점으로 채점하고, JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치를 생성합니다.",
+            text: "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오입니다. 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 GenRank.com 공개 API v2의 실제 AI 질문과 인용 출처·인용 도메인에 대조해 AI 인용 적합도를 100점으로 채점하고, JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치를 생성합니다.",
           },
         },
         {
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://genrank-geo-rx.vercel.app"),
   title: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   description:
-    "홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점하고 JSON-LD·구조화 원고 패치를 만들어 주는 스튜디오. 출처: GenRank.com",
+    "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 출처: GenRank.com",
   keywords: [
     "GenRank",
     "GEO",

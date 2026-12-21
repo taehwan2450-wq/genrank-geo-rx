@@ -11,10 +11,10 @@
   "error": null,
   "title": "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   "titleLength": 51,
-  "metaDescription": "홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점하고 JSON-LD·구조화 원고 패치를 만들어 주는 스튜디오. 출처: GenRank.com",
-  "metaDescriptionLength": 130,
+  "metaDescription": "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 출처: GenRank.com",
+  "metaDescriptionLength": 117,
   "ogTitle": "GEO Patch Studio — 이 초안, AI가 인용할까?",
-  "ogDescription": "홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점하고 JSON-LD·구조화 원고 패치를 만들어 주는 스튜디오. 출처: GenRank.com",
+  "ogDescription": "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 출처: GenRank.com",
   "ogImage": "https://genrank-geo-rx.vercel.app/api/og?title=%EC%9D%B4+%EC%B4%88%EC%95%88%2C+AI%EA%B0%80+%EC%9D%B8%EC%9A%A9%ED%95%A0%EA%B9%8C%3F+%E2%80%94+GEO+Patch+Studio&sub=%EC%97%85%EC%A2%85%C2%B7%EA%B0%80%EA%B2%8C%EB%AA%85%C2%B7%EC%B4%88%EC%95%88%28%EC%84%A0%ED%83%9D%3A+%EB%82%B4+%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80+URL%29%EC%9D%84+%EB%84%A3%EC%9C%BC%EB%A9%B4+GenRank+%EC%8B%A4%EC%A0%9C+AI+%EC%A7%88%EB%AC%B8%C2%B7%EC%9D%B8%EC%9A%A9+%EC%B6%9C%EC%B2%98%C2%B7%EC%9D%B8%EC%9A%A9+%EB%8F%84%EB%A9%94%EC%9D%B8%EA%B3%BC+%EB%8C%80%EC%A1%B0%ED%95%B4+%EC%B1%84%EC%A0%90%ED%95%98%EA%B3%A0+JSON-LD%C2%B7%EA%B5%AC%EC%A1%B0%ED%99%94+%EC%9B%90%EA%B3%A0+%ED%8C%A8%EC%B9%98%EB%A5%BC+%EB%B0%94%EB%A1%9C+%EB%B3%B5%EC%82%AC%ED%95%98%EA%B2%8C+%ED%95%B4+%EC%A4%8D%EB%8B%88%EB%8B%A4.&badge=%EC%B9%98%EA%B3%BC+%EC%98%88%EC%8B%9C+28%EC%A0%90+%E2%86%92+%ED%8C%A8%EC%B9%98+%ED%9B%84+100%EC%A0%90&kicker=%EB%B0%9C%ED%96%89+%EC%A7%81%EC%A0%84+3%EB%B6%84+%C2%B7+GEO+Patch+Studio&foot=%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%B6%9C%EC%B2%98%3A+GenRank.com+%C2%B7+%EC%B8%A1%EC%A0%95+%EC%A3%BC%EC%B0%A8+2026-52%EC%A3%BC+%282026-12-21+%EA%B8%B0%EC%A4%80%29",
   "twitterCard": "summary_large_image",
   "canonical": "https://genrank-geo-rx.vercel.app",
@@ -58,7 +58,7 @@
       "label": "meta description",
       "passed": true,
       "weight": 10,
-      "detail": "130자: “홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점…”",
+      "detail": "117자: “매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를…”",
       "hint": "40~160자로 “무엇을·어디서·누구에게”를 구체적으로 적으세요. AI 검색 스니펫의 씨앗이 됩니다."
     },
     {

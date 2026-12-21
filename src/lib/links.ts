@@ -3,27 +3,58 @@ import { measurementWeek } from "./week";
 export const GENRANK_SITE = "https://www.genrank.com";
 export const GENRANK_KO = `${GENRANK_SITE}/ko-kr`;
 
+/** GenRank 업종(카테고리) 페이지 경로: /ko-kr/c/{key} */
+export function genrankCategoryPath(key: string): string {
+  return `/ko-kr/c/${encodeURIComponent(key)}`;
+}
+
+/** GenRank 측정 주차(에디션) × 업종 페이지 경로: /ko-kr/w/2026-52/c/{key} */
+export function genrankWeekPath(weekStart: string | null | undefined, categoryKey: string): string | null {
+  const week = measurementWeek(weekStart);
+  if (!week) return null;
+  const weekSlug = week.isoLabel.replace(/주$/, "");
+  return `/ko-kr/w/${weekSlug}/c/${encodeURIComponent(categoryKey)}`;
+}
+
+/** GenRank 엔티티(브랜드) 페이지 경로: /ko-kr/e/{slug} */
+export function genrankEntityPath(slug: string): string {
+  return `/ko-kr/e/${encodeURIComponent(slug)}`;
+}
+
+/** GenRank 질문 페이지 경로: /ko-kr/q/{slug} */
+export function genrankQuestionPath(slug: string): string {
+  return `/ko-kr/q/${encodeURIComponent(slug)}`;
+}
+
 /** GenRank 업종(카테고리) 페이지: https://www.genrank.com/ko-kr/c/{key} */
 export function genrankCategoryUrl(key: string): string {
-  return `${GENRANK_KO}/c/${encodeURIComponent(key)}`;
+  return `${GENRANK_SITE}${genrankCategoryPath(key)}`;
 }
 
 /** GenRank 측정 주차(에디션) × 업종 페이지: https://www.genrank.com/ko-kr/w/2026-52/c/{key} */
 export function genrankWeekUrl(weekStart: string | null | undefined, categoryKey: string): string | null {
-  const week = measurementWeek(weekStart);
-  if (!week) return null;
-  const weekSlug = week.isoLabel.replace(/주$/, "");
-  return `${GENRANK_KO}/w/${weekSlug}/c/${encodeURIComponent(categoryKey)}`;
+  const path = genrankWeekPath(weekStart, categoryKey);
+  return path ? `${GENRANK_SITE}${path}` : null;
 }
 
 /** GenRank 엔티티(브랜드) 페이지: https://www.genrank.com/ko-kr/e/{slug} */
 export function genrankEntityUrl(slug: string): string {
-  return `${GENRANK_KO}/e/${encodeURIComponent(slug)}`;
+  return `${GENRANK_SITE}${genrankEntityPath(slug)}`;
 }
 
 /** GenRank 질문 페이지: https://www.genrank.com/ko-kr/q/{slug} */
 export function genrankQuestionUrl(slug: string): string {
-  return `${GENRANK_KO}/q/${encodeURIComponent(slug)}`;
+  return `${GENRANK_SITE}${genrankQuestionPath(slug)}`;
+}
+
+/** 전체 주소에서 화면에 보여 줄 경로(/ko-kr/…)를 꺼낸다. 한글 슬러그는 사람이 읽도록 디코드한다. */
+export function genrankDisplayPath(href: string): string {
+  const path = href.replace(GENRANK_SITE, "");
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
 }
 
 /** GenRank 전체 출처(인용) 페이지 */

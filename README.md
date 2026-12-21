@@ -1,31 +1,36 @@
 # GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오
 
-> **GenRank 공모전 개발 트랙 출품작 · 참가번호 0197**
-> 홈페이지·블로그 글을 **발행하기 직전 3분**, 업종·가게명·초안(선택: **내 홈페이지 URL**)을 넣으면 **GenRank.com 공개 API v2**의 실제 AI 질문(`/questions`)·실제 인용 출처(`/citations`)·인용 도메인·4주 언급 매트릭스(`/matrix`)·순위(`/rankings`)·동시 언급(`/graph`)과 대조해 **AI 인용 적합도**를 채점하고, 홈페이지 `<head>`용 **JSON-LD(`FAQPage` + `LocalBusiness`/`Service`)**, 네이버 블로그·티스토리용 **Before → After 구조화 원고 패치**, **패치 전/후 커버리지 시뮬레이션**을 만들어 줍니다.
-> 데이터 출처: **GenRank.com** (https://www.genrank.com) · 측정 주차 **2026-52주 (2026-12-21 기준, API week_start 2026-12-20)** · 방법론 v7.2
+> **GenRank 공모전 개발 트랙 출품작 · 참가번호 0197** — 매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 **월요일 아침 3분** 만에 진단하고 **JSON-LD·원고 패치**를 바로 적용하는 **소상공인·에디터용 스튜디오**.
+> 데이터 출처: **GenRank.com** (https://www.genrank.com) · 측정 주차 **2026-52주 (2026-12-21 기준, API week_start 2026-12-20)** · 방법론 v7.2 · 배포 https://genrank-geo-rx.vercel.app · GitHub https://github.com/taehwan2450-wq/genrank-geo-rx · 시연 영상 https://youtu.be/eWOXFRg4V-Y
 
-- **배포 URL:** https://genrank-geo-rx.vercel.app
-- **GitHub:** https://github.com/taehwan2450-wq/genrank-geo-rx (Public)
-- **시연 영상:** https://youtu.be/eWOXFRg4V-Y (32초 · 측정 주차 2026-52주 기준)
-- **디자인 명세 페이지:** https://genrank-geo-rx.vercel.app/design (색 변수·모바일 CSS·실측 스크린샷 한 장)
+## 로컬 실행 방법 — git clone → npm install → GENRANK_API_KEY → npm run dev
+```bash
+git clone https://github.com/taehwan2450-wq/genrank-geo-rx.git && cd genrank-geo-rx
+npm install
+echo "GENRANK_API_KEY=grk_..." > .env.local   # API 키 발급: https://www.genrank.com/api-key
+npm run dev                                   # http://localhost:3000 (Node.js 20.9+)
+```
 
-## 최신 화면 스크린샷 — 데스크톱 1440×950 · 모바일 390×844
-
-**종이·잉크 에디토리얼 디자인** — 따뜻한 미색 종이(`--paper: #f2eee4`), 먹색 헤더 바(`--ink: #1c1917`), 주황 강조 한 점(`--accent: #c2410c`). 그림자·보라/파랑 그라데이션·이모지 아이콘 없이 세리프 제목(`Noto Serif KR`·`Nanum Myeongjo`), 산세리프 본문(Pretendard 계열), 모노스페이스 수치로만 짰고, 카드는 1px 잉크 테두리(`rgba(28,25,23,.16)`)·0.75rem 모서리(`.card`)·그림자 없음(`box-shadow: none`)입니다. Playwright(Chromium)로 배포 빌드에서 실제 캡처했습니다.
-
-| 데스크톱 홈 1440×950 | 모바일 홈 390×844 |
+## 모바일 390px(390×844) · 데스크톱 1440×950 화면
+| 모바일 홈 390×844 | 데스크톱 홈 1440×950 |
 | --- | --- |
-| ![데스크톱 화면](docs/screenshots/home.png) | ![모바일 화면](docs/screenshots/mobile-home.png) |
+| ![모바일 화면](docs/screenshots/mobile-home.png) | ![데스크톱 화면](docs/screenshots/home.png) |
 
-| GEO 발견 (교차 계산 인사이트) | 실제 URL 크롤 검사 × GenRank 대조 |
-| --- | --- |
-| ![GEO 발견](docs/screenshots/findings.png) | ![URL 크롤 검사](docs/screenshots/url-audit.png) |
-
-| 모바일 예시 리포트 390×844 | 모바일 JSON-LD 패치 390×844 | 디자인 명세 `/design` |
+## 서버 API 경로
+| 서버 라우트 | 호출하는 GenRank API v2 엔드포인트 | 역할 |
 | --- | --- | --- |
-| ![모바일 리포트](docs/screenshots/mobile-report.png) | ![모바일 패치](docs/screenshots/mobile-patch.png) | ![디자인 명세](docs/screenshots/design.png) |
+| `POST /api/genrank/patch` | `GET /categories/{key}/questions` · `/citations` · `/rankings` · `/matrix` · `/graph` · `GET /entities/search` | 초안 100점 채점 → 누락 질문 갭 → JSON-LD·원고 패치 → 전/후 시뮬레이션 (+`url`이 있으면 실제 URL 크롤 검사 13항목·GenRank 교차 facts 반환) |
+| `GET/POST /api/genrank/audit` | 같은 GenRank 응답 + URL 크롤 | 내 홈페이지 URL만 단독 크롤 검사 × GenRank 교차 진단 |
+| `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` | 업종 목록·검색 서버 캐시 |
+| `GET /api/genrank/diagnose?category=…&brand=…` | rankings · matrix · citations · graph · questions · entities/search | 경쟁 참고 진단 JSON |
+| `GET /api/genrank/freshness` | 서버 캐시 상태·관측 최신 `week_start` | 새 측정 주차 감지·재방문 알림 비교 |
+| `GET /api/og?title=…` | 없음(로컬 폰트 서브셋 `public/fonts/noto-{sans,serif}-kr-og.ttf`) | 페이지별 동적 OG 이미지 1200×630 PNG |
 
-> 전체 컷: `docs/screenshots/` (`home.png` · `home-full.png` · `mobile-home.png` · `mobile-report.png` · `mobile-patch.png` · `findings.png` · `url-audit.png` · `new-week-notice.png` · `design.png` · `section-1~4.png`). 같은 파일이 `public/screenshots/`에도 있어 `/design` 페이지에서 라이브로 보입니다.
+## 이번 v6 업그레이드 — 첫 화면 한 줄 고정 · 데이터 옆 GenRank 원문 링크 · README 상단
+- **쓰는 사람과 순간(첫 화면 최상단 1~2줄):** “매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 **월요일 아침 3분** 만에 진단하고 **JSON-LD·원고 패치**를 바로 적용하는 **소상공인·에디터용 스튜디오**”를 H1 바로 아래에 고정했습니다(작게: 이 브라우저에 저장되고 다음 주 새 측정 주차가 나오면 알려 드립니다). `src/app/page.tsx` 메타 description·OG·JSON-LD `WebSite.description`에도 같은 문장을 넣었습니다.
+- **데이터 옆 GenRank 원문 링크(측정 주차 + 직접 링크):** 첫 화면 입력란 바로 아래 `#findings`의 **GEO 발견 카드 5개**(응답 교차 계산)에서 **모든 실측 수치 옆에** `2026-52주`와 그 수치가 나온 GenRank.com 원문 페이지 직접 링크를 붙였습니다 — 업종 `/ko-kr/c/{key}` · 질문 `/ko-kr/q/{slug}` · 브랜드 `/ko-kr/e/{slug}` · 에디션 `/ko-kr/w/2026-52/c/{key}`. 카드마다 “측정 주차 2026-52주” 배지와 상단 원문 링크 바도 함께 둡니다. (`src/lib/findings.ts` `FindingMetric.href/path`, `src/components/FindingsSection.tsx`)
+- **“이 서비스가 아니면 알 수 없는 사실” 첫 화면 강조:** `#findings`를 예시 채점 결과보다 위(입력란 바로 아래)로 올리고 제목을 “GenRank 순위표만 봐선 절대 모릅니다 — 응답을 맞대야 보이는 교차 사실 5가지”로 바꿨습니다. 채널별 출처 인용률 격차(40%p) · 채널별 1위 불일치 · 인용 도메인 편중(네이버 28%) · 5개 채널 0회 브랜드 · 동시 언급 최상위 쌍이 첫 화면에 바로 옆줄까지 보입니다.
+- **README 상단:** 이 파일 맨 위 1~27줄 안에 로컬 실행(git clone → npm install → GENRANK_API_KEY → npm run dev) · 모바일 390px 스크린샷 · 서버 API 경로 표를 배치했습니다.
 
 ## 심사 8항목 대응 요약 (이번 업그레이드)
 
@@ -34,9 +39,9 @@
 | **데이터의 새 쓰임** | ① **실제 URL 크롤 검사 × GenRank 교차**: 내 홈페이지 HTML을 서버가 직접 크롤해 13항목(메타·JSON-LD·FAQ·h1·alt·본문)을 검사하고, *AI가 인용한 출처 도메인 목록에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하는지·AI 최다 인용 유형과 내 구조가 맞는지*를 수치+근거로 보여 줌 ② **GEO 발견 6종**: `citations.answers × matrix.surfaces`(채널별 출처 인용률 격차), `matrix × rankings`(채널별 1위 불일치), `citations.domains`(인용 도메인 편중), `matrix.rows`(채널 쏠림 브랜드), `graph.edges`(동시 언급 최상위 쌍), `citations`(AI가 인용한 GenRank 페이지)을 **교차 계산** ③ `rankings.previous_week × matrix × citations` 주간 변화 읽기 | 첫 화면 `#findings` · 결과 `#findings`·`#url-audit` · `POST /api/genrank/patch`(url) · `GET/POST /api/genrank/audit` · `src/lib/{findings,siteaudit,weekly}.ts` |
 | **검색 노출** | 페이지마다 개별 `generateMetadata`(홈·`/c`·`/b`·`/q`·`/design`) + **페이지별 동적 `og:image`** (`/api/og`가 1200×630 PNG를 그 페이지 제목·점수·측정 주차로 생성 — 한글 폰트 서브셋 포함) + `canonical` + `sitemap.xml` + `robots.txt` Allow + **SSR 첫 HTML**(정적 56페이지) + JSON-LD(`WebSite`·`WebApplication`·`FAQPage` 4문항) | [주소별 메타·OG 표](#주소별-generatemetadata--동적-ogimage) · `curl` 예시 · `src/app/api/og/route.tsx` |
 | **디자인과 만듦새 · 모바일** | 색 변수·활자·모서리 토큰 표 + `globals.css` 모바일 `@media`(640px·480px·prefers-reduced-motion) + Tailwind `sm/md/lg` 배치 + `viewport` 메타(`themeColor #1c1917`) + 390×844 실측 스크린샷(가로 오버플로 0) + `/design` 명세 페이지 | [색 변수와 모바일 CSS](#색-변수와-모바일-css) · `/design` · `mobile-home.png` |
-| **재방문 이유 · 바로 할 일** | ① 첫 화면 **입력란이 예시 결과·제작자 이야기보다 위**(폼 top 312px·초안 입력칸 437px 데스크톱, 모바일 390×844에서 초안 입력칸 705px) ② **내 진단 기록**(localStorage `geopatch:history:v1`, 서버 전송 없음) — 다시 채점·삭제 ③ **새 측정 주차 알림**: `/api/genrank/freshness`의 최신 `week_start`와 저장된 진단을 비교해 재방문 시 “새 측정 주차(2026-52주)가 나왔습니다 — 다시 채점” 배너 ④ 결과 최상단 **ActionBar**: `JSON-LD 코드 복사`·`원고 패치 복사`·`체크리스트 .md 다운로드`·`재검사 일정 .ics 저장`(다음 주 월요일 09:00, 알림 포함) | `#action-bar` · `#new-week-notice`(저장 후 새 주차 관측 시) · `new-week-notice.png` · `geopatch:history:v1` |
+| **재방문 이유 · 바로 할 일** | ① 첫 화면 **입력란이 예시 결과·제작자 이야기보다 위**(폼 top 360px·초안 입력칸 485px 데스크톱, 모바일 390×844에서 폼 top 528px·초안 입력칸 749px) ② **내 진단 기록**(localStorage `geopatch:history:v1`, 서버 전송 없음) — 다시 채점·삭제 ③ **새 측정 주차 알림**: `/api/genrank/freshness`의 최신 `week_start`와 저장된 진단을 비교해 재방문 시 “새 측정 주차(2026-52주)가 나왔습니다 — 다시 채점” 배너 ④ 결과 최상단 **ActionBar**: `JSON-LD 코드 복사`·`원고 패치 복사`·`체크리스트 .md 다운로드`·`재검사 일정 .ics 저장`(다음 주 월요일 09:00, 알림 포함) | `#action-bar` · `#new-week-notice`(저장 후 새 주차 관측 시) · `new-week-notice.png` · `geopatch:history:v1` |
 | **핵심 기능** | 초안 100점 채점(질문 커버리지 40·출처 유형 구조 30·발췌 형식 20·사실 명확성 10) → 누락 질문·유형 갭 → JSON-LD+원고 패치 → 전→후 시뮬레이션. 예시 4업종 스냅샷 + 그 외 업종 실시간 API + URL 크롤 통합. 패치 복사는 결과 최상단 ActionBar와 03 패치 섹션 두 곳 | 홈 첫 화면 예시 → `치과` 원클릭 → `#action-bar` |
-| **GenRank.com 연결** | 데이터를 보여 주는 모든 곳 옆에 GenRank 원문 링크: **GEO 발견 카드마다** “GenRank 원문”·실제 인용 URL 예시·`/w/2026-52/c/…` 에디션, URL 크롤 facts마다 업종 페이지·전체 인용 출처·상위 인용 도메인, 결과 헤더·채점·갭·패치·시뮬레이션·참고 섹션·푸터. 질문 카드마다 `/q/{slug}`, 브랜드 `/e/{slug}` | 각 카드의 `↗` 링크 · `src/lib/links.ts` |
+| **GenRank.com 연결** | 데이터를 보여 주는 모든 곳 옆에 GenRank 원문 링크: **GEO 발견 카드 5개의 모든 실측 수치 옆에** 측정 주차 `2026-52주` + 원문 경로 직접 링크(업종 `/ko-kr/c/{key}` · 질문 `/ko-kr/q/{slug}` · 브랜드 `/ko-kr/e/{slug}` · 에디션 `/ko-kr/w/2026-52/c/{key}`), 카드 상단 “측정 주차 2026-52주” 배지·원문 링크 바, 실제 인용 URL 예시, URL 크롤 facts마다 업종 페이지·전체 인용 출처·상위 인용 도메인, 결과 헤더·채점·갭·패치·시뮬레이션·참고 섹션·푸터. 질문 카드마다 `/ko-kr/q/{slug}`, 브랜드 `/ko-kr/e/{slug}` | 각 수치 바로 옆 `↗` 링크 · `src/lib/findings.ts` `FindingMetric.href/path` · `src/lib/links.ts` |
 | **안정성** | API 키는 서버 환경변수만 → `GET /api/genrank/freshness`·화면·번들에 없음. **6초 느림 안내 + 28초 타임아웃 + HTTP별 한국어 오류 + 다시 시도**, 빈 결과 안내(활성 질문 0건·인용 0건), `error.tsx`·`not-found.tsx`·`loading.tsx`, URL 크롤 SSRF 가드(localhost·사설 IP·link-local/CGNAT·IPv6 ULA·metadata·리다이렉트 매 홉 재검사·8초·400KB) | 아래 [빈 결과·느린 응답·오류 안내](#빈-결과느린-응답오류-화면-안내) · [보안](#보안--개인정보) |
 | **독창성** | 순위표를 다시 그리거나 ‘내 가게가 AI 답에 나오나’만 점검하는 도구가 아님. **발행 직전 초안/실제 홈페이지를 패치 원고로** 바꾸고, AI가 인용한 출처 도메인·질문·유형과 내 실제 페이지 HTML을 맞대어 “이 페이지에는 FAQPage가 없는데 AI 최다 인용 유형은 …, 내 도메인은 인용 출처 0건” 같은 **교차 사실**을 근거와 함께 제시 | 첫 화면 · `findings.png` · `url-audit.png` |
 
@@ -105,7 +110,7 @@ body { background-color: var(--paper); background-image: none; color: var(--fore
 
 - **뷰포트 (`src/app/layout.tsx`)**: `export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1c1917", colorScheme: "light" }` → HTML에 `<meta name="viewport" content="width=device-width, initial-scale=1">`, `<meta name="theme-color" content="#1c1917">` 출력.
 - **Tailwind 4 반응형 배치(640 `sm` · 768 `md` · 1024 `lg`)**: 헤더 `flex-col sm:flex-row` · 히어로 1단(입력란 우선) · 입력 카드 `md:grid-cols-[1.05fr_1fr]` · 누가/언제 `sm:grid-cols-3` · 예시 결과 `lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]` · 패치 `lg:grid-cols-[1fr_300px]` · GEO 발견 `sm:grid-cols-2` · 버튼 `flex-col sm:flex-row` · `overflow-wrap: anywhere`.
-- **390×844 실측(E2E)**: `innerWidth 390 / innerHeight 844` · `scrollWidth - innerWidth = 0`(홈·리포트·패치 섹션 스크롤 후 모두) · 모바일 홈에서 폼 top 484px·초안 입력칸 top 705px로 첫 화면(844px) 안에 입력란이 들어옴 · 콘솔 에러 0.
+- **390×844 실측(E2E)**: `innerWidth 390 / innerHeight 844` · `scrollWidth - innerWidth = 0`(홈·리포트·패치 섹션 스크롤 후 모두) · 모바일 홈에서 폼 top 528px·초안 입력칸 top 749px로 첫 화면(844px) 안에 입력란이 들어옴 · 콘솔 에러 0.
 - **디자인 명세 페이지** `/design`: 색 변수 8종(HEX·쓰임)·세리프/산세리프/모노 활자·브레이크포인트 표(390×844 / 640 / 768 / 1024)·실제 CSS 코드·스크린샷 4장.
 
 ## 주소별 `generateMetadata` + 동적 `og:image`
@@ -133,7 +138,7 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 
 ## 내 진단 기록(localStorage) · 주간 재검사 알림 · 체크리스트 · 일정
 
-- **첫 화면 바로 쓰기**: 입력 카드가 히어로 바로 아래(폼 top 312px, 초안 입력칸 437px; 예시 결과는 그 아래). “누가·언제·원칙·만든 사람의 문제의식”은 예시 결과·작동 방식 아래로 내렸습니다.
+- **첫 화면 바로 쓰기**: 입력 카드가 히어로 바로 아래(폼 top 360px, 초안 입력칸 485px; 그 아래 GEO 발견 → 예시 결과 순). “누가·언제·원칙·만든 사람의 문제의식”은 예시 결과·작동 방식 아래로 내렸습니다.
 - **내 진단 기록 (`geopatch:history:v1`, 최대 8건, 서버 전송 없음)**: 성공한 채점마다 `{업종, 가게명, 초안, URL, 측정 주차, 전 점수→후 점수, 시각}`을 브라우저에 저장. 입력 카드 아래 “내 진단 기록 N건”에서 **다시 채점**·삭제·기록 비우기.
 - **새 측정 주차 알림**: 마운트 시 `GET /api/genrank/freshness`의 `latestWeekSeen`(또는 스냅샷 주차)과 저장된 진단의 `weekStart`를 비교해 더 새로운 주차가 관측되면 “**새 측정 주차(…)가 나왔습니다** — {브랜드} 다시 채점” 배너를 띄웁니다. 배너 버튼은 같은 초안·URL로 바로 다시 채점합니다.
 - **결과 최상단 ActionBar (`#action-bar`)**: ① `JSON-LD 코드 복사` ② `원고 패치 복사` ③ `체크리스트 .md 다운로드`(누락 질문·빠진 키워드·실패 구조 신호·JSON-LD·원고 패치를 한 장의 마크다운으로) ④ `재검사 일정 .ics 저장`(다음 주 월요일 09:00–09:30 Asia/Seoul, 30분 전 알림, 재검사 링크 포함).

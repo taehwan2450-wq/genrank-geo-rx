@@ -148,10 +148,12 @@ export default function DiagnosisApp({
   latestWeek,
   weeklySummary,
   exampleSlot,
+  heroFindings,
 }: {
   latestWeek: LatestWeek | null;
   weeklySummary?: WeeklyChangeSummary | null;
   exampleSlot?: ReactNode;
+  heroFindings?: ReactNode;
 }) {
   const [selected, setSelected] = useState<SelectedCategory | null>(null);
   const [brand, setBrand] = useState("");
@@ -496,11 +498,11 @@ export default function DiagnosisApp({
           <div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center border border-stone-900 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-900">
-                  발행 직전 3분 · GEO Patch Studio
+                <span className="inline-flex items-center border border-stone-900 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-stone-900 sm:tracking-[0.12em]">
+                  매주 일요일 측정 직후 → 월요일 아침 3분
                 </span>
                 <span className="inline-flex items-center border border-stone-400 px-2.5 py-1 font-mono text-[10px] font-bold text-stone-600">
-                  GenRank API v2 · 한국어 인덱스{latestWeek ? ` · 측정 주차 ${latestWeek.short}` : ""}
+                  GenRank API v2{latestWeek ? ` · 측정 주차 ${latestWeek.short}` : ""}
                 </span>
                 {weeklySummary && (
                   <span
@@ -513,14 +515,18 @@ export default function DiagnosisApp({
                 <SourceLink />
               </div>
 
-              <h1 className="display-serif mt-3.5 text-[2.5rem] font-black leading-[1.12] tracking-tight text-stone-950 sm:text-[3.4rem]">
+              <h1 className="display-serif mt-2.5 text-[2.25rem] font-black leading-[1.1] tracking-tight text-stone-950 sm:mt-3.5 sm:text-[3.4rem]">
                 이 초안, <span className="text-orange-700">AI가 인용할까?</span>
               </h1>
-              <p className="mt-3 max-w-3xl break-keep text-[15px] font-medium leading-relaxed text-stone-700 sm:text-base">
-                <b className="text-stone-950">발행하기 직전 3분</b>, 업종·가게명·초안(선택: <b className="text-stone-950">내 홈페이지 URL</b>)을 넣으면 GenRank의{" "}
-                <b className="text-stone-950">실제 AI 질문·인용 출처·인용 도메인</b>과 대조해 채점하고, 홈페이지 head용 <b className="text-stone-950">JSON-LD</b>와{" "}
-                네이버 블로그용 <b className="text-stone-950">구조화 원고 패치</b>를 바로 복사하게 해 줍니다.
+              <p className="mt-2.5 max-w-3xl break-keep text-[16px] font-extrabold leading-snug text-stone-950 sm:text-[18px]">
+                매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 <span className="text-orange-700">월요일 아침 3분</span> 만에 진단하고{" "}
+                <span className="text-orange-700">JSON-LD·원고 패치</span>를 바로 적용하는{" "}
+                <span className="underline decoration-orange-400 decoration-2 underline-offset-4">소상공인·에디터용 스튜디오</span>
               </p>
+              <p className="mt-1.5 max-w-3xl break-keep text-xs font-medium leading-relaxed text-stone-600">
+                업종·초안만 넣으면 GenRank 실제 AI 질문·인용 출처와 대조해 채점 · 결과는 이 브라우저에 저장, 새 측정 주차 때 알림
+              </p>
+              {heroFindings}
             </div>
           </div>
 
@@ -601,7 +607,7 @@ export default function DiagnosisApp({
                   )}
                 </div>
                 <p className="mt-1 text-[10.5px] leading-relaxed text-stone-500">
-                  서버가 페이지 HTML을 직접 받아와(8초 제한·사설망 차단) title·meta description·og:image·viewport·JSON-LD(FAQPage/LocalBusiness)·h1·img alt를 검사하고, AI가 인용한 출처 도메인에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하는지 대조합니다.
+                  서버가 페이지 HTML을 직접 크롤(8초·사설망 차단)해 meta·JSON-LD·FAQ를 검사하고, AI 인용 도메인·GenRank 활성 질문과 대조합니다.
                 </p>
               </div>
 
@@ -641,9 +647,8 @@ export default function DiagnosisApp({
                   {loading ? "채점·패치 중…" : "AI 인용 적합도 채점 + 패치 받기"}
                 </button>
               </div>
-              <p className="mt-2.5 text-[11px] leading-relaxed text-stone-500">
-                예시 4개 업종은 GenRank API v2 실측 스냅샷(2026-12-21 캡처{latestWeek ? ` · 측정 주차 ${latestWeek.short}` : ""})으로 즉시 열리고, 그 외
-                업종·브랜드는 실시간 API로 실제 질문·인용 데이터를 불러 채점합니다. API 키는 서버에서만 사용하며 브라우저에 노출되지 않습니다.
+              <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
+                예시 4개 업종은 GenRank API v2 실측 스냅샷({latestWeek ? `측정 주차 ${latestWeek.short}` : "2026-52주"})으로 즉시 열리고, 그 외 업종·브랜드는 실시간 API로 불러옵니다. API 키는 서버에서만 사용합니다.
               </p>
               <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-stone-400">예시 전용 페이지</span>

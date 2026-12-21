@@ -26,7 +26,11 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
 
   return (
     <>
-    <section id="example-result" className="mt-10 scroll-mt-24 sm:mt-14">
+    {/* 첫 화면 상단: 순위표만 봐선 모르는 교차 사실을 입력란 바로 아래에 먼저 보여 준다 */}
+    <div className="mt-10 sm:mt-14">
+      <FindingsSection diagnosis={diagnosis} />
+    </div>
+    <section id="example-result" className="mt-10 scroll-mt-24 sm:mt-12">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 pb-2">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700">실제 예시 결과 · 서버에서 실제로 채점한 값</p>
@@ -178,7 +182,6 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
         (GenRank 공개 API v2 한국어 인덱스)
       </p>
     </section>
-    <FindingsSection diagnosis={diagnosis} />
     <div className="mt-10 border-t border-stone-300 pt-8">
       <p className="mb-3 max-w-3xl break-keep text-xs leading-relaxed text-stone-600">
         <b className="text-stone-900">실제 URL 크롤 검사 예시</b> — 위 “04 내 홈페이지 URL” 칸에 주소를 넣으면 서버가 그 페이지 HTML을 직접 받아와 메타·JSON-LD·FAQ 구조를 검사하고 GenRank 질문·인용 도메인과 대조합니다. 아래는 이 사이트 자신의 홈페이지({sampleSiteAudit.host})를 같은 엔진으로 크롤한 실제 예시입니다(2026-12-21 캡처, {sampleSiteAudit.score}/100점).
