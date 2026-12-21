@@ -90,7 +90,7 @@ curl -s "http://localhost:3000/api/genrank/audit?url=https%3A%2F%2Fgenrank-geo-r
 curl -s -o og.png "http://localhost:3000/api/og?title=%EB%AF%B8%EC%86%8C%ED%94%8C%EB%9F%AC%EC%8A%A4%EC%B9%98%EA%B3%BC%20AI%20%EC%9D%B8%EC%9A%A9%20%ED%8C%A8%EC%B9%98&badge=28%EC%A0%90%20%E2%86%92%20100%EC%A0%90"   # 동적 OG PNG 200
 ```
 
-- **검증 기록**: `npx tsc --noEmit` ✓ · `npm run lint` ✓ · `npm run build` ✓(정적 56페이지) · API/HTML 검증 `projects/genrank-geo-rx-research/verify4.mjs` → `verify4_out.json` · Playwright E2E `projects/genrank-geo-rx-research/e2e4.mjs` → `e2e4_out.json` (체크리스트 `.md`·`.ics` 다운로드, JSON-LD 복사, localStorage 기록, 새 주차 알림, URL 크롤 흐름, 390×844 오버플로 0, 콘솔 에러 0).
+- **검증 기록(v6, 2026-12-21)**: `npx tsc --noEmit` ✓ · `npm run lint` ✓ · `npm run build` ✓(정적 56페이지) · API/HTML 검증 `projects/genrank-geo-rx-research/verify4.mjs` → `verify4_out.json`(50항목 중 48 통과, 실패 2건은 테스트 스크립트 기대값 문제: 검사 13개를 12로 기대·PPR 스트리밍 not-found 200) · Playwright E2E `projects/genrank-geo-rx-research/e2e4.mjs` → `e2e4_out.json` (체크리스트 `.md`·`.ics` 다운로드, JSON-LD 복사, localStorage 기록, 새 주차 알림, URL 크롤 흐름, 390×844 오버플로 0, 콘솔 에러 0).
 
 ## 색 변수와 모바일 CSS
 
