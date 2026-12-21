@@ -1,0 +1,449 @@
+import type { ChannelStatus } from "./labels";
+
+/* ───────────────────────────── GenRank API v2 raw shapes (subset we use) ───────────────────────────── */
+
+export interface ApiMeta {
+  api_version: string;
+  language: string;
+  scope: string;
+  methodology_version: string | null;
+  week_start: string | null;
+  generated_at: string | null;
+}
+
+export interface ApiCategoryRef {
+  key: string;
+  name_ko: string;
+  name_en: string;
+  level: number;
+  geo_mode: string | null;
+}
+
+export interface ApiLeader {
+  id: string;
+  slug: string;
+  name: string;
+  score: number;
+}
+
+export interface ApiCategory extends ApiCategoryRef {
+  parent_key?: string | null;
+  questions?: number;
+  regional_questions?: number;
+  brands?: number;
+  leaders?: ApiLeader[];
+  match?: { kind: string; score: number } | null;
+}
+
+export interface ApiCategoriesResponse {
+  meta: ApiMeta;
+  total: number;
+  categories: ApiCategory[];
+}
+
+export interface ApiRankingRow {
+  id: string;
+  slug: string;
+  name: string;
+  rank: number;
+  score: number;
+  previous_rank: number | null;
+}
+
+export interface ApiRankingsResponse {
+  meta: ApiMeta;
+  category: ApiCategoryRef;
+  week_start: string;
+  previous_week: string;
+  methodology_version: string;
+  total: number;
+  offset: number;
+  rankings: ApiRankingRow[];
+}
+
+export interface ApiMatrixSurface {
+  model_id: string;
+  name: string;
+  role: string;
+  weight: number;
+}
+
+export interface ApiMatrixCell {
+  model_id: string;
+  trials: number;
+  mentions: number;
+}
+
+export interface ApiMatrixRow {
+  id: string;
+  slug: string;
+  name: string;
+  rank: number | null;
+  pinned: boolean;
+  cells: ApiMatrixCell[];
+  total: { trials: number; mentions: number };
+}
+
+export interface ApiMatrixResponse {
+  meta: ApiMeta;
+  category: ApiCategoryRef;
+  window: { from_week: string; to_week: string };
+  surfaces: ApiMatrixSurface[];
+  rows: ApiMatrixRow[];
+}
+
+export interface ApiCitationModelStat {
+  model_id: string;
+  responses: number;
+  questions: number;
+  answers: number;
+}
+
+export interface ApiCitationType {
+  type: string;
+  by_model: ApiCitationModelStat[];
+}
+
+export interface ApiCitationUrl {
+  url: string;
+  title: string | null;
+  responses: number;
+}
+
+export interface ApiCitationDomain {
+  domain: string;
+  type: string;
+  responses: number;
+  questions: number;
+  models: number;
+  by_model: ApiCitationModelStat[];
+  urls: ApiCitationUrl[];
+}
+
+export interface ApiCitationAnswer {
+  model_id: string;
+  asked: number;
+  answers: number;
+  cited_answers: number;
+}
+
+export interface ApiCitationsResponse {
+  meta: ApiMeta;
+  category: ApiCategoryRef;
+  week_start: string | null;
+  weeks: string[];
+  answers: ApiCitationAnswer[];
+  types: ApiCitationType[];
+  domains: ApiCitationDomain[];
+}
+
+export interface ApiGraphNode {
+  id: string;
+  slug: string;
+  name: string;
+  rank: number | null;
+  answers: number;
+}
+
+export interface ApiGraphEdge {
+  a: string;
+  b: string;
+  answers: number;
+  questions: number;
+  surfaces: number;
+}
+
+export interface ApiGraphResponse {
+  meta: ApiMeta;
+  category: ApiCategoryRef;
+  window: { from_week: string; to_week: string; weeks: number };
+  nodes: ApiGraphNode[];
+  edges: ApiGraphEdge[];
+  sources: {
+    domains: { domain: string; type: string; answers: number }[];
+    entities: { id: string; slug: string; name: string; rank: number | null }[];
+    links: { domain: string; entity_id: string; answers: number }[];
+  };
+}
+
+export interface ApiQuestion {
+  id: string;
+  slug: string;
+  text: string;
+  intent: string | null;
+  topic: string | null;
+  status: string;
+}
+
+export interface ApiQuestionsResponse {
+  meta: ApiMeta;
+  category: ApiCategoryRef;
+  questions: ApiQuestion[];
+  total: number;
+}
+
+export interface ApiEntitySearchItem {
+  id: string;
+  slug: string;
+  name: string;
+  type?: string;
+  aliases?: string[];
+  website?: string | null;
+  categories?: ApiCategoryRef[];
+  score_summary?: {
+    inclusion_rate_4w: number;
+    trials_4w: number;
+    mentions_4w: number;
+    questions: number;
+  };
+  match?: { kind: string; score: number };
+}
+
+export interface ApiEntitySearchResponse {
+  meta: ApiMeta;
+  entities: ApiEntitySearchItem[];
+}
+
+export interface SampleBundle {
+  capturedAt: string;
+  categoryKey: string;
+  categoryName: string;
+  sampleBrand: string;
+  rankings: ApiRankingsResponse;
+  matrix: ApiMatrixResponse;
+  citations: ApiCitationsResponse;
+  graph: ApiGraphResponse;
+  questions: ApiQuestionsResponse | null;
+  sampleBrandEntitySearch: ApiEntitySearchResponse | null;
+}
+
+/* ───────────────────────────── Our API shapes ───────────────────────────── */
+
+export interface CategorySlim {
+  key: string;
+  name_ko: string;
+  name_en: string;
+  level: number;
+  parent_key: string | null;
+  questions: number;
+  brands: number;
+  leaders: { name: string; score: number }[];
+  match: string | null;
+}
+
+export interface CategoriesApiResponse {
+  ok: true;
+  total: number;
+  categories: CategorySlim[];
+  source: "live" | "snapshot";
+  query: string;
+}
+
+export interface ApiErrorResponse {
+  ok: false;
+  error: string;
+  code?: string;
+  retryAfterSeconds?: number;
+}
+
+export interface SlotSummary {
+  id: string | null;
+  slug: string | null;
+  name: string;
+  rank: number | null;
+  pinned: boolean;
+  synthetic: boolean;
+  cells: { model_id: string; trials: number; mentions: number }[];
+  total: { trials: number; mentions: number };
+  isMe?: boolean;
+}
+
+export interface ChannelDiagnosis {
+  model_id: string;
+  key: string;
+  short: string;
+  detail: string;
+  color: string;
+  badgeClass: string;
+  weightPct: number;
+  trials: number;
+  leaderMentions: number;
+  myMentions: number;
+  leaderRate: number;
+  myRate: number;
+  relative: number;
+  gapPp: number;
+  leaderRateAscRank: number;
+  opportunityScore: number;
+  status: ChannelStatus;
+  isBlank: boolean;
+  recommendationKind: "blind" | "gap" | "defend";
+  insight: string;
+}
+
+export interface RankingRow {
+  id: string;
+  slug: string;
+  name: string;
+  rank: number;
+  score: number;
+  previousRank: number | null;
+  scoreGap: number;
+  relativeScore: number;
+  isLeader: boolean;
+  isMe: boolean;
+}
+
+export interface CitationTypeShare {
+  type: string;
+  label: string;
+  color: string;
+  responses: number;
+  share: number;
+  byModel: { model_id: string; short: string; responses: number }[];
+}
+
+export interface CitationDomainView {
+  domain: string;
+  type: string;
+  typeLabel: string;
+  color: string;
+  responses: number;
+  questions: number;
+  models: number;
+  share: number;
+  urls: { url: string; title: string; responses: number }[];
+}
+
+export interface CitationUrlView {
+  url: string;
+  title: string;
+  responses: number;
+  domain: string;
+  typeLabel: string;
+}
+
+export interface CitationsView {
+  weekStart: string | null;
+  answers: {
+    model_id: string;
+    short: string;
+    asked: number;
+    answers: number;
+    citedAnswers: number;
+  }[];
+  totals: { asked: number; answers: number; citedAnswers: number; responses: number };
+  types: CitationTypeShare[];
+  domains: CitationDomainView[];
+  topUrls: CitationUrlView[];
+}
+
+export interface CompetitorEdgeView {
+  a: string;
+  b: string;
+  answers: number;
+  questions: number;
+  surfaces: number;
+}
+
+export interface GraphView {
+  window: { from_week: string; to_week: string; weeks: number } | null;
+  competitors: { name: string; rank: number | null; answers: number }[];
+  edges: CompetitorEdgeView[];
+  domainFlow: {
+    domain: string;
+    type: string;
+    typeLabel: string;
+    color: string;
+    entityName: string;
+    entityRank: number | null;
+    answers: number;
+  }[];
+  sourceDomains: { domain: string; typeLabel: string; color: string; answers: number }[];
+}
+
+export interface PrescriptionAction {
+  priority: number;
+  tag: string;
+  title: string;
+  summary: string;
+  why: string;
+  steps: string[];
+  kpi: string;
+  evidence: { label: string; value: string }[];
+}
+
+export interface PrescriptionTemplate {
+  id: string;
+  title: string;
+  description: string;
+  text: string;
+}
+
+export interface DiagnosisResponse {
+  ok: true;
+  category: {
+    key: string;
+    name: string;
+    nameEn: string;
+    level: number;
+    url: string;
+  };
+  brand: {
+    input: string;
+    name: string;
+    matched: boolean;
+    matchedInCategory: boolean;
+    entityId: string | null;
+    slug: string | null;
+    rank: number | null;
+    score: number | null;
+    inTop10: boolean;
+    pinned: boolean;
+    note: string;
+    url: string | null;
+    similar: string[];
+  };
+  meta: {
+    weekStart: string;
+    previousWeek: string;
+    methodologyVersion: string;
+    generatedAt: string;
+    snapshot: boolean;
+    capturedAt: string | null;
+  };
+  rankings: {
+    total: number;
+    leader: { id: string; slug: string; name: string; score: number } | null;
+    rows: RankingRow[];
+    myRank: number | null;
+    myScore: number | null;
+  };
+  channels: ChannelDiagnosis[];
+  blankChannel: ChannelDiagnosis | null;
+  matrix: {
+    window: { from_week: string; to_week: string };
+    surfaces: {
+      model_id: string;
+      short: string;
+      detail: string;
+      color: string;
+      weightPct: number;
+    }[];
+    rows: SlotSummary[];
+  };
+  citations: CitationsView;
+  graph: GraphView;
+  questions: { slug: string; text: string; intent: string; intentLabel: string; topic: string }[];
+  plan: {
+    actions: PrescriptionAction[];
+    templates: PrescriptionTemplate[];
+  };
+  reportText: string;
+  source: {
+    label: string;
+    url: string;
+    apiDocUrl: string;
+    note: string;
+  };
+}

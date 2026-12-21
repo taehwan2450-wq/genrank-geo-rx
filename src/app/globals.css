@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5f6fb;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(900px 420px at 50% -140px, rgba(99, 102, 241, 0.14), transparent 70%),
+    radial-gradient(700px 340px at 100% 0%, rgba(217, 70, 239, 0.08), transparent 70%);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 공통 카드 표면 */
+.card {
+  border-radius: 1rem;
+  border: 1px solid rgb(226 232 240 / 0.9);
+  background-color: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 10px 28px -18px rgb(15 23 42 / 0.18);
+}
+
+::selection {
+  background: rgb(199 210 254 / 0.7);
+}
+
+/* 스크롤바 (데스크톱) */
+@media (min-width: 640px) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) transparent;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  body {
+    font-size: 11px;
+  }
+  main {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    max-width: none !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+  pre {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
