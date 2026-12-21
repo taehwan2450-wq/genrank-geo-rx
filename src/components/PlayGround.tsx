@@ -63,6 +63,7 @@ export default function PlayGround({
   const [streakReady, setStreakReady] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const quizRef = useRef<HTMLDivElement>(null);
+  const hydratedFullRef = useRef(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -72,7 +73,27 @@ export default function PlayGround({
     return () => window.clearTimeout(timer);
   }, []);
 
+  // 첫 SSR에는 HTML 예산 때문에 퀴즈 카드를 일부만 싣고, 하이드레이션 직후 같은 업종의 전체 카드(8개)로 채운다.
+  useEffect(() => {
+    if (hydratedFullRef.current) return;
+    hydratedFullRef.current = true;
+    if (initial.quiz.length >= (initial.totalQuizCards ?? initial.quiz.length)) return;
+    const controller = new AbortController();
+    fetch(`/api/genrank/play?category=${encodeURIComponent(initial.categoryKey)}`, { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => (response.ok ? ((await response.json()) as PlayData & { ok?: boolean }) : null))
+      .then((payload) => {
+        if (payload && payload.ok !== false && payload.categoryKey === initial.categoryKey && Array.isArray(payload.quiz) && payload.quiz.length > 1) {
+          setData((prev) => (prev.categoryKey === initial.categoryKey ? { ...payload, totalQuizCards: payload.quiz.length } : prev));
+        }
+      })
+      .catch(() => {
+        // 전체 카드를 못 채워도 첫 카드로 퀴즈는 계속 동작한다.
+      });
+    return () => controller.abort();
+  }, [initial]);
+
   const cards = data.quiz;
+  const totalCards = data.totalQuizCards ?? cards.length; 
   const safeIndex = cards.length > 0 ? cardIndex % cards.length : 0;
   const card: QuizCard | null = cards[safeIndex] ?? null;
   const selectedOption = card ? answers[card.id] : undefined;
@@ -137,9 +158,9 @@ export default function PlayGround({
 
   return (
     <>
-      {/* ── 업종 전환 탭 ── */}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5" role="tablist" aria-label="역설 탐지기·퀴즈 업종 전환">
-        <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">업종 전환</span>
+      {/* ── 업종 전환 탭 (모바일: 한 줄 가로 스크롤 · sm 이상: 줄바꿈) ── */}
+      <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist" aria-label="역설 탐지기·퀴즈 업종 전환">
+        <span className="mr-1 hidden shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 sm:inline">업종 전환</span>
         {categories.map((category) => {
           const active = category.key === data.categoryKey;
           return (
@@ -152,7 +173,7 @@ export default function PlayGround({
               data-category-tab={category.key}
               onClick={() => switchCategory(category.key)}
               className={cn(
-                "rounded-full border px-3 py-1 text-[11px] font-extrabold transition disabled:opacity-60",
+                "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-extrabold transition disabled:opacity-60",
                 active ? "border-stone-900 bg-stone-900 text-stone-50" : "border-stone-400 bg-white text-stone-700 hover:border-orange-700 hover:text-orange-800",
               )}
             >
@@ -160,18 +181,18 @@ export default function PlayGround({
             </button>
           );
         })}
-        <span className="ml-auto inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-stone-500">
-          {loadingCategory ? (
-            <>
-              <LoaderIcon className="h-3 w-3 animate-spin" /> 불러오는 중…
-            </>
-          ) : (
-            <>
-              <span className="h-1.5 w-1.5 rounded-full bg-orange-700" />
-              {data.categoryName} · {data.weekLabel} 실측{data.source === "snapshot" ? " 스냅샷" : " 실시간 API"}
-            </>
-          )}
-        </span>
+      </div>
+      <div className="mt-0.5 flex items-center justify-end gap-1 font-mono text-[10px] font-semibold text-stone-500">
+        {loadingCategory ? (
+          <>
+            <LoaderIcon className="h-3 w-3 animate-spin" /> 불러오는 중…
+          </>
+        ) : (
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-orange-700" />
+            {data.categoryName} · {data.weekLabel} 실측{data.source === "snapshot" ? " 스냅샷" : " 실시간 API"}
+          </>
+        )}
       </div>
       {categoryError && (
         <p role="alert" className="mt-2 border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
@@ -193,7 +214,7 @@ export default function PlayGround({
               </p>
               <div className="flex items-center gap-2 font-mono text-[10px] font-bold">
                 <span data-quiz-progress className="border border-stone-600 px-2 py-0.5 text-stone-100">
-                  문제 {safeIndex + 1}/{cards.length}
+                  문제 {safeIndex + 1}/{totalCards}
                 </span>
                 <span id="quiz-streak" className="border border-stone-600 px-2 py-0.5 text-stone-300">
                   연속 {streak.streak} · 정답 {streak.correct}/{streak.answered}
@@ -338,7 +359,7 @@ export default function PlayGround({
                   onClick={nextCard}
                   className="inline-flex items-center gap-1.5 rounded bg-stone-900 px-3.5 py-2 text-xs font-extrabold text-stone-50 transition hover:bg-orange-800"
                 >
-                  {safeIndex + 1 < cards.length ? "다음 문제 풀기 →" : "첫 문제부터 다시 →"}
+                  {safeIndex + 1 < totalCards ? "다음 문제 풀기 →" : "첫 문제부터 다시 →"}
                 </button>
                 <button
                   id="challenge-btn"

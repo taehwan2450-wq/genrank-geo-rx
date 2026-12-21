@@ -54,9 +54,14 @@ export default async function Home() {
   // 첫 화면(서버 렌더 HTML)에 실제 블라인드 퀴즈 카드와 실측 역설 3종이 바로 보이도록 치과 예시를 계산한다.
   const examplePayload = await buildExamplePayload("services-health-dental");
   const play = await buildPlayData("services-health-dental");
-  // 첫 HTML(RSC payload)을 400KB 아래로 유지하려고 초기 렌더에는 퀴즈 카드 3개만 싣는다.
-  // 업종 탭을 다시 누르면 /api/genrank/play 가 전체 카드(8개)를 돌려준다.
-  const initialPlay = { ...play, quiz: play.quiz.slice(0, 3) };
+  // 첫 HTML(RSC payload)을 400KB 아래로 유지하려고 초기 렌더에는 퀴즈 카드 1개만 싣는다.
+  // 하이드레이션 직후 PlayGround가 /api/genrank/play 로 전체 카드(8개)를 채우고, 업종 탭 전환도 같은 API를 쓴다.
+  const initialPlay = {
+    ...play,
+    // HTML 예산: 첫 카드의 발췌는 240자만 싣고, 하이드레이션 뒤 전체 카드(320자 발췌 8개)로 교체된다.
+    quiz: play.quiz.slice(0, 1).map((card) => ({ ...card, excerpt: card.excerpt.slice(0, 240) })),
+    totalQuizCards: play.quiz.length,
+  };
   return (
     <DiagnosisApp
       latestWeek={latestKnownWeek()}

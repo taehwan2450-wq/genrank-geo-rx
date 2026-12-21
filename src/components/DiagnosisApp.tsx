@@ -29,25 +29,25 @@ const FEATURES = [
     number: "01",
     title: "AI 인용 블라인드 퀴즈 (첫 화면)",
     description:
-      "2026-52주 GenRank가 수집한 실제 AI 답변 발췌와 미인용 홍보 문장을 섞은 3지선다. 고르면 실제로 인용한 AI 채널·출처 도메인·근거 원문·GenRank 질문 링크가 펼쳐지고 연속 정답이 기록됩니다.",
+      "2026-52주 실제 AI 답변 발췌와 미인용 홍보 문장을 섞은 3지선다. 고르면 인용 AI 채널·출처 도메인·근거 원문·GenRank 질문 링크가 펼쳐지고 연속 정답이 기록됩니다.",
   },
   {
     number: "02",
     title: "2026-52주 실측 역설 탐지기 (Live Anomaly Finder)",
     description:
-      "순위·4주 매트릭스·엔티티 개요·질문별 실제 답변·인용 출처를 교차 연산해 무주공산·공식 사이트 실종·채널 불일치 역설 3종을 분자/분모·측정 주차·GenRank 원문 링크와 함께 제시합니다. 업종 전환 가능.",
+      "rankings·matrix·entities/overview·questions/results·citations를 교차 연산해 무주공산·공식 사이트 실종·채널 불일치 역설 3종을 분자/분모·측정 주차·GenRank 원문 링크와 제시합니다.",
   },
   {
     number: "03",
     title: "무주공산 질문 1문장 쟁탈전 (인용 쟁탈 실험실)",
     description:
-      "퀴즈에서 고른 질문이나 1위가 비어 있는 질문을 대상으로 문장 블록을 켜고 끄거나 문장을 고치면 같은 채점 엔진이 점수·질문 커버를 즉시 다시 계산합니다. JSON-LD·체크리스트 .md·재검사 .ics·공유 링크로 내보냅니다.",
+      "퀴즈에서 고른 질문이나 1위가 빈 질문을 대상으로 문장 블록을 켜고 끄거나 고치면 같은 채점 엔진이 점수·질문 커버를 즉시 다시 계산합니다. JSON-LD·.md·.ics·공유 링크로 내보냅니다.",
   },
   {
     number: "04",
     title: "내 원고·URL 올려서 실험하기 (2차 서랍)",
     description:
-      "업종·가게명·발행 직전 초안(선택: 홈페이지 URL)을 넣으면 100점 만점 채점, 누락 질문 갭, 선호 출처 유형 구조 갭, Before→After 원고 패치를 그대로 실행합니다.",
+      "업종·가게명·발행 직전 초안(선택: 홈페이지 URL)을 넣으면 100점 채점, 누락 질문 갭, 출처 유형 구조 갭, Before→After 원고 패치를 그대로 실행합니다.",
   },
   {
     number: "05",
@@ -59,13 +59,13 @@ const FEATURES = [
     number: "06",
     title: "실제 URL 크롤 검사 × GenRank 대조",
     description:
-      "내 홈페이지 URL을 넣으면 서버가 실제 HTML을 크롤해 title·meta description·og:image·JSON-LD(FAQPage/LocalBusiness)·FAQ·h1·img alt를 검사하고, AI 인용 출처 도메인에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하는지 대조합니다.",
+      "내 홈페이지 URL을 넣으면 서버가 실제 HTML을 크롤해 title·description·og:image·JSON-LD·FAQ·h1·img alt 등 13항목을 검사하고, 인용 도메인·GenRank 활성 질문과 대조합니다.",
   },
   {
     number: "07",
     title: "경쟁사 인용 역설계 · 교차 발견",
     description:
-      "1위 경쟁사의 4주 포함률·인용 출처 스택·1위가 비어 있는 질문을 1:1 대조표로 보여 주고, 응답 4종을 맞대어야 보이는 교차 발견 5가지와 패치 전→후 시뮬레이션을 제공합니다.",
+      "1위 경쟁사의 4주 포함률·인용 출처 스택·빈 질문을 1:1 대조표로 보여 주고, 교차 발견 5가지와 패치 전→후 시뮬레이션을 제공합니다.",
   },
 ];
 
@@ -73,7 +73,7 @@ const AUDIENCE = [
   {
     tag: "누가",
     title: "AI 검색에서 내가 왜 안 보이는지 궁금한 사람",
-    body: "가게 소개글·FAQ·블로그를 쓰는 소상공인, 고객 홈페이지를 만드는 웹제작자, AI 답변과 인용 출처를 데이터로 읽는 마케터.",
+    body: "가게 소개글·FAQ·블로그를 쓰는 소상공인, 고객 홈페이지를 만드는 웹제작자, 마케터.",
   },
   {
     tag: "언제",
@@ -179,8 +179,8 @@ export default function DiagnosisApp({
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyReady, setHistoryReady] = useState(false);
   const [liveWeekStart, setLiveWeekStart] = useState<string | null>(null);
-  /** v8: 2차 서랍(내 원고·URL 실험실) 열림 여부 — 기본은 닫힘(퀴즈·역설 탐지기가 첫 화면) */
-  const [editorOpen, setEditorOpen] = useState(false);
+  /** v8.1: 2차 서랍(내 원고·URL 실험실) — 퀴즈 아래로 스크롤하면 바로 이어서 쓸 수 있게 기본 열림 */
+  const [editorOpen, setEditorOpen] = useState(true);
   /** v8: 퀴즈에서 고른 질문의 1문장 패치 도전 — 실험실 대상 질문 고정 + 결과로 스크롤 */
   const [challenge, setChallenge] = useState<{ slug: string; text: string } | null>(null);
 
@@ -553,7 +553,7 @@ export default function DiagnosisApp({
             <span className="inline-flex items-center border border-stone-900 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-stone-900 sm:tracking-[0.12em]">
               {latestWeek ? latestWeek.isoLabel : "2026-52주"} 실측 · GenRank API v2
             </span>
-            <span className="inline-flex items-center border border-stone-400 px-2 py-0.5 font-mono text-[10px] font-bold text-stone-600">
+            <span className="hidden items-center border border-stone-400 px-2 py-0.5 font-mono text-[10px] font-bold text-stone-600 sm:inline-flex">
               공모전 개발 트랙 0197
             </span>
             <SourceLink />
@@ -561,8 +561,8 @@ export default function DiagnosisApp({
           <h1 className="display-serif mt-2 text-[1.8rem] font-black leading-[1.12] tracking-tight text-stone-950 sm:mt-2.5 sm:text-[2.85rem]">
             AI가 <span className="text-orange-700">실제로 인용한 문장</span>, 맞혀 보세요
           </h1>
-          <p className="mt-1 max-w-2xl break-keep text-[13px] font-bold leading-snug text-stone-800 sm:text-[15px]">
-            {latestWeek ? latestWeek.isoLabel : "2026-52주"} GenRank 실측 데이터로 <span className="text-orange-700">AI 인용 블라인드 퀴즈</span>와 <span className="text-orange-700">실측 역설 탐지기</span>를 바로 시작합니다.
+          <p className="mt-1 max-w-3xl break-keep text-[12.5px] font-bold leading-snug text-stone-800 sm:text-[14.5px]">
+            월요일 아침 AI에 내 가게가 안 보여 답답한 <span className="text-orange-700">소상공인·마케터</span>가 30초 만에 푸는 문제 — {latestWeek ? latestWeek.isoLabel : "2026-52주"} GenRank 실측 <span className="text-orange-700">인용 블라인드 퀴즈 &amp; 역설 탐지기</span>.
           </p>
         </section>
 
@@ -571,13 +571,39 @@ export default function DiagnosisApp({
           <PlayGround initial={initialPlay} categories={playCategories} onChallenge={handleChallenge} />
         </div>
 
+        {/* 다음 할 일 — 퀴즈를 본 뒤 바로 이어서 할 행동을 한 줄로 보여 준다 */}
+        {!result && !loading && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border border-stone-900 bg-[#fbf9f3] px-3.5 py-2.5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-700">다음 할 일</p>
+            <button
+              type="button"
+              id="cta-open-editor"
+              onClick={() => {
+                setEditorOpen(true);
+                window.setTimeout(() => document.getElementById("editor-drawer")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+              }}
+              className="inline-flex items-center gap-1.5 rounded bg-orange-700 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-orange-800"
+            >
+              ① 내 초안·URL 넣고 100점 채점 + 패치 받기 ↓
+            </button>
+            <button
+              type="button"
+              id="cta-example-patch"
+              onClick={() => handleExample(EXAMPLE_PRESETS[0])}
+              className="inline-flex items-center gap-1.5 rounded border border-stone-900 bg-white px-3.5 py-2 text-xs font-extrabold text-stone-900 transition hover:bg-stone-100"
+            >
+              ② 치과 예시 초안으로 바로 패치 받기 →
+            </button>
+          </div>
+        )}
+
         {/* 2차 탭/서랍 — 내 원고·URL 올려서 실험하기 (기존 채점·패치·크롤·JSON-LD 엔진 그대로 유지) */}
         <section id="editor-drawer" className="mt-10 scroll-mt-20 sm:mt-12">
           <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-stone-900 pb-2">
             <div>
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700">2차 탭 · 내 원고·URL 실험실</p>
               <h2 className="display-serif mt-1 text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
-                내 원고·URL 올려서 실험하기
+                내 원고·URL 올려서 실험하기 <span className="text-orange-700">— 채점·패치 받기</span>
               </h2>
             </div>
             <button
@@ -592,7 +618,7 @@ export default function DiagnosisApp({
             </button>
           </div>
           <p className="mt-1.5 max-w-3xl break-keep text-[11.5px] leading-relaxed text-stone-600">
-            업종·가게명·발행 직전 초안(선택: 홈페이지 URL)을 넣으면 100점 채점 → 누락 질문 갭 → JSON-LD·원고 패치 → 실제 URL 크롤 검사 13항목까지 기존 엔진이 그대로 실행됩니다.
+            업종·가게명·발행 직전 초안(선택: 홈페이지 URL)을 넣고 아래 버튼을 누르면 <b className="text-stone-800">100점 채점 → 누락 질문 갭 → JSON-LD·원고 패치 → 전→후 시뮬레이션 → 실제 URL 크롤 검사 13항목</b>이 바로 이어집니다. 빈 결과·느린 응답(6초 안내·28초 자동 취소)·API 오류는 각 영역의 안내 배너와 ‘다시 시도’ 버튼으로 표시합니다.
           </p>
           {editorOpen && (
           <div id="editor-body" className="mx-auto mt-4 max-w-4xl">

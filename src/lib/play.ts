@@ -25,6 +25,8 @@ export interface PlayData {
   weekLabel: string;
   source: "snapshot" | "live";
   quiz: QuizCard[];
+  /** 서버가 가진 전체 카드 수 (첫 SSR에는 HTML 예산 때문에 일부만 싣고 하이드레이션 뒤 채운다) */
+  totalQuizCards?: number;
   anomalies: Anomaly[];
   note?: string;
 }
