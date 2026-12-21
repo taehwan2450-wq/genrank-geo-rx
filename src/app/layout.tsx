@@ -2,22 +2,33 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI 1위 탈환 처방전 | GenRank GEO Action Plan",
+  title: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   description:
-    "업종과 브랜드만 입력하면 6개 AI(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)의 사각지대, 실제 AI 인용 출처, 오늘 바로 쓰는 1위 탈환 처방전과 복붙 템플릿을 만들어 주는 GENRank 기반 GEO 진단 웹앱. 출처: GenRank.com",
-  keywords: ["GenRank", "GEO", "Generative Engine Optimization", "AI 검색 최적화", "AI 추천 순위", "AI 인용", "ChatGPT", "네이버 AI 브리핑"],
+    "홈페이지·블로그 글을 발행하기 직전, 소상공인·웹제작자·마케터가 여는 AI 인용 패치 스튜디오. 업종과 초안을 붙여넣으면 GenRank.com의 실제 AI 질문·실제 인용 출처와 대조해 AI 인용 적합도를 채점하고, 홈페이지 <head>용 JSON-LD(FAQPage + LocalBusiness/Service)와 네이버 블로그·티스토리용 Before→After 구조화 원고 패치, 패치 전/후 예상 AI 인용 커버리지 시뮬레이션을 생성합니다. GenRank 측정 주차 표기 · 출처: GenRank.com",
+  keywords: [
+    "GenRank",
+    "GEO",
+    "Generative Engine Optimization",
+    "AI 인용 최적화",
+    "AI 검색 최적화",
+    "JSON-LD",
+    "FAQPage",
+    "AI 인용 패치",
+    "ChatGPT",
+    "네이버 AI 브리핑",
+  ],
   openGraph: {
-    title: "AI 1위 탈환 처방전 | GEO Action Plan",
+    title: "GEO Patch Studio — 이 초안, AI가 인용할까?",
     description:
-      "6개 AI 사각지대 진단 · 실제 AI 인용 출처 X-Ray · 오늘 바로 쓰는 1위 탈환 처방전 & 복붙 템플릿. 데이터 출처: GenRank.com",
+      "발행 직전 초안을 실제 AI 질문·인용 출처로 채점하고 JSON-LD·원고 패치를 즉시 생성. GenRank 측정 주차 표기 · 데이터 출처: GenRank.com",
     type: "website",
     locale: "ko_KR",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "AI 1위 탈환 처방전 — GenRank GEO Action Plan" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI 1위 탈환 처방전 | GEO Action Plan",
-    description: "6개 AI 사각지대 진단 · 실제 AI 인용 출처 X-Ray · 1위 탈환 처방전. 데이터 출처: GenRank.com",
+    title: "GEO Patch Studio — 이 초안, AI가 인용할까?",
+    description: "초안 AI 인용 적합도 채점 · 누락 질문 갭 · JSON-LD·원고 패치 · 전/후 커버리지 시뮬레이션. 출처: GenRank.com",
     images: ["/og.png"],
   },
 };

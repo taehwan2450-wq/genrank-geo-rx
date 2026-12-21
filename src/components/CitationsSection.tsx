@@ -25,9 +25,9 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
   return (
     <section id="section-2" className="scroll-mt-24 space-y-5">
       <SectionHeading
-        number="02"
-        title="실제 AI 인용 출처 X-Ray"
-        subtitle="AI가 이 업종 질문에 답할 때 실제로 어떤 채널의 글을 긁어가는지, 9개 도메인 유형 비중과 인용된 실제 페이지 URL까지 전부 보여줍니다."
+        number="B"
+        title="경쟁 환경 참고 — 실제 AI 인용 출처 X-Ray"
+        subtitle="AI가 이 업종 질문에 답할 때 실제로 어떤 채널의 글을 긁어가는지, 9개 도메인 유형 비중과 인용된 실제 페이지 URL까지 전부 보여줍니다. (02단계 출처 유형 구조 갭의 원본 데이터)"
       />
 
       {/* 핵심 지표 4개 */}

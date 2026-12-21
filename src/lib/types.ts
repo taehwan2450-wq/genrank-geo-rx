@@ -447,3 +447,127 @@ export interface DiagnosisResponse {
     note: string;
   };
 }
+
+/* ───────────────────────────── GEO Patch Studio shapes ───────────────────────────── */
+
+export interface PatchDimensionScore {
+  key: "questions" | "sources" | "format" | "facts";
+  label: string;
+  score: number;
+  max: number;
+  summary: string;
+}
+
+export interface PatchSignalItem {
+  key: string;
+  label: string;
+  hint: string;
+  passed: boolean;
+  detail: string;
+  typeLabels: string[];
+}
+
+export interface PatchQuestionItem {
+  slug: string;
+  text: string;
+  intent: string;
+  intentLabel: string;
+  covered: boolean;
+  keywords: string[];
+  matched: string[];
+  missing: string[];
+  synthetic: boolean;
+}
+
+export interface PatchTypeFitItem {
+  type: string;
+  label: string;
+  color: string;
+  share: number;
+  fit: number;
+  required: { key: string; label: string; passed: boolean }[];
+  missing: string[];
+}
+
+export interface PatchScoreSnapshot {
+  total: number;
+  grade: string;
+  gradeLabel: string;
+  dimensions: { questions: number; sources: number; format: number; facts: number };
+  questionCovered: number;
+  questionTotal: number;
+  typeFitPct: number;
+  formatCount: number;
+}
+
+export interface PatchJsonLd {
+  schemaType: "LocalBusiness" | "Service";
+  /** <head>에 붙여넣을 <script type="application/ld+json"> 전체 코드 */
+  code: string;
+  /** 순수 JSON-LD (검증·확장용) */
+  json: string;
+  faqCount: number;
+  notes: string[];
+}
+
+export interface PatchManuscript {
+  titleSuggestion: string;
+  before: string;
+  after: string;
+  addedBlocks: { title: string; detail: string }[];
+  faqQuestionCount: number;
+}
+
+export interface PatchSimulation {
+  before: PatchScoreSnapshot;
+  after: PatchScoreSnapshot;
+  gain: number;
+  gains: { label: string; before: string; after: string; delta: string; improved: boolean }[];
+  newlyCoveredQuestions: string[];
+  note: string;
+}
+
+export interface PatchStudioResult {
+  draftChars: number;
+  draftPreview: string;
+  contentType: string;
+  week: {
+    weekStart: string;
+    isoLabel: string;
+    basisDate: string;
+    rangeLabel: string;
+    short: string;
+    full: string;
+  } | null;
+  score: {
+    total: number;
+    grade: string;
+    gradeLabel: string;
+    verdict: string;
+  };
+  dimensions: PatchDimensionScore[];
+  signals: PatchSignalItem[];
+  questionCoverage: {
+    covered: number;
+    total: number;
+    items: PatchQuestionItem[];
+    missing: PatchQuestionItem[];
+  };
+  typeFit: {
+    fitPct: number;
+    topTypeLabel: string;
+    totalResponses: number;
+    items: PatchTypeFitItem[];
+    actualExampleTitles: { title: string; url: string; domain: string; responses: number; typeLabel: string }[];
+  };
+  jsonLd: PatchJsonLd;
+  manuscript: PatchManuscript;
+  simulation: PatchSimulation;
+  reportText: string;
+}
+
+export interface PatchApiResponse {
+  ok: true;
+  diagnosis: DiagnosisResponse;
+  patch: PatchStudioResult;
+}

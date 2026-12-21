@@ -521,10 +521,10 @@ export async function runDiagnosis(categoryKey: string, brandInputRaw: string): 
       })),
   };
 
-  /* 7) 질문 */
+  /* 7) 질문 (초안 질문 커버리지 채점에 최대 12개 사용) */
   const questions = (bundle.raw.questions?.questions ?? [])
     .filter((question) => question.status !== "retired")
-    .slice(0, 8)
+    .slice(0, 12)
     .map((question) => {
       const intent = question.intent ?? inferIntent(question.text);
       return {

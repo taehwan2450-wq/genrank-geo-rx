@@ -99,9 +99,9 @@ export default function PrescriptionSection({ data }: { data: DiagnosisResponse 
   return (
     <section id="section-3" className="scroll-mt-24 space-y-5">
       <SectionHeading
-        number="03"
-        title="오늘 바로 쓰는 1위 탈환 처방전 & 복붙 템플릿"
-        subtitle="인용 데이터에서 뽑은 우선순위 액션 3가지와, 오늘 그대로 올릴 수 있는 FAQ·소개글·비교형 답변 초안입니다."
+        number="C"
+        title="참고 처방전 — 1위 탈환 액션 & 복붙 템플릿"
+        subtitle="인용 데이터에서 뽑은 우선순위 액션 3가지와, 오늘 그대로 올릴 수 있는 FAQ·소개글·비교형 답변 초안입니다. (경쟁 환경 참고 근거 · 위 03단계 패치와 함께 쓰세요)"
       />
 
       {questions.length > 0 && (

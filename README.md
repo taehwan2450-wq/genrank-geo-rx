@@ -1,32 +1,51 @@
-# AI 1위 탈환 처방전 — GEO Action Plan
+# GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오
 
 > **GenRank 공모전 개발 트랙 출품작 · 참가번호 0197**
-> 단순 순위표가 아닌, GenRank.com 공개 API v2 데이터를 규칙 기반으로 분석해 **오늘 바로 실행할 GEO(Generative Engine Optimization) 액션 플랜**을 만들어 주는 웹앱입니다.
+> 홈페이지·블로그 글을 **발행하기 직전**, 소상공인·웹제작자·마케터가 여는 AI 인용 패치 스튜디오입니다.
+> 업종과 초안을 붙여넣으면 **GenRank.com 공개 API v2**의 실제 AI 질문(`/questions`)과 실제 인용 출처(`/citations`)에 대조해 **AI 인용 적합도**를 채점하고, 홈페이지 `<head>`용 **JSON-LD(`FAQPage` + `LocalBusiness`/`Service`)**, 네이버 블로그·티스토리용 **Before → After 구조화 원고 패치**, **패치 전/후 예상 AI 인용 커버리지 시뮬레이션**을 만들어 줍니다.
 > 데이터 출처: **GenRank.com** (https://www.genrank.com)
 
 - **배포 URL:** https://genrank-geo-rx.vercel.app
 - **GitHub:** https://github.com/taehwan2450-wq/genrank-geo-rx (Public)
+- **시연 영상:** https://youtu.be/owNc671Sn7E
 
 ![홈 화면](docs/screenshots/home.png)
 
+## 누가, 언제, 왜 여나요?
+
+- **누가:** 가게 소개글·FAQ·블로그를 직접 쓰는 **소상공인**, 고객 홈페이지에 구조화 데이터를 넣는 **웹제작자**, 콘텐츠를 발행하는 **마케터**
+- **언제:** 홈페이지·블로그 글을 **발행하기 직전 3분** — “이 초안이 ChatGPT·네이버 AI·Claude에 인용될까?”가 궁금한 순간
+- **기존 vs 지금:** 기존에는 순위표만 보고 어떤 질문이 빠졌는지 모른 채 감으로 글을 썼습니다. 지금은 초안을 붙여넣으면 실제 AI 질문 5~12개와 인용 출처 유형 비중에 대조해 **빠진 질문과 부족한 구조를 채운 JSON-LD·원고 패치**를 바로 받아 그날 발행할 수 있습니다. (예시 초안 기준 28점 D → 패치 후 예상 96점 A)
+
 ## 이 앱이 하는 일
 
-업종 하나와 내 브랜드명 하나만 입력하면, GenRank.com의 한국어 인덱스(6개 AI × 주간 질문·응답 데이터)를 서버에서 분석해 아래 4가지를 한 장의 진단 리포트로 돌려줍니다.
+업종과 내 가게·서비스명, **발행 직전 초안**(홈페이지 소개글·FAQ·네이버 블로그 초안 모두 가능)을 입력하면 아래 4단계 패치 리포트를 돌려줍니다. 예시 4개 업종은 **원클릭 예시 초안 채우기 + 채점** 버튼으로 바로 체험할 수 있습니다.
 
-1. **6개 AI 사각지대 진단** — ChatGPT, 네이버 AI 브리핑, Claude, Gemini, 구글 AI 개요, 네이버 AI탭별로 1위 브랜드 대비 내 브랜드 점유율을 비교하고, **가장 먼저 공략할 '빈틈 AI 채널'**을 빈틈 지수(가중치 × (1 − 1위 점유율))로 추천합니다. 상위 10개 브랜드 + 내 브랜드(10위 밖이면 `pin`)의 4주 언급 매트릭스와 업종 순위 Top 10(점수 격차·전주 대비)도 함께 보여줍니다.
-2. **실제 AI 인용 출처 X-Ray** — AI 답변이 실제로 긁어가는 9개 도메인 유형별 인용 비중, 인용 Top 도메인과 그 안의 실제 인용 URL, AI 채널별 출처 인용률, 도메인 → 브랜드 인용 흐름, 동시 언급 경쟁사 그래프를 보여줍니다.
-3. **오늘 바로 쓰는 1위 탈환 처방전 & 복붙 템플릿** — 인용 데이터에서 뽑은 우선순위 액션 3가지(왜 지금인가 · 오늘 할 일 · 목표 KPI · 근거 수치)와, 원클릭 복사 가능한 **FAQ 초안 · 브랜드 소개글 초안 · 비교형 답변 템플릿**을 자동 생성합니다.
-4. **진단 리포트 복사/공유** — 전체 리포트를 텍스트로 복사, 같은 진단 링크 복사(`?category=...&brand=...`), Web Share 공유, 인쇄/PDF 저장을 지원합니다.
+1. **초안 AI 인용 적합도 채점 (100점)** — 4개 축으로 채점합니다.
+   - **질문 커버리지 40점**: GenRank `GET /categories/{key}/questions`의 실제 AI 질문(활성 질문 5~12개)과 초안을 키워드·동의어 매칭으로 대조해 커버/누락을 판정
+   - **AI 선호 출처 유형 구조 30점**: GenRank `GET /categories/{key}/citations`의 9개 도메인 유형별 인용 비중을 가중치로, 각 유형이 요구하는 구조(질문형 소제목·목록·표·수치·가격·위치/시간/연락처·비교·출처 표기 등)를 초안이 갖췄는지 채점
+   - **발췌 친화 형식 20점**: 길이, 질문형 소제목, 목록·표, 구체적 수치, 정의문, 핵심 키워드 반복
+   - **브랜드·사실 명확성 10점**: 브랜드명, 가격, 위치·영업시간·연락처, 수치, 비교 기준
+   - 등급: A(85+) AI 인용 준비 완료 · B(70+) 패치 몇 군데면 충분 · C(55+) 패치 필요 · D(구조부터 다시)
+2. **누락 질문 갭 & AI 선호 출처 유형 구조 갭** — AI가 실제로 묻는 질문 중 초안이 빠뜨린 질문과 빠진 키워드, 인용 비중이 큰 출처 유형 대비 부족한 구조, AI가 실제로 인용한 글 제목(실측 `/citations` URLs)을 보여줍니다.
+3. **원클릭 AI 인용 패치**
+   - **홈페이지 `<head>`용 JSON-LD**: `FAQPage`(실제 GenRank 질문을 그대로 Question/Answer로) + 업종에 맞춰 자동 선택한 `LocalBusiness` 또는 `Service` — `<script type="application/ld+json">` 전체 코드 복사
+   - **네이버 블로그·티스토리용 Before → After 구조화 원고 패치본**: 원문 유지 + 핵심 요약 4줄 · 누락 질문 Q&A · 기본 정보 표 · 비교·선택 기준 · 측정 주차 근거 문장 추가
+4. **패치 전 → 후 예상 AI 인용 커버리지 시뮬레이션** — 같은 채점 기준으로 패치본 원고+JSON-LD를 다시 채점해 점수·질문 커버리지·출처 구조 적합도의 변화를 비교합니다. `[대괄호]` 자리표시자를 실제 정보로 채웠을 때를 가정한 예상치입니다.
 
-신규·미순위 브랜드도 그대로 진단할 수 있습니다. GenRank 인덱스에 없는 브랜드는 6개 AI 모두에서 언급 0건으로 가정한 '사각지대 처방전'을 만들어 줍니다. `[대괄호]`가 들어간 템플릿은 실제 매장·브랜드 정보로 바꿔 쓰도록 설계했습니다.
+**경쟁 환경 참고 근거(기존 진단 유지)** — 결과 아래에 기존의 **6개 AI 사각지대 진단**, **실제 AI 인용 출처 X-Ray**, **1위 탈환 처방전 & 복붙 템플릿**이 참고 섹션(A·B·C)으로 함께 들어갑니다. 첫 화면과 핵심 결과는 ‘내 초안 채점 + JSON-LD/원고 패치’가 주인공입니다.
 
-| ① 6개 AI 사각지대 진단 | ② 실제 AI 인용 출처 X-Ray |
+### GenRank 측정 주차 표기
+
+화면 상단 헤더·첫 화면 배지·진단 결과 헤더·리포트 푸터에 **GenRank 측정 주차**를 명시합니다. GenRank 한국어 인덱스의 `week_start`(일요일 시작)를 ISO 주차와 기준일(그 주의 월요일)로 변환해, 예시 스냅샷·실시간 API 모두 **`2026-52주 (2026-12-21 기준)`**처럼 표시합니다 (`src/lib/week.ts`). 결과 헤더에는 `API week_start 2026-12-20 · 측정 주간 2026-12-20 ~ 2026-12-26 · 방법론 v7.2`도 함께 표기합니다.
+
+| ① 초안 AI 인용 적합도 채점 | ② 누락 질문 갭 & 출처 유형 구조 |
 | --- | --- |
-| ![사각지대 진단](docs/screenshots/section-1.png) | ![인용 출처](docs/screenshots/section-2.png) |
+| ![적합도 채점](docs/screenshots/section-1.png) | ![누락 질문·구조 갭](docs/screenshots/section-2.png) |
 
-| ③ 오늘의 처방전 & 템플릿 | ④ 복사·공유 |
+| ③ 원클릭 AI 인용 패치 (JSON-LD + 원고) | ④ 패치 전 → 후 시뮬레이션 |
 | --- | --- |
-| ![처방전](docs/screenshots/section-3.png) | ![복사·공유](docs/screenshots/section-4.png) |
+| ![패치](docs/screenshots/section-3.png) | ![시뮬레이션](docs/screenshots/section-4.png) |
 
 ## 빠른 시작
 
@@ -48,8 +67,7 @@ npm start
 
 ### 무료 API 키 한도와 데모 스냅샷
 
-GenRank 무료 키는 **분당 10회 / 하루 100회 / 월 1,000회** 호출 한도가 있습니다.
-이 앱은 라우트 핸들러에서 응답을 메모리 캐시하고, 원클릭 예시 4개 업종(외식 프랜차이즈 · 치과 · 스터디카페 · 이커머스 플랫폼)은 **2026-12-21에 캡처한 실측 응답 스냅샷**(`src/data/samples/*.json`)으로 즉시 진단해 심사·시연 중에도 호출 한도에 걸리지 않습니다(화면에 `예시 스냅샷` 배지 표시). 그 외 업종·브랜드는 항상 실시간 API를 호출하며, 업종별 결과는 서버 메모리에 TTL 캐시됩니다 (카테고리 목록 30분, 순위·매트릭스·인용·그래프 10분).
+이 앱은 라우트 핸들러에서 응답을 메모리 캐시하고, 원클릭 예시 4개 업종(치과 · 외식 프랜차이즈 · 스터디카페 · 이커머스 플랫폼)은 **2026-12-21에 캡처한 실측 응답 스냅샷**(`src/data/samples/*.json`, 측정 주차 `2026-52주`)으로 즉시 채점해 심사·시연 중에도 호출 한도에 걸리지 않습니다(화면에 `예시 스냅샷` 배지 표시). 그 외 업종·브랜드는 항상 실시간 API를 호출하며, 업종별 결과는 서버 메모리에 TTL 캐시됩니다 (카테고리 목록 30분, 순위·매트릭스·인용·그래프·질문 10분).
 
 스냅샷을 새로 고치려면:
 
@@ -61,56 +79,64 @@ GENRANK_API_KEY=... node scripts/capture-samples.mjs
 
 | Route | 설명 |
 | --- | --- |
-| `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` 목록을 서버 캐시하고 업종명·키·영문명 검색. 이름으로 찾지 못하면 GenRank `q` 검색(질문 텍스트 매칭)에 1회 위임. `q`가 없으면 질문·브랜드 수 기준 인기 업종 30개를 반환. |
-| `GET /api/genrank/diagnose?category=services-health-dental&brand=미소플러스치과` | 서버에서 아래 GenRank API를 병렬 호출(+ 필요 시 `pin`)해 하나의 진단 JSON으로 반환. `plan.actions`, `plan.templates`, `reportText` 포함. |
+| `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` 목록을 서버 캐시하고 업종명·키·영문명 검색. 이름으로 찾지 못하면 GenRank `q` 검색에 1회 위임. `q`가 없으면 질문·브랜드 수 기준 인기 업종 30개 반환. |
+| `POST /api/genrank/patch` | **핵심 라우트.** body `{ category, brand, draft }` → 서버에서 진단(아래 GenRank API 병렬 호출) 후 초안 채점 · 누락 질문/출처 구조 갭 · JSON-LD · Before→After 원고 · 전/후 시뮬레이션을 `{ ok: true, diagnosis, patch }`로 반환. `draft` 20~3,000자 검증. |
+| `GET /api/genrank/diagnose?category=...&brand=...` | 같은 진단 데이터만 반환(기존 경쟁 참고용 경로). `plan.actions`, `plan.templates`, `reportText` 포함. |
 
-`diagnose`가 호출하는 GenRank API v2 엔드포인트:
+`patch`/`diagnose`가 호출하는 GenRank API v2 엔드포인트:
 
-- `GET /categories/{key}/rankings?language=ko&limit=20` — 1~20위 순위·점수 격차·전주 순위
+- `GET /categories/{key}/questions?language=ko&limit=12` — 실제 AI 질문(초안 질문 커버리지·FAQ·JSON-LD 재료)
+- `GET /categories/{key}/citations?language=ko&limit=20&urls=3` — 9개 도메인 유형별 인용 비중 · 실제 인용 도메인·URL(출처 유형 구조 갭·예시 제목)
+- `GET /categories/{key}/rankings?language=ko&limit=20` — 1~20위 순위·점수 격차·전주 순위 + `week_start`(측정 주차)
 - `GET /categories/{key}/matrix?language=ko&limit=10` (+ `pin={entityId}`) — 6개 AI별 언급/시도 횟수 (4주)
-- `GET /categories/{key}/citations?language=ko&limit=20&urls=3` — 9개 도메인 타입별 인용 비중 · 실제 인용 도메인·URL
 - `GET /categories/{key}/graph?language=ko` — 동시 언급 경쟁사 · 도메인 → 브랜드 인용 흐름
-- `GET /categories/{key}/questions?language=ko&limit=12` — 실제 AI 질문(FAQ 초안 재료, 실패해도 진단은 계속)
 - `GET /entities/search?language=ko&q={brand}` — 내 브랜드 → GenRank 엔티티 자동 매칭
 
 ## 보안 · 개인정보
 
 - **`GENRANK_API_KEY`는 서버에서만 사용합니다.** `src/lib/genrank.ts`의 `genrankGet()`이 `process.env.GENRANK_API_KEY`를 `Authorization: Bearer` 헤더에 넣어 호출하며, 클라이언트 컴포넌트·응답 JSON·번들 어디에도 키가 들어가지 않습니다.
 - `.gitignore`가 `.env*`를 제외합니다(`.env.example`만 예시로 커밋).
-- 공유 링크에는 업종 키와 브랜드명만 담기고, API 키나 내부 데이터는 포함되지 않습니다.
+- 공유 링크에는 업종 키·브랜드명과(1,200자 이하일 때) 초안만 담기고, API 키나 내부 데이터는 포함되지 않습니다.
 - 서버는 429(호출 한도) · 401/403(키 오류) · 404(없는 업종) · 5xx(GenRank 장애)를 한국어 안내 메시지로 변환합니다.
-- 입력값 검증: 카테고리 키 `^[a-z0-9][a-z0-9-]{1,80}$`, 브랜드명 60자 이하.
+- 입력값 검증: 카테고리 키 `^[a-z0-9][a-z0-9-]{1,80}$`, 브랜드명 60자 이하, 초안 20~3,000자.
 
 ## 기술 스택 & 구조
 
 - **Next.js 16.5** (App Router, Turbopack, Route Handlers, Cache Components)
 - **React 19 / TypeScript 5 / Tailwind CSS 4**
-- 추가 런타임 의존성 없음 (아이콘·차트는 인라인 SVG와 CSS로 구현)
+- 추가 런타임 의존성 없음 (아이콘·차트·게이지는 인라인 SVG와 CSS로 구현)
 - `scripts/capture-samples.mjs` — 예시 업종 스냅샷 캡처(개발용, API 키는 환경변수로만 입력)
 
 ```
 src/
   app/
     api/genrank/categories/route.ts   # 업종 검색
-    api/genrank/diagnose/route.ts     # 종합 진단
+    api/genrank/diagnose/route.ts     # 종합 진단(경쟁 참고 포함)
+    api/genrank/patch/route.ts        # 초안 채점 + AI 인용 패치 (핵심)
     layout.tsx · page.tsx · globals.css · icon.svg
   components/
-    DiagnosisApp.tsx                  # 홈(검색·예시·로딩·에러)
+    DiagnosisApp.tsx                  # 홈(누가·언제·기존 대비, 업종/브랜드/초안 입력, 예시 초안 원클릭)
     CategoryPicker.tsx                # 업종 검색 콤보박스 (레이스 컨디션 가드 포함)
-    ResultView.tsx                    # 결과 컨테이너
-    ResultHeader.tsx                  # 진단 요약 헤더
-    BlindSpotSection.tsx              # ① 6개 AI 사각지대 + 언급 매트릭스
-    CitationsSection.tsx              # ② 인용 유형·도메인·URL·그래프
-    PrescriptionSection.tsx           # ③ 처방전 액션 3개 + 복붙 템플릿
-    ShareSection.tsx                  # ④ 리포트·링크 복사 / 공유 / 인쇄
+    ResultView.tsx                    # 결과 컨테이너(패치 4단계 + 경쟁 참고 A·B·C)
+    ResultHeader.tsx                  # 브랜드·측정 주차·전/후 점수 요약 헤더
+    PatchScoreSection.tsx             # 01 초안 AI 인용 적합도 채점 + 구조 신호 체크리스트
+    GapAnalysisSection.tsx            # 02 누락 질문 갭 + 선호 출처 유형 구조 갭
+    PatchOutputSection.tsx            # 03 JSON-LD + Before→After 구조화 원고 패치
+    PatchSimulationSection.tsx        # 04 패치 전/후 예상 커버리지 시뮬레이션
+    BlindSpotSection.tsx              # A 경쟁 환경 참고: 6개 AI 사각지대 + 언급 매트릭스
+    CitationsSection.tsx              # B 경쟁 환경 참고: 인용 유형·도메인·URL·그래프
+    PrescriptionSection.tsx           # C 참고: 1위 탈환 처방전 액션 + 복붙 템플릿
+    ShareSection.tsx                  # 05 패치 리포트 복사 / 링크·PDF 공유
   lib/
     genrank.ts                        # 서버 전용 GenRank API v2 클라이언트 (캐시·에러 변환)
-    diagnosis.ts                      # 4개 API 병렬 호출 → 채널·인용·그래프 분석 → 처방전 생성
+    diagnosis.ts                      # 5개 API 병렬 호출 → 채널·인용·그래프 분석 → 처방전 생성
+    patch.ts                          # 초안 채점·갭 분석·JSON-LD·원고 패치·전/후 시뮬레이션 엔진
+    week.ts                           # GenRank 측정 주차(week_start → ISO 주차·기준일) 표기
     labels.ts                         # 채널명 매핑 · 인용 유형 라벨 · 포맷터
-    types.ts · examples.ts
+    types.ts · examples.ts            # 타입 · 예시 4개 업종(브랜드 + 예시 초안)
   data/
     categories-snapshot.json          # 업종 목록 스냅샷(라이브 실패 시 폴백)
-    samples/*.json                    # 예시 4개 업종 실측 응답 스냅샷
+    samples/*.json                    # 예시 4개 업종 실측 응답 스냅샷 (측정 주차 2026-52주)
 ```
 
 ## 배포 (Vercel)
@@ -118,18 +144,3 @@ src/
 - Vercel 프로젝트 `genrank-geo-rx` (team `dddd-9eb6`)가 GitHub `main` 브랜치와 연결되어 있으며, `main`에 푸시할 때마다 자동으로 프로덕션 배포됩니다.
 - 환경변수 `GENRANK_API_KEY`는 Vercel 프로젝트의 **Production / Preview** 환경에 `Sensitive` 타입으로 등록되어 있으며, 이 저장소에는 값이 없습니다.
 - 이 저장소를 다른 Vercel 계정으로 직접 배포하려면: `vercel.com/new`에서 저장소 Import → Environment Variables에 `GENRANK_API_KEY` 입력 → Deploy.
-- 2026-12-21 배포 후 `https://genrank-geo-rx.vercel.app`에서 예시 스냅샷 진단·실시간 API 진단(임플란트/오스템임플란트)·모바일 화면·리포트 복사를 Playwright로 검증했고 콘솔 에러 0건이었습니다.
-
-## 검증
-
-- `npm run build` 통과, `tsc --noEmit`·`eslint` 경고 0
-- 로컬 프로덕션 서버(`next start`)에서 Playwright로 홈 → 예시 진단 → 리포트/FAQ 클립보드 복사 → 공유 링크 재진입 → 실시간 API 진단(임플란트·오스템임플란트) → 미순위 브랜드 진단 → 모바일 뷰까지 E2E 확인, 콘솔 에러 0
-- 배포 URL(`https://genrank-geo-rx.vercel.app`)에서도 동일하게 예시 진단·실시간 진단·모바일 뷰·리포트 복사를 검증
-- 스크린샷: `docs/screenshots/`
-
-## 데이터 출처 및 고지
-
-- 모든 순위·AI 언급·인용·동시 언급 수치는 **GenRank.com** 공개 API v2의 한국어 인덱스(주간, 일요일 시작)에서 가져옵니다.
-- 화면 상단·각 섹션 푸터·리포트 텍스트·템플릿 초안에 **`출처: GenRank.com`** 링크를 표시합니다.
-- 이 서비스는 GenRank.com 공식 사이트가 아닌 **GenRank 공모전 개발 트랙 출품 웹앱(참가번호 0197)**입니다.
-- 처방전과 템플릿은 위 데이터를 규칙 기반으로 해석해 자동 생성한 초안이며, 실제 브랜드 정보(`[대괄호]` 부분)는 사용자가 채워 넣어야 합니다.

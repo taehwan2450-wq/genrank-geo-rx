@@ -51,9 +51,9 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
   return (
     <section id="section-1" className="scroll-mt-24 space-y-5">
       <SectionHeading
-        number="01"
-        title="6개 AI 사각지대 진단"
-        subtitle="ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭에서 1위 브랜드와 내 브랜드의 점유율을 나란히 비교하고, 가장 먼저 뚫을 '빈틈 AI 채널'을 찾습니다."
+        number="A"
+        title="경쟁 환경 참고 — 6개 AI 사각지대 진단"
+        subtitle="ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭에서 1위 브랜드와 내 브랜드의 점유율을 나란히 비교하고, 가장 먼저 뚫을 '빈틈 AI 채널'을 찾습니다. (경쟁 환경 참고 근거)"
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
