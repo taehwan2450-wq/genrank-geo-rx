@@ -5,17 +5,19 @@ import { fillDiagnosisExample } from "@/lib/exampleData";
 import { findExamplePreset } from "@/lib/examples";
 import { toErrorResponse } from "@/lib/genrank";
 import { MIN_DRAFT_CHARS, buildPatchStudio, clampDraft } from "@/lib/patch";
+import { inspectSite } from "@/lib/siteaudit";
 
 export const maxDuration = 30;
 
 /**
  * POST /api/genrank/patch
- * body: { category: string, brand: string, draft: string }
+ * body: { category: string, brand: string, draft: string, url?: string }
  *
- * 업종·브랜드·발행 직전 초안을 받아
+ * 업종·브랜드·발행 직전 초안(+ 선택: 내 홈페이지 URL)을 받아
  * 1) GenRank API v2(실측 스냅샷 또는 실시간)의 실제 질문·인용 출처로 초안을 채점하고
  * 2) 홈페이지 <head>용 JSON-LD + 네이버 블로그·티스토리용 Before→After 원고 패치 +
  * 3) 패치 전/후 AI 인용 커버리지 시뮬레이션을 돌려준다.
+ * 4) url이 있으면 실제 페이지를 서버에서 크롤링해 메타·JSON-LD·FAQ 구조를 GenRank 질문·인용 도메인과 대조한 siteAudit을 함께 반환한다.
  */
 export async function POST(request: NextRequest) {
   await connection();
@@ -26,10 +28,11 @@ export async function POST(request: NextRequest) {
     } catch {
       return Response.json({ ok: false, error: "요청 본문이 올바른 JSON이 아닙니다.", code: "INVALID_JSON" }, { status: 400 });
     }
-    const input = (body ?? {}) as { category?: unknown; brand?: unknown; draft?: unknown };
+    const input = (body ?? {}) as { category?: unknown; brand?: unknown; draft?: unknown; url?: unknown };
     const category = typeof input.category === "string" ? input.category.trim() : "";
     const brand = typeof input.brand === "string" ? input.brand.trim().replace(/\s+/g, " ").slice(0, 60) : "";
     const draftRaw = typeof input.draft === "string" ? input.draft : "";
+    const urlRaw = typeof input.url === "string" ? input.url.trim().slice(0, 300) : "";
 
     if (!category) {
       return Response.json({ ok: false, error: "업종(category)을 먼저 선택해 주세요.", code: "MISSING_CATEGORY" }, { status: 400 });
@@ -58,7 +61,11 @@ export async function POST(request: NextRequest) {
     const isExampleDraft = Boolean(preset && diagnosisRaw.brand.name === preset.brand && clampDraft(preset.draft) === draft);
     const diagnosis = isExampleDraft && preset ? fillDiagnosisExample(diagnosisRaw, preset.facts) : diagnosisRaw;
     const patch = buildPatchStudio(diagnosis, draft, isExampleDraft && preset ? preset.facts : undefined);
-    return Response.json({ ok: true, diagnosis, patch }, { headers: { "Cache-Control": "no-store" } });
+
+    // 선택: 내 홈페이지 URL 실제 크롤 검사 × GenRank 데이터 교차
+    const siteAudit = urlRaw ? await inspectSite(urlRaw, diagnosis) : null;
+
+    return Response.json({ ok: true, diagnosis, patch, siteAudit }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return toErrorResponse(error);
   }

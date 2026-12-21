@@ -1322,3 +1322,36 @@ function buildPatchReportText(input: {
   lines.push("GenRank 공모전 개발 트랙 · 참가번호 0197");
   return lines.join("\n");
 }
+
+/**
+ * 외부 페이지 크롤 텍스트(제목·메타 설명·본문·JSON-LD)에 대해 GenRank 실제 질문 커버리지를 계산한다.
+ * 초안 채점과 같은 키워드·동의어 매칭 규칙을 그대로 쓰되 길이 제한(3,000자) 없이 최대 60,000자까지 본다.
+ */
+export function matchQuestionsForText(diagnosis: DiagnosisResponse, rawText: string): PatchQuestionItem[] {
+  if (diagnosis.questions.length === 0) return [];
+  const categoryName = diagnosis.category.name;
+  const brandName = diagnosis.brand.name;
+  const leaderName = diagnosis.rankings.leader?.name ?? "1위 브랜드";
+  const questions: PatchQuestionItem[] = diagnosis.questions.map((question) => ({
+    slug: question.slug,
+    text: question.text,
+    intent: question.intent,
+    intentLabel: question.intentLabel || INTENT_LABELS[question.intent] || "일반 질문",
+    covered: false,
+    keywords: [],
+    matched: [],
+    missing: [],
+    synthetic: false,
+  }));
+  const ctx: Ctx = {
+    categoryKey: diagnosis.category.key,
+    categoryName,
+    brandName,
+    leaderName,
+    categoryTokens: tokenSet(categoryName),
+    brandTokens: tokenSet(brandName),
+    questions,
+  };
+  const analysis = analyzeText(rawText.slice(0, 60000), ctx, diagnosis.citations.types);
+  return analysis.questionItems;
+}

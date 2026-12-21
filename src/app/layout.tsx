@@ -1,11 +1,79 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { SITE_URL } from "@/lib/og";
+
+const SITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: "GEO Patch Studio",
+      alternateName: "내 글·홈페이지 AI 인용 패치 스튜디오",
+      inLanguage: "ko-KR",
+      description:
+        "발행 직전 초안과 내 홈페이지 URL을 GenRank.com 공개 API v2의 실제 AI 질문·인용 출처·인용 도메인·순위 데이터와 대조해 채점하고 JSON-LD·구조화 원고 패치를 생성하는 웹앱.",
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#webapp`,
+      name: "GEO Patch Studio",
+      url: `${SITE_URL}/`,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      inLanguage: "ko-KR",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+      author: { "@type": "Organization", name: "TP스튜디오 (GenRank 공모전 개발 트랙 0197)" },
+      about: ["Generative Engine Optimization", "AI 인용 최적화", "JSON-LD", "FAQPage", "GenRank API"],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "GEO Patch Studio는 무엇을 하나요?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "홈페이지·블로그 글을 발행하기 직전 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 GenRank.com 공개 API v2의 실제 AI 질문과 인용 출처·인용 도메인에 대조해 AI 인용 적합도를 100점으로 채점하고, JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치를 생성합니다.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "내 홈페이지 URL은 어떻게 쓰나요?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "URL을 넣으면 서버가 해당 페이지 HTML을 8초 제한으로 직접 크롤해 title·meta description·og:image·viewport·JSON-LD·FAQ·h1·img alt·본문 분량을 검사하고, AI가 인용한 출처 도메인에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하고 있는지·AI 최다 인용 유형과 구조가 맞는지 대조합니다.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "데이터는 어디서 오나요?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "GenRank.com 공개 API v2(한국어 인덱스)의 categories·questions·citations·rankings·matrix·graph 응답을 사용하며, 화면과 README에 측정 주차와 출처: GenRank.com을 표시합니다.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "진단 기록은 어디에 저장되나요?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "진단 기록은 사용자의 브라우저 localStorage(geopatch:history:v1)에만 저장되며 서버로 보내지 않습니다. 새 GenRank 측정 주차가 관측되면 첫 화면에서 다시 채점하도록 알려 주고, 발행 체크리스트(.md)와 다음 주 재검사 일정(.ics)을 내려받을 수 있습니다.",
+          },
+        },
+      ],
+    },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://genrank-geo-rx.vercel.app"),
   title: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   description:
-    "홈페이지·블로그 글을 발행하기 직전, 소상공인·웹제작자·마케터가 여는 AI 인용 패치 스튜디오. 업종과 초안을 붙여넣으면 GenRank.com의 실제 AI 질문·실제 인용 출처와 대조해 AI 인용 적합도를 채점하고, 홈페이지 <head>용 JSON-LD(FAQPage + LocalBusiness/Service)와 네이버 블로그·티스토리용 Before→After 구조화 원고 패치, 패치 전/후 예상 AI 인용 커버리지 시뮬레이션을 생성합니다. GenRank 측정 주차 표기 · 출처: GenRank.com",
+    "홈페이지·블로그 글을 발행하기 직전, 업종·초안·내 홈페이지 URL을 GenRank 실제 AI 질문·인용 출처와 대조해 AI 인용 적합도를 채점하고 JSON-LD·구조화 원고 패치를 만들어 주는 스튜디오. 출처: GenRank.com",
   keywords: [
     "GenRank",
     "GEO",
@@ -26,6 +94,8 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오" }],
   },
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
   twitter: {
     card: "summary_large_image",
     title: "GEO Patch Studio — 이 초안, AI가 인용할까?",
@@ -51,7 +121,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full">
-      <body className="min-h-full flex flex-col antialiased">{children}</body>
+      <body className="min-h-full flex flex-col antialiased">
+        {children}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }} />
+      </body>
     </html>
   );
 }

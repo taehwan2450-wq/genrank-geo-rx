@@ -67,6 +67,31 @@ body {
   }
 }
 
+/* 모바일 360~480px: 제목 자간을 줄여 줄바꿈을 다듬고 모서리를 조금 더 작게 (390×844 기준) */
+@media (max-width: 480px) {
+  h1 {
+    letter-spacing: -0.02em;
+  }
+  .card {
+    border-radius: 0.625rem;
+  }
+  pre {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

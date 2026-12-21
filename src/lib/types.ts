@@ -568,8 +568,96 @@ export interface PatchStudioResult {
   reportText: string;
 }
 
+/* ───────────────────────────── Site Audit (실제 URL 크롤 검사) ───────────────────────────── */
+
+export interface SiteAuditCheck {
+  key: string;
+  label: string;
+  passed: boolean;
+  weight: number;
+  detail: string;
+  hint: string;
+}
+
+export interface SiteAuditQuestionHit {
+  slug: string;
+  text: string;
+  covered: boolean;
+  keywords: string[];
+  matched: string[];
+  missing: string[];
+}
+
+export interface SiteAuditJoined {
+  questionTotal: number;
+  questionCovered: number;
+  questionHits: SiteAuditQuestionHit[];
+  domain: {
+    host: string;
+    inCitations: boolean;
+    responses: number;
+    questions: number;
+    models: number;
+    citationsTotalResponses: number;
+    citationsDomainCount: number;
+    rank: number | null;
+  };
+  topCitationDomains: { domain: string; responses: number; typeLabel: string }[];
+  topTypeLabel: string | null;
+  topTypeShare: number | null;
+  /** 이 페이지 × GenRank 데이터 교차로만 알 수 있는 사실 문장 */
+  facts: string[];
+  checks: { key: string; label: string; passed: boolean; detail: string }[];
+}
+
+export interface SiteAuditResult {
+  ok: boolean;
+  requestedUrl: string;
+  finalUrl: string | null;
+  host: string | null;
+  status: number | null;
+  fetchedAt: string;
+  elapsedMs: number;
+  bytes: number;
+  contentType: string | null;
+  error: string | null;
+  title: string | null;
+  titleLength: number;
+  metaDescription: string | null;
+  metaDescriptionLength: number;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  ogImage: string | null;
+  twitterCard: string | null;
+  canonical: string | null;
+  robots: string | null;
+  lang: string | null;
+  hasViewport: boolean;
+  h1: string[];
+  h2Count: number;
+  h3Count: number;
+  imgCount: number;
+  imgAltCount: number;
+  jsonLdBlocks: number;
+  jsonLdTypes: string[];
+  faqQuestionCount: number;
+  hasLocalBusiness: boolean;
+  hasService: boolean;
+  hasOrganization: boolean;
+  textLength: number;
+  /** 페이지 본문 발췌(최대 400자) — 크롤이 실제로 무엇을 읽었는지 증빙 */
+  textPreview: string;
+  checks: SiteAuditCheck[];
+  score: number;
+  summary: string;
+  /** GenRank 데이터와 결합한 결과 (업종이 함께 주어질 때만) */
+  joined?: SiteAuditJoined;
+}
+
 export interface PatchApiResponse {
   ok: true;
   diagnosis: DiagnosisResponse;
   patch: PatchStudioResult;
+  /** 내 홈페이지 URL을 함께 넣었을 때만 반환 */
+  siteAudit?: SiteAuditResult | null;
 }

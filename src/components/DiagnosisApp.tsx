@@ -8,7 +8,7 @@ import type { ApiErrorResponse, PatchApiResponse } from "@/lib/types";
 import type { WeeklyChangeSummary } from "@/lib/weekly";
 import CategoryPicker, { type SelectedCategory } from "./CategoryPicker";
 import ResultView from "./ResultView";
-import { AlertIcon, ArrowUpRightIcon, CheckIcon, LoaderIcon, TargetIcon } from "./Icons";
+import { AlertIcon, ArrowUpRightIcon, CheckIcon, FileTextIcon, GlobeIcon, InfoIcon, LoaderIcon, TargetIcon, TrendingUpIcon } from "./Icons";
 import { SourceLink, cn } from "./ui";
 
 const MIN_DRAFT_CHARS = 20;
@@ -45,6 +45,18 @@ const FEATURES = [
     title: "패치 전 → 후 커버리지 시뮬레이션",
     description:
       "같은 기준으로 패치본을 다시 채점해 질문 커버리지와 AI 인용 적합도가 얼마나 오르는지 비교합니다.",
+  },
+  {
+    number: "05",
+    title: "실제 URL 크롤 검사 × GenRank 대조",
+    description:
+      "내 홈페이지 URL을 넣으면 서버가 실제 HTML을 크롤해 title·meta description·og:image·JSON-LD(FAQPage/LocalBusiness)·FAQ·h1·img alt를 검사하고, AI 인용 출처 도메인에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하는지 대조합니다.",
+  },
+  {
+    number: "06",
+    title: "GEO 발견 — 응답을 교차해야 보이는 사실",
+    description:
+      "순위(rankings)·4주 언급 매트릭스(matrix)·인용 출처(citations)·동시 언급(graph)을 맞대어 채널별 출처 인용률 격차·인용 도메인 편중·채널별 1위 불일치·채널 쏠림 브랜드를 근거 수치와 함께 보여 줍니다.",
   },
 ];
 
@@ -90,6 +102,48 @@ export type LatestWeek = {
   full: string;
 };
 
+/* ── 내 진단 기록 (localStorage, 서버 전송 없음) ── */
+const HISTORY_KEY = "geopatch:history:v1";
+const MAX_HISTORY = 8;
+
+interface HistoryEntry {
+  id: string;
+  savedAt: string;
+  categoryKey: string;
+  categoryName: string;
+  brand: string;
+  draft: string;
+  url?: string;
+  weekStart: string;
+  weekLabel: string;
+  before: number;
+  after: number;
+  grade: string;
+  afterGrade: string;
+}
+
+function readHistory(): HistoryEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is HistoryEntry => Boolean(item && typeof item === "object" && typeof (item as HistoryEntry).brand === "string" && typeof (item as HistoryEntry).categoryKey === "string")).slice(0, MAX_HISTORY);
+  } catch {
+    return [];
+  }
+}
+
+function writeHistory(entries: HistoryEntry[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY)));
+  } catch {
+    // 저장 공간이 꾹 찼거나 시크릿 모드여도 채점 자체는 계속 동작한다.
+  }
+}
+
 export default function DiagnosisApp({
   latestWeek,
   weeklySummary,
@@ -102,24 +156,60 @@ export default function DiagnosisApp({
   const [selected, setSelected] = useState<SelectedCategory | null>(null);
   const [brand, setBrand] = useState("");
   const [draft, setDraft] = useState("");
+  const [siteUrl, setSiteUrl] = useState("");
   const [result, setResult] = useState<PatchApiResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeExampleKey, setActiveExampleKey] = useState<string | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyReady, setHistoryReady] = useState(false);
+  const [liveWeekStart, setLiveWeekStart] = useState<string | null>(null);
 
   const brandInputRef = useRef<HTMLInputElement>(null);
   const draftRef = useRef<HTMLTextAreaElement>(null);
+  const urlInputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const lastAttemptRef = useRef<{ category: SelectedCategory; brand: string; draft: string } | null>(null);
+  const lastAttemptRef = useRef<{ category: SelectedCategory; brand: string; draft: string; url: string } | null>(null);
   const autoRanRef = useRef(false);
   const weekChip = latestWeek ? latestWeek.short : null;
 
+  // 이 브라우저에 저장된 내 진단 기록 불러오기 (서버 전송 없음 — 하이드레이션 뒤 지연 로드)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setHistory(readHistory());
+      setHistoryReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // 새 측정 주차가 관측됐는지 서버 캐시 상태 확인 (재방문 알림용)
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/genrank/freshness", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { latestWeekSeen?: string | null } | null) => {
+        if (!cancelled && data?.latestWeekSeen) setLiveWeekStart(data.latestWeekSeen);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const runPatch = useCallback(
-    async (category: SelectedCategory, brandName: string, draftText: string, options: { pushUrl?: boolean } = {}) => {
+    async (
+      category: SelectedCategory,
+      brandName: string,
+      draftText: string,
+      siteUrlInput = "",
+      options: { pushUrl?: boolean; saveHistory?: boolean } = {},
+    ) => {
       const trimmedBrand = brandName.trim();
       const trimmedDraft = draftText.trim().slice(0, MAX_DRAFT_CHARS);
+      const trimmedUrl = siteUrlInput.trim().slice(0, 300);
       if (!category?.key) {
         setError("업종을 먼저 선택해 주세요.");
         return;
@@ -135,28 +225,41 @@ export default function DiagnosisApp({
         return;
       }
 
-      lastAttemptRef.current = { category, brand: trimmedBrand, draft: trimmedDraft };
+      lastAttemptRef.current = { category, brand: trimmedBrand, draft: trimmedDraft, url: trimmedUrl };
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       setLoading(true);
       setLoadingPhase(0);
+      setSlow(false);
       setError(null);
       setResult(null);
+
+      let timedOut = false;
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 28000);
 
       try {
         const response = await fetch("/api/genrank/patch", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ category: category.key, brand: trimmedBrand, draft: trimmedDraft }),
+          body: JSON.stringify({ category: category.key, brand: trimmedBrand, draft: trimmedDraft, ...(trimmedUrl ? { url: trimmedUrl } : {}) }),
           signal: controller.signal,
           cache: "no-store",
         });
         const payload = (await response.json().catch(() => null)) as PatchApiResponse | ApiErrorResponse | null;
         if (!response.ok || !payload || payload.ok !== true) {
           const message =
-            payload && payload.ok === false ? payload.error : `채점에 실패했습니다 (HTTP ${response.status}). 잠시 후 다시 시도해 주세요.`;
+            payload && payload.ok === false
+              ? payload.error
+              : response.status === 429
+                ? "GenRank API 호출 한도에 걸렸습니다. 1분 뒤 다시 시도해 주세요."
+                : response.status >= 500
+                  ? `GenRank API가 일시적으로 응답하지 않습니다 (HTTP ${response.status}). 잠시 후 다시 시도해 주세요.`
+                  : `채점에 실패했습니다 (HTTP ${response.status}). 잠시 후 다시 시도해 주세요.`;
           throw new Error(message);
         }
 
@@ -170,12 +273,38 @@ export default function DiagnosisApp({
         setBrand(payload.diagnosis.brand.input);
         setDraft(payload.patch.manuscript.before);
 
+        // 내 진단 기록 — 이 브라우저 localStorage에 저장 (서버 전송 없음)
+        if (options.saveHistory !== false) {
+          const entry: HistoryEntry = {
+            id: `${payload.diagnosis.category.key}:${payload.diagnosis.brand.input}`,
+            savedAt: new Date().toISOString(),
+            categoryKey: payload.diagnosis.category.key,
+            categoryName: payload.diagnosis.category.name,
+            brand: payload.diagnosis.brand.input,
+            draft: payload.patch.manuscript.before.slice(0, MAX_DRAFT_CHARS),
+            url: trimmedUrl || undefined,
+            weekStart: payload.diagnosis.meta.weekStart,
+            weekLabel: payload.patch.week?.short ?? payload.diagnosis.meta.weekStart,
+            before: payload.patch.score.total,
+            after: payload.patch.simulation.after.total,
+            grade: payload.patch.score.grade,
+            afterGrade: payload.patch.simulation.after.grade,
+          };
+          setHistory((prev) => {
+            const next = [entry, ...prev.filter((item) => item.id !== entry.id)].slice(0, MAX_HISTORY);
+            writeHistory(next);
+            return next;
+          });
+        }
+
         if (options.pushUrl !== false) {
           const url = new URL(window.location.href);
           url.searchParams.set("category", payload.diagnosis.category.key);
           url.searchParams.set("brand", payload.diagnosis.brand.input);
           if (payload.patch.manuscript.before.length <= 1200) url.searchParams.set("draft", payload.patch.manuscript.before);
           else url.searchParams.delete("draft");
+          if (trimmedUrl) url.searchParams.set("url", trimmedUrl);
+          else url.searchParams.delete("url");
           window.history.replaceState(null, "", url.toString());
         }
 
@@ -183,11 +312,22 @@ export default function DiagnosisApp({
           resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
       } catch (err) {
-        if ((err as Error).name === "AbortError") return;
-        setError(err instanceof Error ? err.message : "채점 중 알 수 없는 오류가 발생했습니다.");
+        if ((err as Error).name === "AbortError") {
+          if (timedOut) {
+            setError("응답이 28초 안에 오지 않아 요청을 취소했습니다(느린 응답). 잠시 후 '다시 시도'를 눌러 주세요. — GenRank API가 느리거나 페이지 크롤이 지연될 때 생길 수 있습니다.");
+          }
+          return;
+        }
+        if (err instanceof TypeError) {
+          setError("네트워크에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+        } else {
+          setError(err instanceof Error ? err.message : "채점 중 알 수 없는 오류가 발생했습니다.");
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         if (abortRef.current === controller) {
           setLoading(false);
+          setSlow(false);
           abortRef.current = null;
         }
       }
@@ -203,16 +343,18 @@ export default function DiagnosisApp({
     const categoryKey = params.get("category");
     const brandParam = params.get("brand");
     const draftParam = params.get("draft");
+    const urlParam = params.get("url") ?? "";
     if (categoryKey && brandParam) {
       const timer = window.setTimeout(() => {
         const preset = findExamplePreset(categoryKey);
         const category: SelectedCategory = { key: categoryKey, name_ko: preset?.label ?? categoryKey };
         setSelected(category);
         setBrand(brandParam);
+        setSiteUrl(urlParam);
         if (preset) setActiveExampleKey(preset.key);
         if (draftParam && draftParam.trim().length >= MIN_DRAFT_CHARS) {
           setDraft(draftParam);
-          void runPatch(category, brandParam, draftParam);
+          void runPatch(category, brandParam, draftParam, urlParam);
         } else {
           setDraft(preset && preset.brand === brandParam ? preset.draft : "");
           setError("공유 링크에 초안이 빠져 있습니다(초안이 1,200자를 넘으면 링크에서 빠집니다). 초안을 붙여넣고 다시 채점해 주세요.");
@@ -227,7 +369,11 @@ export default function DiagnosisApp({
     const timer = setInterval(() => {
       setLoadingPhase((prev) => (prev + 1) % PHASES.length);
     }, 1300);
-    return () => clearInterval(timer);
+    const slowTimer = window.setTimeout(() => setSlow(true), 6000);
+    return () => {
+      clearInterval(timer);
+      window.clearTimeout(slowTimer);
+    };
   }, [loading]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -247,7 +393,7 @@ export default function DiagnosisApp({
       return;
     }
     setActiveExampleKey(null);
-    void runPatch(selected, brand, draft);
+    void runPatch(selected, brand, draft, siteUrl);
   };
 
   const handleExample = (preset: ExamplePreset) => {
@@ -258,7 +404,7 @@ export default function DiagnosisApp({
     setBrand(preset.brand);
     setDraft(preset.draft);
     setError(null);
-    void runPatch(category, preset.brand, preset.draft);
+    void runPatch(category, preset.brand, preset.draft, siteUrl);
   };
 
   const handleCategorySelect = (category: SelectedCategory) => {
@@ -269,8 +415,34 @@ export default function DiagnosisApp({
 
   const retry = () => {
     const last = lastAttemptRef.current;
-    if (last) void runPatch(last.category, last.brand, last.draft);
+    if (last) void runPatch(last.category, last.brand, last.draft, last.url);
   };
+
+  // 내 진단 기록 → 같은 업종·브랜드·초안으로 바로 다시 채점 (새 측정 주차 확인 버튼)
+  const recheckEntry = (entry: HistoryEntry) => {
+    if (loading) return;
+    const preset = findExamplePreset(entry.categoryKey);
+    const category: SelectedCategory = { key: entry.categoryKey, name_ko: entry.categoryName || preset?.label || entry.categoryKey };
+    setActiveExampleKey(preset ? preset.key : null);
+    setSelected(category);
+    setBrand(entry.brand);
+    setDraft(entry.draft);
+    setSiteUrl(entry.url ?? "");
+    setError(null);
+    void runPatch(category, entry.brand, entry.draft, entry.url ?? "");
+  };
+
+  const removeHistoryEntry = (id: string) => {
+    setHistory((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      writeHistory(next);
+      return next;
+    });
+  };
+
+  const latestWeekStart = [latestWeek?.weekStart ?? null, liveWeekStart].filter(Boolean).sort().slice(-1)[0] ?? null;
+  const newerWeekEntry = latestWeekStart ? history.find((item) => item.weekStart && item.weekStart < latestWeekStart) ?? null : null;
+  const newerWeekLabel = latestWeekStart ? latestWeekStart : null;
 
   return (
     <div className="min-h-screen text-stone-900">
@@ -319,9 +491,9 @@ export default function DiagnosisApp({
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        {/* Hero */}
+        {/* Hero — 짧게: 바로 아래에 입력란이 보이도록 */}
         <section className="paper-grid">
-          <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+          <div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center border border-stone-900 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-900">
@@ -341,80 +513,19 @@ export default function DiagnosisApp({
                 <SourceLink />
               </div>
 
-              <h1 className="display-serif mt-4 text-[2.6rem] font-black leading-[1.14] tracking-tight text-stone-950 sm:text-6xl">
+              <h1 className="display-serif mt-3.5 text-[2.5rem] font-black leading-[1.12] tracking-tight text-stone-950 sm:text-[3.4rem]">
                 이 초안, <span className="text-orange-700">AI가 인용할까?</span>
               </h1>
-              <p className="mt-4 max-w-2xl break-keep text-base font-medium leading-relaxed text-stone-700 sm:text-lg">
-                홈페이지·블로그 글을 <b className="text-stone-950">발행하기 직전</b>, 소상공인·웹제작자·마케터가 여는 툴.
-                업종과 초안을 붙여넣으면 GenRank의 <b className="text-stone-950">실제 AI 질문·실제 인용 출처</b>와 대조해 채점하고,
-                홈페이지 head용 JSON-LD와 네이버 블로그용 <b className="text-stone-950">구조화 원고 패치</b>를 바로 복사하게 해 줍니다.
+              <p className="mt-3 max-w-3xl break-keep text-[15px] font-medium leading-relaxed text-stone-700 sm:text-base">
+                <b className="text-stone-950">발행하기 직전 3분</b>, 업종·가게명·초안(선택: <b className="text-stone-950">내 홈페이지 URL</b>)을 넣으면 GenRank의{" "}
+                <b className="text-stone-950">실제 AI 질문·인용 출처·인용 도메인</b>과 대조해 채점하고, 홈페이지 head용 <b className="text-stone-950">JSON-LD</b>와{" "}
+                네이버 블로그용 <b className="text-stone-950">구조화 원고 패치</b>를 바로 복사하게 해 줍니다.
               </p>
-              {weeklySummary && (
-                <p className="mt-3 max-w-2xl break-keep border-l-2 border-orange-700 pl-3 text-[11.5px] font-semibold leading-relaxed text-stone-700">
-                  <span className="mr-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-orange-700">주간 변화 읽기</span>
-                  {weeklySummary.detailLine} · {weeklySummary.brandLine}
-                  {weeklySummary.channelLine ? ` · ${weeklySummary.channelLine}` : ""}
-                </p>
-              )}
-            </div>
-
-            <div className="border-l-2 border-stone-900 pl-4">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">이 스튜디오의 원칙</p>
-              <ol className="mt-2 space-y-2">
-                {PRINCIPLES.map((principle, index) => (
-                  <li key={principle.title} className="text-[12px] leading-snug">
-                    <span className="mr-1.5 font-mono text-[10px] font-black text-orange-700">{String(index + 1).padStart(2, "0")}</span>
-                    <b className="text-stone-900">{principle.title}</b>
-                    <span className="block pl-6 text-stone-600">{principle.body}</span>
-                  </li>
-                ))}
-              </ol>
             </div>
           </div>
 
-          {/* 누가 · 언제 · 기존 대비 */}
-          <div className="mt-7 grid gap-0 border-y border-stone-900 sm:grid-cols-3">
-            {AUDIENCE.map((item, index) => (
-              <div key={item.tag} className={cn("px-1 py-4 sm:px-4", index > 0 && "border-t border-stone-300 sm:border-l sm:border-t-0 sm:border-stone-300", index === 0 && "sm:pl-0")}>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700">{item.tag}</p>
-                <p className="display-serif mt-1 text-base font-black leading-snug text-stone-950">{item.title}</p>
-                <p className="mt-1.5 break-keep text-xs leading-relaxed text-stone-600">{item.body}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* 만든 사람의 문제의식 — 부산 소상공인 웹 스튜디오 TP스튜디오 */}
-          <section aria-labelledby="maker-note" className="mt-7 border border-stone-900 bg-[#fbf9f3]">
-            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 bg-stone-900 px-4 py-2.5 text-stone-50">
-              <div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300">만든 사람의 문제의식 · Maker’s note</p>
-                <h2 id="maker-note" className="display-serif mt-0.5 text-lg font-black leading-snug tracking-tight sm:text-xl">
-                  부산 소상공인 웹 스튜디오 {MAKER.studio}, 홈페이지를 만들며 ‘발행 전 점검표’가 없던 문제를 겪었습니다
-                </h2>
-              </div>
-              <p className="font-mono text-[10px] font-semibold text-stone-300">{MAKER.role}</p>
-            </div>
-            <ol className="grid gap-0 sm:grid-cols-3">
-              {MAKER_OBSERVATIONS.map((item, index) => (
-                <li
-                  key={item.number}
-                  className={cn(
-                    "px-4 py-3.5",
-                    index > 0 && "border-t border-stone-300 sm:border-l sm:border-t-0 sm:border-stone-300",
-                  )}
-                >
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-700">
-                    {item.number} · {item.tag}
-                  </p>
-                  <p className="mt-1 text-xs font-extrabold leading-snug text-stone-950">{item.title}</p>
-                  <p className="mt-1.5 break-keep text-[11.5px] leading-relaxed text-stone-700">{item.body}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* Input Card */}
-          <div className="mx-auto mt-8 max-w-4xl">
+          {/* Input Card — 첫 화면 바로 아래 */}
+          <div className="mx-auto mt-5 max-w-4xl">
             <form onSubmit={handleSubmit} className="card p-4 sm:p-5">
               <div className="grid gap-3 md:grid-cols-[1.05fr_1fr] md:items-end">
                 <div className="relative z-20">
@@ -462,6 +573,36 @@ export default function DiagnosisApp({
                   placeholder={`여기에 발행할 소개글·FAQ·블로그 초안을 붙여넣으세요. (${MIN_DRAFT_CHARS}자 이상)\n예: 미소플러스치과는 서울 강남에서 임플란트와 교정 치료를 제공하는 치과입니다. …`}
                   className="w-full resize-y rounded-lg border border-stone-300 bg-white px-3.5 py-3 text-sm leading-relaxed text-stone-800 placeholder:text-stone-400 focus:border-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-100"
                 />
+              </div>
+
+              {/* 선택: 실제 홈페이지 URL 크롤 검사 × GenRank 교차 */}
+              <div className="mt-3">
+                <label htmlFor="url-input" className="mb-1.5 block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                  04 내 홈페이지 URL <span className="font-sans font-semibold normal-case tracking-normal text-stone-400">(선택 — 실제 페이지를 서버에서 크롤해 meta·JSON-LD·FAQ를 GenRank 질문·인용 도메인과 대조)</span>
+                </label>
+                <div className="flex h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3.5 transition focus-within:border-orange-700 focus-within:ring-2 focus-within:ring-orange-100">
+                  <GlobeIcon className="h-4 w-4 shrink-0 text-stone-400" />
+                  <input
+                    id="url-input"
+                    ref={urlInputRef}
+                    type="url"
+                    inputMode="url"
+                    value={siteUrl}
+                    onChange={(event) => setSiteUrl(event.target.value.slice(0, 300))}
+                    maxLength={300}
+                    placeholder="https://my-site.com (비워 두면 초안만으로 채점)"
+                    className="h-full w-full bg-transparent text-sm font-semibold text-stone-900 placeholder:font-normal placeholder:text-stone-400 focus:outline-none"
+                    autoComplete="url"
+                  />
+                  {siteUrl && (
+                    <button type="button" onClick={() => setSiteUrl("")} className="shrink-0 rounded border border-stone-300 px-2 py-1 text-[10px] font-bold text-stone-600 hover:border-orange-700 hover:text-orange-800" aria-label="URL 지우기">
+                      지우기
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1 text-[10.5px] leading-relaxed text-stone-500">
+                  서버가 페이지 HTML을 직접 받아와(8초 제한·사설망 차단) title·meta description·og:image·viewport·JSON-LD(FAQPage/LocalBusiness)·h1·img alt를 검사하고, AI가 인용한 출처 도메인에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하는지 대조합니다.
+                </p>
               </div>
 
               <div className="mt-4 flex flex-col gap-3 border-t border-stone-200 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -513,6 +654,88 @@ export default function DiagnosisApp({
                 ))}
               </p>
             </form>
+
+            {/* 새 측정 주차 알림 — 저장된 진단보다 새 week_start가 관측되면 재방문 시 알려 준다 */}
+            {historyReady && newerWeekEntry && (
+              <div className="mt-4 border border-orange-700 bg-orange-50 px-4 py-3.5">
+                <p className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-800">
+                  <TrendingUpIcon className="h-3.5 w-3.5" /> 새 측정 주차 알림 · 주간 재검사
+                </p>
+                <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="break-keep text-xs font-semibold leading-relaxed text-stone-900">
+                    새 GenRank 측정 주차(<span className="font-mono">{newerWeekLabel}</span>)가 나왔습니다. <b>{newerWeekEntry.weekLabel}</b>에 진단한{" "}
+                    <b>{newerWeekEntry.brand}</b> ({newerWeekEntry.categoryName})를 같은 초안·URL로 다시 채점해 순위·질문·인용 변화를 확인하세요.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => recheckEntry(newerWeekEntry)}
+                    className="shrink-0 self-start rounded-md bg-orange-700 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-orange-800 disabled:opacity-60 sm:self-auto"
+                  >
+                    {newerWeekEntry.brand} 다시 채점
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 내 진단 기록 (localStorage) */}
+            {historyReady && history.length > 0 && (
+              <div className="mt-4 border border-stone-300 bg-[#fbf9f3]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 px-3.5 py-2">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-600">
+                    <FileTextIcon className="h-3.5 w-3.5" /> 내 진단 기록 · 이 브라우저에 저장됨 {history.length}건 (서버 전송 없음)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHistory([]);
+                      writeHistory([]);
+                    }}
+                    className="text-[10px] font-semibold text-stone-500 underline underline-offset-2 hover:text-orange-800"
+                  >
+                    기록 비우기
+                  </button>
+                </div>
+                <ul className="divide-y divide-stone-200">
+                  {history.slice(0, 4).map((entry) => (
+                    <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-extrabold text-stone-900">
+                          {entry.brand} <span className="font-semibold text-stone-500">· {entry.categoryName} · {entry.weekLabel}</span>
+                        </p>
+                        <p className="font-mono text-[10.5px] font-bold text-stone-600">
+                          {entry.before}점({entry.grade}) → 패치 후 {entry.after}점({entry.afterGrade}) · {new Date(entry.savedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short" })}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => recheckEntry(entry)}
+                          className="rounded border border-stone-900 bg-white px-2.5 py-1 text-[10.5px] font-bold text-stone-900 transition hover:bg-stone-900 hover:text-stone-50 disabled:opacity-60"
+                        >
+                          다시 채점
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeHistoryEntry(entry.id)}
+                          className="rounded border border-stone-300 px-2 py-1 text-[10.5px] font-bold text-stone-500 transition hover:border-orange-700 hover:text-orange-800"
+                          aria-label={`${entry.brand} 기록 삭제`}
+                        >
+                          삭제
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {history.length > 4 && <p className="border-t border-stone-200 px-3.5 py-1.5 text-[10px] text-stone-500">최근 4건만 표시 · 전체 {history.length}건 저장됨</p>}
+              </div>
+            )}
+            {(!historyReady || history.length === 0) && (
+              <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-stone-500">
+                <InfoIcon className="h-3.5 w-3.5" /> 채점하면 이 브라우저에 자동 저장되어(localStorage · 서버 전송 없음) 다음에 <b className="text-stone-700">다시 채점</b>할 수 있고, 새 측정 주차가 나오면 첫 화면에서 알려 드립니다.
+              </p>
+            )}
           </div>
 
           {/* Error */}
@@ -559,6 +782,11 @@ export default function DiagnosisApp({
                   );
                 })}
               </ul>
+              {slow && (
+                <p role="status" className="mx-auto mt-4 max-w-xl rounded-md border border-orange-300 bg-orange-50 px-3 py-2 text-center text-[11px] font-semibold leading-relaxed text-orange-900">
+                  응답이 평소보다 늦어지고 있어요. GenRank API가 느리거나 홈페이지 크롤·분석이 오래 걸리는 중입니다. 28초까지 기다린 뒤에도 응답이 없으면 안내를 띄우고 요청을 취소합니다.
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -573,7 +801,7 @@ export default function DiagnosisApp({
               <h2 className="display-serif text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
                 순위표가 아니라, <span className="text-orange-700">발행 전 패치</span>입니다
               </h2>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">How it works · 01–04</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">How it works · 01–06</p>
             </div>
             <ol className="mt-5 grid gap-0 sm:grid-cols-2">
               {FEATURES.map((feature, index) => (
@@ -599,6 +827,74 @@ export default function DiagnosisApp({
               </span>
             </div>
           </section>
+        )}
+
+        {/* 누가 · 언제 · 원칙 · 만든 사람의 문제의식 — 입력·예시 결과 아래로 배치 */}
+        {!result && !loading && (
+          <>
+            <section aria-labelledby="audience-title" className="mt-12 scroll-mt-24">
+              <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 pb-2">
+                <h2 id="audience-title" className="display-serif text-xl font-black tracking-tight text-stone-950 sm:text-2xl">
+                  누가, 언제, 왜 여나요?
+                </h2>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Who · When · Why</p>
+              </div>
+              <div className="grid gap-0 border-b border-stone-900 sm:grid-cols-3">
+                {AUDIENCE.map((item, index) => (
+                  <div key={item.tag} className={cn("px-1 py-4 sm:px-4", index > 0 && "border-t border-stone-300 sm:border-l sm:border-t-0 sm:border-stone-300", index === 0 && "sm:pl-0")}>
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700">{item.tag}</p>
+                    <p className="display-serif mt-1 text-base font-black leading-snug text-stone-950">{item.title}</p>
+                    <p className="mt-1.5 break-keep text-xs leading-relaxed text-stone-600">{item.body}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section aria-labelledby="principles-title" className="mt-10 border-l-2 border-stone-900 pl-4">
+              <h2 id="principles-title" className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">
+                이 스튜디오의 원칙
+              </h2>
+              <ol className="mt-2 grid gap-2 sm:grid-cols-3">
+                {PRINCIPLES.map((principle, index) => (
+                  <li key={principle.title} className="text-[12px] leading-snug">
+                    <span className="mr-1.5 font-mono text-[10px] font-black text-orange-700">{String(index + 1).padStart(2, "0")}</span>
+                    <b className="text-stone-900">{principle.title}</b>
+                    <span className="block text-stone-600">{principle.body}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {/* 만든 사람의 문제의식 — 부산 소상공인 웹 스튜디오 TP스튜디오 */}
+            <section aria-labelledby="maker-note" className="mt-10 border border-stone-900 bg-[#fbf9f3]">
+              <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 bg-stone-900 px-4 py-2.5 text-stone-50">
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300">만든 사람의 문제의식 · Maker’s note</p>
+                  <h2 id="maker-note" className="display-serif mt-0.5 text-lg font-black leading-snug tracking-tight sm:text-xl">
+                    부산 소상공인 웹 스튜디오 {MAKER.studio}, 홈페이지를 만들며 ‘발행 전 점검표’가 없던 문제를 겪었습니다
+                  </h2>
+                </div>
+                <p className="font-mono text-[10px] font-semibold text-stone-300">{MAKER.role}</p>
+              </div>
+              <ol className="grid gap-0 sm:grid-cols-3">
+                {MAKER_OBSERVATIONS.map((item, index) => (
+                  <li
+                    key={item.number}
+                    className={cn(
+                      "px-4 py-3.5",
+                      index > 0 && "border-t border-stone-300 sm:border-l sm:border-t-0 sm:border-stone-300",
+                    )}
+                  >
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-700">
+                      {item.number} · {item.tag}
+                    </p>
+                    <p className="mt-1 text-xs font-extrabold leading-snug text-stone-950">{item.title}</p>
+                    <p className="mt-1.5 break-keep text-[11.5px] leading-relaxed text-stone-700">{item.body}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </>
         )}
 
         {/* Result */}
@@ -645,6 +941,9 @@ export default function DiagnosisApp({
             <a href="https://www.genrank.com/ko-kr/sources" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-2 hover:text-stone-100 hover:underline">
               GenRank 전체 출처(인용) 순위 <ArrowUpRightIcon className="h-3 w-3" />
             </a>
+            <Link href="/design" className="inline-flex items-center gap-1 underline-offset-2 hover:text-stone-100 hover:underline">
+              디자인 시스템 · 화면 스크린샷
+            </Link>
             <span className="text-[11px] text-stone-500">© 2026 GEO Patch Studio · 데이터 저작권은 GenRank.com에 있습니다.</span>
           </div>
         </div>

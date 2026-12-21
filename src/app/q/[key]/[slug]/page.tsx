@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankWeekUrl } from "@/lib/links";
+import { ogImageMeta } from "@/lib/og";
 import { buildExamplePayload, faqFromJsonLd, listExampleQuestions, type ExampleQuestionEntry } from "@/lib/exampleData";
 
 export async function generateStaticParams() {
@@ -23,12 +24,19 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   const { entry } = found;
   const title = `“${entry.text}” AI 인용 패치 답변 — ${entry.categoryName} | GEO Patch Studio`;
   const description = `${entry.categoryName} 업종에서 GenRank에 실제로 측정된 AI 질문 “${entry.text}”. 예시 초안(${entry.brand}) 커버 여부: ${entry.covered ? "커버" : "누락"}${entry.missing.length > 0 ? ` — 빠진 키워드 ${entry.missing.join(", ")}` : ""}. 이 질문에 답하도록 만든 FAQ 패치 답변과 원고 패치 보기. 출처: GenRank.com`;
+  const ogParams = {
+    title: `“${entry.text}” AI 인용 패치 답변`,
+    sub: `${entry.categoryName} · ${entry.brand} 예시 초안 ${entry.covered ? "커버" : "누락"}${entry.missing.length > 0 ? ` (빠진 키워드: ${entry.missing.join(", ")})` : ""} — 이 질문에 답하는 FAQ·원고 패치.`,
+    badge: entry.covered ? "이미 커버" : "누락 질문",
+    kicker: `${entry.categoryName} · 질문별 패치 노트`,
+    foot: "데이터 출처: GenRank.com · 실제 AI 질문",
+  };
   return {
     title,
     description,
     alternates: { canonical: `/q/${key}/${slug}` },
-    openGraph: { title, description, type: "website", locale: "ko_KR", url: `/q/${key}/${slug}` },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description, type: "website", locale: "ko_KR", url: `/q/${key}/${slug}`, images: ogImageMeta(ogParams) },
+    twitter: { card: "summary_large_image", title, description, images: ogImageMeta(ogParams).map((img) => img.url) },
   };
 }
 

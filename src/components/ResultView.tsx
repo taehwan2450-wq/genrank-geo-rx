@@ -2,8 +2,10 @@
 
 import { genrankCategoryUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse } from "@/lib/types";
+import ActionBar from "./ActionBar";
 import BlindSpotSection from "./BlindSpotSection";
 import CitationsSection from "./CitationsSection";
+import FindingsSection from "./FindingsSection";
 import GapAnalysisSection from "./GapAnalysisSection";
 import PatchOutputSection from "./PatchOutputSection";
 import PatchScoreSection from "./PatchScoreSection";
@@ -11,17 +13,31 @@ import PatchSimulationSection from "./PatchSimulationSection";
 import PrescriptionSection from "./PrescriptionSection";
 import ResultHeader from "./ResultHeader";
 import ShareSection from "./ShareSection";
+import UrlAuditSection from "./UrlAuditSection";
 
 export default function ResultView({ data }: { data: PatchApiResponse }) {
   const { diagnosis, patch } = data;
   const categoryUrl = genrankCategoryUrl(diagnosis.category.key);
   const weekUrl = genrankWeekUrl(diagnosis.meta.weekStart, diagnosis.category.key);
+  const realQuestionCount = patch.questionCoverage.items.filter((item) => !item.synthetic).length;
+  const emptyQuestions = realQuestionCount === 0;
+  const emptyCitations = diagnosis.citations.totals.responses === 0;
 
   return (
     <div className="space-y-12 sm:space-y-16">
       <ResultHeader data={data} />
+      {(emptyQuestions || emptyCitations) && (
+        <div role="status" className="rounded-lg border border-orange-300 bg-orange-50 px-4 py-3 text-xs font-semibold leading-relaxed text-orange-900">
+          <b>빈 결과 안내</b> — {emptyQuestions && "이 업종에는 GenRank에 공개된 활성 질문이 없어 기본 질문 4개로 대체해 채점했습니다. 다른 업종을 고르거나 잠시 후 다시 시도해 주세요. "}
+          {emptyCitations && "이 업종의 AI 인용 출처 집계가 아직 없어 출처 유형 구조는 기본 유형 기준으로 안내합니다. "}
+          빈 결과여도 초안 점수·패치·JSON-LD는 아래에 그대로 생성됩니다.
+        </div>
+      )}
+      <ActionBar data={data} />
       <PatchScoreSection data={data} />
       <GapAnalysisSection data={data} />
+      <FindingsSection diagnosis={diagnosis} />
+      {data.siteAudit && <UrlAuditSection audit={data.siteAudit} diagnosis={diagnosis} />}
       <PatchOutputSection data={data} />
       <PatchSimulationSection data={data} />
 

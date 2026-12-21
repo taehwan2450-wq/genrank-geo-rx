@@ -4,6 +4,10 @@ import { genrankCategoryUrl, genrankQuestionUrl, genrankWeekUrl } from "@/lib/li
 import type { PatchApiResponse } from "@/lib/types";
 import { summarizeWeeklyChange } from "@/lib/weekly";
 import { ArrowUpRightIcon } from "./Icons";
+import FindingsSection from "./FindingsSection";
+import UrlAuditSection from "./UrlAuditSection";
+import sampleSiteAuditRaw from "@/data/site-audit-sample.json";
+import type { SiteAuditResult } from "@/lib/types";
 
 /**
  * 홈 첫 화면(서버 렌더 HTML)에 실제 예시 채점·패치 결과를 그대로 보여 주는 미리보기.
@@ -18,8 +22,10 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
   const afterLines = patch.manuscript.after.split("\n").slice(0, 12);
   const jsonLines = patch.jsonLd.code.split("\n").slice(0, 16).join("\n");
   const topQuestions = patch.questionCoverage.items.slice(0, 5);
+  const sampleSiteAudit = sampleSiteAuditRaw as unknown as SiteAuditResult;
 
   return (
+    <>
     <section id="example-result" className="mt-10 scroll-mt-24 sm:mt-14">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 pb-2">
         <div>
@@ -172,5 +178,13 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
         (GenRank 공개 API v2 한국어 인덱스)
       </p>
     </section>
+    <FindingsSection diagnosis={diagnosis} />
+    <div className="mt-10 border-t border-stone-300 pt-8">
+      <p className="mb-3 max-w-3xl break-keep text-xs leading-relaxed text-stone-600">
+        <b className="text-stone-900">실제 URL 크롤 검사 예시</b> — 위 “04 내 홈페이지 URL” 칸에 주소를 넣으면 서버가 그 페이지 HTML을 직접 받아와 메타·JSON-LD·FAQ 구조를 검사하고 GenRank 질문·인용 도메인과 대조합니다. 아래는 이 사이트 자신의 홈페이지({sampleSiteAudit.host})를 같은 엔진으로 크롤한 실제 예시입니다(2026-12-21 캡처, {sampleSiteAudit.score}/100점).
+      </p>
+      <UrlAuditSection audit={sampleSiteAudit} diagnosis={diagnosis} compact anchor="url-audit-sample" />
+    </div>
+    </>
   );
 }

@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const questions = await listExampleQuestions();
   return [
     { url: `${BASE}/`, lastModified, changeFrequency: "weekly", priority: 1 },
+    { url: `${BASE}/design`, lastModified, changeFrequency: "monthly" as const, priority: 0.5 },
     ...EXAMPLE_PRESETS.map((preset) => ({
       url: `${BASE}/c/${preset.key}`,
       lastModified,
