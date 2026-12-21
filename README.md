@@ -28,6 +28,7 @@
 | --- | --- |
 | ![v10 모바일 빈 결과](docs/screenshots/v10-mobile-empty.png) | ![v10 모바일 404](docs/screenshots/v10-mobile-notfound.png) |
 
+- 실배포 라이브 캡처: `v10-live-desktop.png` · `v10-live-mobile.png` (`downloads/genrank-v10-desktop.png` · `downloads/genrank-v10-mobile.png`와 동일).
 - 저장소 원본 11장: `v10-desktop-first.png` · `v10-desktop-expanded.png` · `v10-desktop-cross.png` · `v10-desktop-share.png` · `v10-desktop-kpop.png` · `v10-mobile-first.png` · `v10-mobile-expanded.png` · `v10-mobile-share.png` · `v10-mobile-kdrama.png` · `v10-mobile-empty.png` · `v10-mobile-notfound.png` (`docs/screenshots/` = `public/screenshots/`). 대표 2장은 `downloads/genrank-v10-desktop.png`, `downloads/genrank-v10-mobile.png`에도 복사했습니다.
 - 디자인: 종이 `#f2eee4` · 잉크 `#1c1917` · 카드 `#fbf9f3` · **적/청 한 쌍만**(거품 `#b3261e`, 보석 `#1d4ed8`) · 제목 세리프(Noto Serif KR 계열) · 수치 모노스페이스 · 그라데이션·이모지 남발·그림자 카드 격자 없음.
 
