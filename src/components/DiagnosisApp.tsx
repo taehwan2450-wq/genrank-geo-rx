@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { EXAMPLE_PRESETS, findExamplePreset, type ExamplePreset } from "@/lib/examples";
+import { MAKER, MAKER_OBSERVATIONS } from "@/lib/maker";
 import type { ApiErrorResponse, PatchApiResponse } from "@/lib/types";
+import type { WeeklyChangeSummary } from "@/lib/weekly";
 import CategoryPicker, { type SelectedCategory } from "./CategoryPicker";
 import ResultView from "./ResultView";
 import { AlertIcon, ArrowUpRightIcon, CheckIcon, LoaderIcon, TargetIcon } from "./Icons";
@@ -88,7 +90,15 @@ export type LatestWeek = {
   full: string;
 };
 
-export default function DiagnosisApp({ latestWeek, exampleSlot }: { latestWeek: LatestWeek | null; exampleSlot?: ReactNode }) {
+export default function DiagnosisApp({
+  latestWeek,
+  weeklySummary,
+  exampleSlot,
+}: {
+  latestWeek: LatestWeek | null;
+  weeklySummary?: WeeklyChangeSummary | null;
+  exampleSlot?: ReactNode;
+}) {
   const [selected, setSelected] = useState<SelectedCategory | null>(null);
   const [brand, setBrand] = useState("");
   const [draft, setDraft] = useState("");
@@ -285,6 +295,14 @@ export default function DiagnosisApp({ latestWeek, exampleSlot }: { latestWeek: 
                 <span className="hidden sm:inline">GenRank </span>측정 주차 {weekChip}
               </span>
             )}
+            {weeklySummary && (
+              <span
+                className="hidden whitespace-nowrap border border-stone-700 px-2 py-1 font-mono text-[10px] font-bold text-stone-300 lg:inline-flex"
+                title={weeklySummary.detailLine}
+              >
+                전주 대비 ▲{weeklySummary.risers} ▼{weeklySummary.fallers}
+              </span>
+            )}
             <a href="#how-it-works" className="hidden rounded px-2.5 py-1.5 transition hover:bg-stone-800 md:inline-flex">
               작동 방식
             </a>
@@ -312,6 +330,14 @@ export default function DiagnosisApp({ latestWeek, exampleSlot }: { latestWeek: 
                 <span className="inline-flex items-center border border-stone-400 px-2.5 py-1 font-mono text-[10px] font-bold text-stone-600">
                   GenRank API v2 · 한국어 인덱스{latestWeek ? ` · 측정 주차 ${latestWeek.short}` : ""}
                 </span>
+                {weeklySummary && (
+                  <span
+                    className="inline-flex items-center border border-orange-700 bg-orange-50 px-2.5 py-1 font-mono text-[10px] font-bold text-orange-800"
+                    title={`${weeklySummary.detailLine} · ${weeklySummary.brandLine}`}
+                  >
+                    전주({weeklySummary.previousLabel ?? "–"}) 대비 ▲{weeklySummary.risers} ▼{weeklySummary.fallers}
+                  </span>
+                )}
                 <SourceLink />
               </div>
 
@@ -323,6 +349,13 @@ export default function DiagnosisApp({ latestWeek, exampleSlot }: { latestWeek: 
                 업종과 초안을 붙여넣으면 GenRank의 <b className="text-stone-950">실제 AI 질문·실제 인용 출처</b>와 대조해 채점하고,
                 홈페이지 head용 JSON-LD와 네이버 블로그용 <b className="text-stone-950">구조화 원고 패치</b>를 바로 복사하게 해 줍니다.
               </p>
+              {weeklySummary && (
+                <p className="mt-3 max-w-2xl break-keep border-l-2 border-orange-700 pl-3 text-[11.5px] font-semibold leading-relaxed text-stone-700">
+                  <span className="mr-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-orange-700">주간 변화 읽기</span>
+                  {weeklySummary.detailLine} · {weeklySummary.brandLine}
+                  {weeklySummary.channelLine ? ` · ${weeklySummary.channelLine}` : ""}
+                </p>
+              )}
             </div>
 
             <div className="border-l-2 border-stone-900 pl-4">
@@ -349,6 +382,36 @@ export default function DiagnosisApp({ latestWeek, exampleSlot }: { latestWeek: 
               </div>
             ))}
           </div>
+
+          {/* 만든 사람의 문제의식 — 부산 소상공인 웹 스튜디오 TP스튜디오 */}
+          <section aria-labelledby="maker-note" className="mt-7 border border-stone-900 bg-[#fbf9f3]">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 bg-stone-900 px-4 py-2.5 text-stone-50">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300">만든 사람의 문제의식 · Maker’s note</p>
+                <h2 id="maker-note" className="display-serif mt-0.5 text-lg font-black leading-snug tracking-tight sm:text-xl">
+                  부산 소상공인 웹 스튜디오 {MAKER.studio}, 홈페이지를 만들며 ‘발행 전 점검표’가 없던 문제를 겪었습니다
+                </h2>
+              </div>
+              <p className="font-mono text-[10px] font-semibold text-stone-300">{MAKER.role}</p>
+            </div>
+            <ol className="grid gap-0 sm:grid-cols-3">
+              {MAKER_OBSERVATIONS.map((item, index) => (
+                <li
+                  key={item.number}
+                  className={cn(
+                    "px-4 py-3.5",
+                    index > 0 && "border-t border-stone-300 sm:border-l sm:border-t-0 sm:border-stone-300",
+                  )}
+                >
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-700">
+                    {item.number} · {item.tag}
+                  </p>
+                  <p className="mt-1 text-xs font-extrabold leading-snug text-stone-950">{item.title}</p>
+                  <p className="mt-1.5 break-keep text-[11.5px] leading-relaxed text-stone-700">{item.body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
           {/* Input Card */}
           <div className="mx-auto mt-8 max-w-4xl">
@@ -567,6 +630,9 @@ export default function DiagnosisApp({ latestWeek, exampleSlot }: { latestWeek: 
             </p>
             <p className="mt-1.5 text-[11px] leading-relaxed text-stone-500">
               GenRank.com 공모전 개발 트랙 출품작 · 참가번호 0197 · 본 서비스는 GenRank.com 공식 사이트가 아닌 공모전 출품 웹앱입니다.
+            </p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-stone-400">
+              만든 사람: {MAKER.role} {MAKER.studio} — {MAKER.portfolio.join(" · ")} 데모 홈페이지와 {MAKER.blog}를 쓰며 겪은 문제의식에서 시작했습니다.
             </p>
           </div>
           <div className="flex flex-col gap-2 text-xs text-stone-400">

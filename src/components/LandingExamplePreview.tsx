@@ -2,6 +2,7 @@ import Link from "next/link";
 import { fmtPct } from "@/lib/labels";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse } from "@/lib/types";
+import { summarizeWeeklyChange } from "@/lib/weekly";
 import { ArrowUpRightIcon } from "./Icons";
 
 /**
@@ -13,6 +14,7 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
   const category = diagnosis.category;
   const missing = patch.questionCoverage.missing;
   const weekUrl = genrankWeekUrl(diagnosis.meta.weekStart, category.key);
+  const weekly = summarizeWeeklyChange(diagnosis);
   const afterLines = patch.manuscript.after.split("\n").slice(0, 12);
   const jsonLines = patch.jsonLd.code.split("\n").slice(0, 16).join("\n");
   const topQuestions = patch.questionCoverage.items.slice(0, 5);
@@ -36,6 +38,23 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
               GenRank {patch.week?.isoLabel ?? "측정 주차"} 에디션 <ArrowUpRightIcon className="h-3 w-3" />
             </a>
           )}
+        </div>
+      </div>
+
+      {/* 측정 주차 옆에서 전주 대비 변화와 6개 AI 채널 차이를 함께 읽는다 */}
+      <div className="mt-3 grid gap-0 border border-stone-900 sm:grid-cols-[15rem_1fr]">
+        <div className="bg-stone-900 px-3 py-2 text-stone-50">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-300">
+            측정 주차 {patch.week?.isoLabel ?? diagnosis.meta.weekStart} ({patch.week?.basisDate ?? diagnosis.meta.weekStart} 기준)
+          </p>
+          <p className="mt-0.5 text-[11px] font-semibold text-stone-300">전주 {weekly.previousLabel ?? "–"}와 나란히 읽기</p>
+        </div>
+        <div className="px-3 py-2">
+          <p className="break-keep text-xs font-extrabold leading-relaxed text-stone-950">{weekly.detailLine}</p>
+          <p className="mt-1 break-keep text-[11px] font-semibold leading-relaxed text-stone-700">
+            {weekly.brandLine}
+            {weekly.channelLine ? ` · ${weekly.channelLine}` : ""}
+          </p>
         </div>
       </div>
 
@@ -108,6 +127,7 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-2.5">
               <p className="text-xs font-extrabold text-stone-950">
                 패치 1 · 홈페이지 head용 JSON-LD <span className="font-mono text-[10px] font-semibold text-stone-500">FAQPage + {patch.jsonLd.schemaType} · 실제 질문 {patch.jsonLd.faqCount}개</span>
+                {patch.exampleFilled && <span className="ml-1.5 inline-block bg-orange-700 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">예시 값으로 채움</span>}
               </p>
               <Link href="/c/services-health-dental#section-patch" className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
                 전체 코드 보기 <ArrowUpRightIcon className="h-3 w-3" />

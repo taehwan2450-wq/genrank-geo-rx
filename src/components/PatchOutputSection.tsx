@@ -27,7 +27,11 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
       <SectionHeading
         number="03"
         title="원클릭 AI 인용 패치 — JSON-LD + Before → After 원고"
-        subtitle="분석 결과를 그대로 복사해 붙여넣을 수 있는 패치 산출물입니다. [대괄호] 자리만 실제 주소·가격·영업시간으로 바꾸면 됩니다."
+        subtitle={
+          patch.exampleFilled
+            ? "예시 브랜드(주소·전화·영업시간·가격·강점)의 예시 값으로 빈 자리를 채운 실제 발행 샘플입니다. 내 초안을 채점하면 내 정보를 모르는 자리만 [대괄호] 안내로 남고, 그 자리만 바꾸면 됩니다."
+            : "분석 결과를 그대로 복사해 붙여넣을 수 있는 패치 산출물입니다. [대괄호] 자리만 실제 주소·가격·영업시간으로 바꾸면 됩니다."
+        }
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -40,6 +44,11 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
         <Pill className="bg-amber-50 text-amber-700 ring-amber-200">
           <FileTextIcon className="h-3.5 w-3.5" /> 패치 원고 +{manuscript.addedBlocks.length}개 블록
         </Pill>
+        {patch.exampleFilled && (
+          <Pill className="bg-stone-100 text-stone-700 ring-stone-300">
+            <CheckIcon className="h-3.5 w-3.5" /> 예시 값으로 채운 샘플 (대괄호 없음)
+          </Pill>
+        )}
         <div className="ml-auto">
           <CopyButton
             text={fullPatchText}

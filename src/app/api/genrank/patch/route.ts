@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { connection } from "next/server";
 import { isValidCategoryKey, runDiagnosis } from "@/lib/diagnosis";
+import { fillDiagnosisExample } from "@/lib/exampleData";
+import { findExamplePreset } from "@/lib/examples";
 import { toErrorResponse } from "@/lib/genrank";
 import { MIN_DRAFT_CHARS, buildPatchStudio, clampDraft } from "@/lib/patch";
 
@@ -49,8 +51,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const diagnosis = await runDiagnosis(category, brand);
-    const patch = buildPatchStudio(diagnosis, draft);
+    const diagnosisRaw = await runDiagnosis(category, brand);
+    // 원클릭 예시 브랜드 + 예시 초안을 그대로 채점한 경우에만 예시 값을 채워 보여 준다.
+    // (사용자가 직접 쓴 브랜드·초안에는 [대괄호] 자리표시자 안내가 그대로 남는다.)
+    const preset = findExamplePreset(category);
+    const isExampleDraft = Boolean(preset && diagnosisRaw.brand.name === preset.brand && clampDraft(preset.draft) === draft);
+    const diagnosis = isExampleDraft && preset ? fillDiagnosisExample(diagnosisRaw, preset.facts) : diagnosisRaw;
+    const patch = buildPatchStudio(diagnosis, draft, isExampleDraft && preset ? preset.facts : undefined);
     return Response.json({ ok: true, diagnosis, patch }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return toErrorResponse(error);

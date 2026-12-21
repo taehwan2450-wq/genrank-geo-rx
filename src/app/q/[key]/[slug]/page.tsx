@@ -111,7 +111,9 @@ export default async function QuestionPage({ params }: { params: Promise<{ key: 
             <h2 className="display-serif mt-1 text-lg font-black text-stone-950">AI가 인용하기 좋은 답변 형태</h2>
             <div className="mt-3 border-l-2 border-orange-600 bg-[#f7f2e7] px-4 py-3 text-sm leading-relaxed text-stone-800">{answer}</div>
             <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
-              이 답변은 예시 초안의 사실 문장을 바탕으로 자동 생성한 초안입니다. [대괄호]를 실제 정보로 바꾸면 홈페이지 FAQPage JSON-LD와 네이버 블로그·티스토리 원고 패치에 그대로 들어갑니다.
+              {patch.exampleFilled
+                ? `예시 브랜드(${diagnosis.brand.name})의 주소·전화·영업시간·가격·강점을 예시 값으로 채워 AI가 인용하기 좋은 답변 형태로 만든 예시입니다. 내 초안을 채점하면 내 정보를 모르는 자리만 [대괄호] 안내로 남습니다.`
+                : "이 답변은 예시 초안의 사실 문장을 바탕으로 자동 생성한 초안입니다. [대괄호]를 실제 정보로 바꾸면 홈페이지 FAQPage JSON-LD와 네이버 블로그·티스토리 원고 패치에 그대로 들어갑니다."}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link href={`/c/${key}#section-patch`} className="inline-flex items-center rounded bg-stone-900 px-3 py-2 text-xs font-extrabold text-stone-50 hover:bg-orange-800">

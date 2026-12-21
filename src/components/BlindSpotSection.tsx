@@ -12,11 +12,13 @@ import {
 } from "@/lib/labels";
 import { genrankCategoryUrl, genrankEntityUrl, genrankWeekUrl } from "@/lib/links";
 import type { DiagnosisResponse } from "@/lib/types";
+import { summarizeWeeklyChange } from "@/lib/weekly";
 import { SparklesIcon, TargetIcon } from "./Icons";
 import { Pill, SectionHeading, cn } from "./ui";
 
 export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) {
   const { channels, blankChannel, rankings, matrix, brand, meta } = data;
+  const weekly = summarizeWeeklyChange(data);
   const rec = blankChannel ? recommendationLabels(blankChannel.recommendationKind) : null;
 
   const recKind = blankChannel?.recommendationKind ?? "blind";
@@ -83,6 +85,9 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
             </div>
             <Pill className="bg-orange-50 text-orange-700 ring-orange-200">{fmtDateKo(meta.weekStart)} 기준</Pill>
           </div>
+          <p className="border-y border-slate-100 bg-stone-50/70 px-5 py-2 text-[10.5px] font-semibold leading-relaxed text-stone-700">
+            {weekly.detailLine}
+          </p>
           <ol className="divide-y divide-slate-50 px-2 py-1.5">
             {rankings.rows.slice(0, 10).map((row) => {
               const rankMove = row.previousRank !== null ? row.previousRank - row.rank : null;
@@ -117,6 +122,13 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
                       {fmtScore(row.score)}점
                       {row.rank > 1 && ` · 1위 대비 −${fmtScore(row.scoreGap)}점 (${fmtPct(row.relativeScore)})`}
                     </p>
+                    <p className="text-[10px] text-slate-400 tnum">
+                      {row.previousRank === null
+                        ? "전주 순위권 밖 → 신규 진입"
+                        : row.previousRank === row.rank
+                          ? `전주 ${row.previousRank}위 → 변동 없음`
+                          : `전주 ${row.previousRank}위 → ${row.rank}위 (${row.previousRank > row.rank ? `▲${row.previousRank - row.rank}` : `▼${row.rank - row.previousRank}`})`}
+                    </p>
                   </div>
                   {rankMove !== null && rankMove !== 0 && (
                     <span
@@ -135,7 +147,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
           </ol>
           {brand.rank !== null && brand.rank > 10 && (
             <div className="border-t border-slate-100 bg-stone-50/60 px-5 py-3 text-[11px] font-semibold text-stone-700">
-              내 브랜드: {brand.rank}위{brand.score !== null ? ` · ${fmtScore(brand.score)}점` : ""}
+              내 브랜드: {brand.rank}위{brand.score !== null ? ` · ${fmtScore(brand.score)}점` : ""} · {weekly.brandLine}
             </div>
           )}
           {rankings.rows.length === 0 && (

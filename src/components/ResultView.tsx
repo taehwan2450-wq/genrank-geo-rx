@@ -58,7 +58,7 @@ export default function ResultView({ data }: { data: PatchApiResponse }) {
         <div className="mt-8 space-y-12">
           <BlindSpotSection data={diagnosis} />
           <CitationsSection data={diagnosis} />
-          <PrescriptionSection data={diagnosis} />
+          <PrescriptionSection data={diagnosis} exampleFilled={Boolean(patch.exampleFilled)} />
         </div>
       </details>
 

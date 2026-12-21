@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse } from "@/lib/types";
+import { summarizeWeeklyChange } from "@/lib/weekly";
 import ResultView from "./ResultView";
 
 /** /c/[key] · /b/[key]/[brand] 정적 예시 리포트의 공통 껍데기 (서버 렌더) */
 export default function ExampleReportShell({ payload, kindLabel }: { payload: PatchApiResponse; kindLabel: string }) {
   const { diagnosis, patch } = payload;
   const weekUrl = genrankWeekUrl(diagnosis.meta.weekStart, diagnosis.category.key);
+  const weekly = summarizeWeeklyChange(diagnosis);
   const realQuestions = patch.questionCoverage.items.filter((item) => !item.synthetic);
 
   return (
@@ -35,6 +37,15 @@ export default function ExampleReportShell({ payload, kindLabel }: { payload: Pa
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700">
             {kindLabel} · 고정 주소 페이지 · 측정 주차 {patch.week?.short ?? diagnosis.meta.weekStart}
           </p>
+          <p className="mt-1 break-keep text-[11px] font-semibold leading-relaxed text-stone-700">
+            주간 변화 읽기 — {weekly.detailLine} · {weekly.brandLine}
+            {weekly.channelLine ? ` · ${weekly.channelLine}` : ""}
+          </p>
+          {patch.exampleFilled && (
+            <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
+              이 예시 페이지의 패치 산출물(JSON-LD·원고·FAQ)은 대괄호 자리표시자 대신 예시 브랜드의 예시 값(주소·전화·영업시간·가격·강점)을 채워 보여 줍니다.
+            </p>
+          )}
           <h1 className="display-serif mt-1 text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
             {diagnosis.category.name} · {diagnosis.brand.name} — AI 인용 적합도 {patch.score.total}점 → 패치 후 예상 {patch.simulation.after.total}점
           </h1>

@@ -34,10 +34,18 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * 모바일(390×844) 반응형 기준 설정.
+ * - width=device-width, initialScale=1: 휴대폰 화면 폭에 맞춰 확대 없이 렌더
+ * - themeColor: 새 종이·잉크 디자인의 먹색(#1c1917) 상태바
+ * - colorScheme: light (따뜻한 미색 종이 배경 고정)
+ * 레이아웃은 Tailwind 반응형 브레이크포인트(sm 640 · md 768 · lg 1024)로 조정한다.
+ */
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
   width: "device-width",
   initialScale: 1,
+  themeColor: "#1c1917",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

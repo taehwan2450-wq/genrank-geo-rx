@@ -3,6 +3,7 @@ import LandingExamplePreview from "@/components/LandingExamplePreview";
 import { SAMPLE_BUNDLES } from "@/data/samples";
 import { buildExamplePayload } from "@/lib/exampleData";
 import { measurementWeek } from "@/lib/week";
+import { summarizeWeeklyChange } from "@/lib/weekly";
 
 /** 예시 스냅샷에 기록된 최신 GenRank 측정 주차(week_start)를 화면 상단 표기에 사용한다. */
 function latestKnownWeek(): LatestWeek | null {
@@ -29,6 +30,7 @@ export default async function Home() {
   return (
     <DiagnosisApp
       latestWeek={latestKnownWeek()}
+      weeklySummary={examplePayload ? summarizeWeeklyChange(examplePayload.diagnosis) : null}
       exampleSlot={examplePayload ? <LandingExamplePreview payload={examplePayload} /> : null}
     />
   );

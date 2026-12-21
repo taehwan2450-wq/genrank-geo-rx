@@ -5,6 +5,8 @@ import {
   fmtInt,
   fmtPct,
 } from "./labels";
+import type { ExampleFacts } from "./examples";
+import { summarizeWeeklyChange } from "./weekly";
 import { measurementWeek } from "./week";
 import type {
   DiagnosisResponse,
@@ -703,22 +705,33 @@ function topicOf(item: PatchQuestionItem): string {
   return topic || item.text.replace(/[?.!]/g, "").slice(0, 18);
 }
 
-function composeAnswer(item: PatchQuestionItem, draft: string, ctx: Ctx): string {
+function composeAnswer(item: PatchQuestionItem, draft: string, ctx: Ctx, facts?: ExampleFacts): string {
   const keywords = extractKeywords(item.text, ctx);
   const fact = pickDraftSentence(draft, keywords);
   const base = fact ? `${fact} ` : "";
-  const leaderBit = ctx.leaderName ? `${ctx.leaderName} 같은 곳과 비교할 때 [차별 포인트]가 다릅니다.` : "[차별 포인트]가 다릅니다.";
+  const differentiator = facts ? facts.differentiatorPoint : "[차별 포인트]";
+  const leaderBit = ctx.leaderName ? `${ctx.leaderName} 같은 곳과 비교할 때 ${differentiator}가 다릅니다.` : `${differentiator}가 다릅니다.`;
   const brandEun = josa(ctx.brandName, "은는");
   const brandI = josa(ctx.brandName, "이가");
   let answer: string;
   if (item.intent === "best") {
-    answer = `${brandEun} ${ctx.categoryName} 중 ${josa(topicOf(item), "을를")} 잘하는 곳입니다. ${base}[핵심 강점 1], [핵심 강점 2]를 갖췄고, ${leaderBit}`;
+    const strengths = facts ? `${facts.strength1}, ${facts.strength2}` : "[핵심 강점 1], [핵심 강점 2]";
+    answer = `${brandEun} ${ctx.categoryName} 중 ${josa(topicOf(item), "을를")} 잘하는 곳입니다. ${base}${josa(strengths, "을를")} 갖췄고, ${leaderBit}`;
   } else if (item.intent === "compare") {
-    answer = `가격·접근성·[선택 기준]을 우선하면 ${brandI} 유리합니다. ${base}${leaderBit}`;
+    const criterion = facts ? facts.choiceCriteria : "[선택 기준]";
+    answer = `가격·접근성·${josa(criterion, "을를")} 우선하면 ${brandI} 유리합니다. ${base}${leaderBit}`;
   } else if (item.intent === "transactional") {
-    answer = `${ctx.brandName}의 가격·이용 방법은 [가격·요금제]이며, 예약·문의는 [전화번호·예약 링크]로 가능합니다. ${base}영업시간은 [영업시간], 위치는 [주소]입니다.`;
+    const price = facts ? facts.price : "[가격·요금제]";
+    const hours = facts ? facts.openingHours : "[영업시간]";
+    const address = facts ? facts.streetAddress : "[주소]";
+    const contact = facts ? facts.contact : "[전화번호·예약 링크]";
+    answer = `${ctx.brandName}의 가격·이용 방법은 ${price}이며, 영업시간은 ${hours}, 위치는 ${address}입니다. ${base}예약·문의: ${contact}.`;
   } else {
-    answer = `${brandEun} [지역]에서 [대표 서비스]를 제공하는 ${ctx.categoryName}입니다. ${base}[강점 1], [강점 2]를 기준으로 선택해 보세요. 문의: [전화번호·링크].`;
+    const region = facts ? facts.region : "[지역]";
+    const service = facts ? facts.service : "[대표 서비스]";
+    const strengths = facts ? `${facts.strength1}, ${facts.strength2}` : "[강점 1], [강점 2]";
+    const contact = facts ? facts.contact : "[전화번호·링크]";
+    answer = `${brandEun} ${region}에서 ${service}를 제공하는 ${ctx.categoryName}입니다. ${base}${josa(strengths, "을를")} 기준으로 선택해 보세요. 문의: ${contact}.`;
   }
   answer = answer.replace(/\s+/g, " ").trim();
   return answer.length > 320 ? `${answer.slice(0, 317)}…` : answer;
@@ -738,6 +751,7 @@ function buildJsonLd(
   topTypeLabel: string | null,
   topTypeShare: number | null,
   topDomain: string | null,
+  facts?: ExampleFacts,
 ): PatchJsonLd {
   const local = isLocalBusinessContext(ctx.categoryKey, ctx.categoryName);
   const schemaType: PatchJsonLd["schemaType"] = local ? "LocalBusiness" : "Service";
@@ -748,16 +762,16 @@ function buildJsonLd(
         "@type": "LocalBusiness",
         name: ctx.brandName,
         description,
-        url: "https://[내-홈페이지-주소]",
+        url: facts?.url ?? "https://[내-홈페이지-주소]",
         address: {
           "@type": "PostalAddress",
-          streetAddress: "[도로명 주소]",
-          addressLocality: "[지역]",
+          streetAddress: facts?.streetAddress ?? "[도로명 주소]",
+          addressLocality: facts?.locality ?? "[지역]",
         },
-        telephone: "[전화번호]",
-        openingHours: "[영업시간]",
-        priceRange: "[가격대]",
-        areaServed: "[지역]",
+        telephone: facts?.telephone ?? "[전화번호]",
+        openingHours: facts?.openingHours ?? "[영업시간]",
+        priceRange: facts?.priceRange ?? "[가격대]",
+        areaServed: facts?.region ?? "[지역]",
       }
     : {
         "@type": "Service",
@@ -767,13 +781,13 @@ function buildJsonLd(
         provider: {
           "@type": "Organization",
           name: ctx.brandName,
-          url: "https://[내-홈페이지-주소]",
+          url: facts?.url ?? "https://[내-홈페이지-주소]",
         },
-        areaServed: "[서비스 지역]",
+        areaServed: facts?.region ?? "[서비스 지역]",
         offers: {
           "@type": "Offer",
           priceCurrency: "KRW",
-          description: "[가격·요금제]",
+          description: facts?.priceRange ?? "[가격·요금제]",
         },
       };
 
@@ -798,7 +812,9 @@ function buildJsonLd(
 
   const notes = [
     "홈페이지 <head> 안에 이 <script type=\"application/ld+json\"> 블록을 그대로 붙여넣으세요.",
-    "[대괄호] 값을 실제 주소·전화번호·영업시간·가격으로 바꾼 뒤 저장하세요.",
+    facts
+      ? `예시 브랜드 ‘${ctx.brandName}’ 기준 예시 값(주소·전화·영업시간·가격)을 채워 미리 보여 줍니다. 내 가게 정보로 바꾼 뒤 저장하세요.`
+      : "[대괄호] 값을 실제 주소·전화번호·영업시간·가격으로 바꾼 뒤 저장하세요.",
     `FAQPage 질문 ${faq.length}개는 GenRank에 실제로 측정된 이 업종 AI 질문입니다.`,
     local
       ? "지역 업종(매장·병원·학원 등)이라 LocalBusiness 골격을 자동 선택했습니다."
@@ -825,12 +841,27 @@ function buildManuscript(params: {
   leaderName: string;
   topQuestion: PatchQuestionItem | null;
   missingCount: number;
+  /** 예시 페이지 전용 구체 예시 값 (없으면 [대괄호] 자리표시자 유지) */
+  facts?: ExampleFacts;
 }): PatchManuscript {
-  const { draft, ctx, faq, weekShort, weekIso, weekBasis, weekStart, topTypeLabel, topTypeShare, totalResponses, leaderName, topQuestion } = params;
+  const { draft, ctx, faq, weekShort, weekIso, weekBasis, weekStart, topTypeLabel, topTypeShare, totalResponses, leaderName, topQuestion, facts } = params;
   const summaryLine = firstSentence(draft) || `${ctx.brandName}은(는) ${ctx.categoryName}입니다.`;
   const titleKeywords = topQuestion?.keywords.slice(0, 2).join("·") ?? "";
   const brandCategoryLabel = ctx.brandName.includes(ctx.categoryName) ? ctx.brandName : `${ctx.brandName} ${ctx.categoryName}`;
   const titleSuggestion = `${brandCategoryLabel}${titleKeywords ? ` ${titleKeywords}` : ""} Q&A — AI가 실제로 묻는 질문 ${ctx.questions.length}개로 정리`;
+
+  const strengthsLine = facts ? `${facts.strength1}, ${facts.strength2}` : "[핵심 강점 1], [핵심 강점 2]";
+  const priceLine = facts ? facts.price : "[가격 또는 시작가]";
+  const locationLine = facts
+    ? `${facts.streetAddress} · ${facts.openingHours} · ${facts.contact}`
+    : "[주소] · [영업시간] · [예약·문의]";
+  const tableAddress = facts ? facts.streetAddress : "[도로명 주소]";
+  const tableHours = facts ? facts.openingHours : "[영업시간]";
+  const tablePrice = facts ? facts.price : "[가격·요금제]";
+  const tableContact = facts ? facts.contact : "[전화번호·예약 링크]";
+  const criterionA = facts ? josa(facts.choiceCriteria, "을를") : "[선택 기준]을";
+  const criterionB = facts ? josa(facts.otherCriteria, "을를") : "[다른 기준]을";
+  const differentiators = facts ? `${facts.differentiator1}, ${facts.differentiator2}` : "[차별점 1], [차별점 2]";
 
   const faqLines: string[] = [];
   faq.forEach((entry, index) => {
@@ -844,9 +875,9 @@ function buildManuscript(params: {
     "",
     `■ 한눈에 보는 ${ctx.brandName}`,
     `· 무엇을 하는 곳: ${summaryLine}`,
-    "· 핵심 강점: [핵심 강점 1], [핵심 강점 2]",
-    "· 가격·이용: [가격 또는 시작가]",
-    "· 위치·영업시간: [주소] · [영업시간] · [예약·문의]",
+    `· 핵심 강점: ${strengthsLine}`,
+    `· 가격·이용: ${priceLine}`,
+    `· 위치·영업시간: ${locationLine}`,
     "",
     "■ 소개",
     draft.trim(),
@@ -856,14 +887,14 @@ function buildManuscript(params: {
     `■ ${ctx.brandName} 기본 정보`,
     "| 항목 | 내용 |",
     "| --- | --- |",
-    "| 주소 | [도로명 주소] |",
-    "| 영업시간 | [영업시간] |",
-    "| 가격 | [가격·요금제] |",
-    "| 예약·문의 | [전화번호·예약 링크] |",
+    `| 주소 | ${tableAddress} |`,
+    `| 영업시간 | ${tableHours} |`,
+    `| 가격 | ${tablePrice} |`,
+    `| 예약·문의 | ${tableContact} |`,
     "",
     "■ 비교·선택 기준",
-    `· ${leaderName || "경쟁 브랜드"} vs ${ctx.brandName}: 가격·접근성·[선택 기준]을 우선하면 ${josa(ctx.brandName, "이가")} 유리하고, [다른 기준]을 우선하면 ${josa(leaderName || "경쟁 브랜드", "이가")} 유리합니다.`,
-    `· ${ctx.brandName}의 차별점: [차별점 1], [차별점 2]`,
+    `· ${leaderName || "경쟁 브랜드"} vs ${ctx.brandName}: 가격·접근성·${criterionA} 우선하면 ${josa(ctx.brandName, "이가")} 유리하고, ${criterionB} 우선하면 ${josa(leaderName || "경쟁 브랜드", "이가")} 유리합니다.`,
+    `· ${ctx.brandName}의 차별점: ${differentiators}`,
     "",
     "■ 근거",
     `GenRank.com 측정 주차 ${weekIso} (${weekBasis} 기준) 집계: ${ctx.categoryName} 업종 AI 인용 응답 ${fmtInt(totalResponses)}건${topTypeLabel ? ` 중 ${topTypeShare !== null ? fmtPct(topTypeShare, 1) : "–"}가 ${topTypeLabel}에서 발생` : "이 집계"}했고 실제 AI 질문 ${ctx.questions.length}개가 측정되었습니다${weekStart ? ` (API week_start ${weekStart})` : ""}. 출처: GenRank.com`,
@@ -901,7 +932,7 @@ function buildManuscript(params: {
 
 /* ───────────────────────────── 메인 엔트리 ───────────────────────────── */
 
-export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string): PatchStudioResult {
+export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string, facts?: ExampleFacts): PatchStudioResult {
   const draft = clampDraft(draftRaw);
   const categoryName = diagnosis.category.name;
   const brandName = diagnosis.brand.name;
@@ -984,7 +1015,7 @@ export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string)
   const missingItems = before.questionItems.filter((item) => !item.covered);
   const coveredItems = before.questionItems.filter((item) => item.covered);
   const faqItems = [...missingItems, ...coveredItems].slice(0, 8);
-  const faq = faqItems.map((item) => ({ question: item.text, answer: composeAnswer(item, draft, ctx) }));
+  const faq = faqItems.map((item) => ({ question: item.text, answer: composeAnswer(item, draft, ctx, facts) }));
 
   const topType = diagnosis.citations.types.find((type) => type.responses > 0) ?? null;
   const topDomain = diagnosis.citations.domains[0]?.domain ?? null;
@@ -992,7 +1023,7 @@ export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string)
     ? diagnosis.citations.types.reduce((sum, type) => sum + type.responses, 0)
     : 0;
 
-  const jsonLd = buildJsonLd(ctx, faq, draft, topType?.label ?? null, topType?.share ?? null, topDomain);
+  const jsonLd = buildJsonLd(ctx, faq, draft, topType?.label ?? null, topType?.share ?? null, topDomain, facts);
   const weekShort = weekInfo?.short ?? "측정 주차 정보 없음";
   const weekIso = weekInfo?.isoLabel ?? "–";
   const weekBasis = weekInfo?.basisDate ?? "";
@@ -1010,6 +1041,7 @@ export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string)
     leaderName,
     topQuestion: before.questionItems[0] ?? null,
     missingCount: missingItems.length,
+    facts,
   });
 
   /* 패치 후 시뮬레이션: 패치본(원고) + JSON-LD를 합쳐 다시 채점 */
@@ -1073,7 +1105,9 @@ export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string)
     newlyCoveredQuestions: after.questionItems
       .filter((item) => item.covered && !before.questionItems.find((b) => b.slug === item.slug)?.covered)
       .map((item) => item.text),
-    note: "‘패치 후’ 점수는 패치본 원고와 JSON-LD를 그대로 발행하고 [대괄호] 자리를 실제 주소·가격·영업시간으로 채웠을 때를 가정한 예상치입니다. 자리표시자를 채우기 전에는 가격·위치 신호가 아직 비어 있어 보수적으로 계산됩니다.",
+    note: facts
+      ? "‘패치 후’ 점수는 예시 브랜드 기준 예시 값(주소·전화·영업시간·가격·강점)을 모두 채운 패치본 원고와 JSON-LD를 같은 채점 엔진으로 다시 채점한 예상치입니다."
+      : "‘패치 후’ 점수는 패치본 원고와 JSON-LD를 그대로 발행하고 [대괄호] 자리를 실제 주소·가격·영업시간으로 채웠을 때를 가정한 예상치입니다. 자리표시자를 채우기 전에는 가격·위치 신호가 아직 비어 있어 보수적으로 계산됩니다.",
   };
 
   const dimensions: PatchDimensionScore[] = [
@@ -1149,6 +1183,7 @@ export function buildPatchStudio(diagnosis: DiagnosisResponse, draftRaw: string)
 
   return {
     draftChars: draft.length,
+    exampleFilled: Boolean(facts),
     draftPreview: draft.length > 140 ? `${draft.slice(0, 140)}…` : draft,
     contentType: draft.length <= 300 ? "짧은 소개글" : draft.length <= 800 ? "홈페이지·블로그 초안" : "장문 블로그 초안",
     week: weekInfo
@@ -1224,6 +1259,10 @@ function buildPatchReportText(input: {
   lines.push(`업종: ${diagnosis.category.name} (${diagnosis.category.key})`);
   lines.push(`브랜드: ${diagnosis.brand.name}`);
   lines.push(`GenRank 측정 주차: ${weekDetail} · 방법론 v${diagnosis.meta.methodologyVersion}`);
+  const weekly = summarizeWeeklyChange(diagnosis);
+  lines.push(`주간 변화 읽기: ${weekly.detailLine}`);
+  lines.push(`· ${weekly.brandLine}`);
+  if (weekly.channelLine) lines.push(`· ${weekly.channelLine}`);
   lines.push(`데이터: ${diagnosis.meta.snapshot ? `예시 스냅샷(${diagnosis.meta.capturedAt ? diagnosis.meta.capturedAt.slice(0, 10) : ""} 캡처)` : "실시간 GenRank API v2"} · ${diagnosis.source.note}`);
   lines.push("");
   lines.push(`■ AI 인용 적합도: ${before.score}/100 (${simulation.before.grade}등급 · ${simulation.before.gradeLabel})`);

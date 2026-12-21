@@ -1,8 +1,37 @@
 import { SAMPLE_BUNDLES } from "@/data/samples";
-import { EXAMPLE_PRESETS, findExamplePreset } from "./examples";
+import { EXAMPLE_PRESETS, fillBracketFacts, findExamplePreset, type ExampleFacts } from "./examples";
 import { runDiagnosis } from "./diagnosis";
 import { buildPatchStudio } from "./patch";
-import type { PatchApiResponse } from "./types";
+import type { DiagnosisResponse, PatchApiResponse } from "./types";
+
+/**
+ * 예시 페이지(/·/c·/b·/q)에서는 [대괄호] 자리표시자를 예시 브랜드의 구체적인 예시 값으로 채워
+ * 실제 발행본처럼 보이게 한다. (사용자가 직접 입력한 초안의 API 패치에는 적용하지 않는다.)
+ */
+export function fillDiagnosisExample(diagnosis: DiagnosisResponse, facts: ExampleFacts): DiagnosisResponse {
+  return {
+    ...diagnosis,
+    plan: {
+      actions: diagnosis.plan.actions.map((action) => ({
+        ...action,
+        title: fillBracketFacts(action.title, facts),
+        summary: fillBracketFacts(action.summary, facts),
+        why: fillBracketFacts(action.why, facts),
+        steps: action.steps.map((step) => fillBracketFacts(step, facts)),
+        kpi: fillBracketFacts(action.kpi, facts),
+      })),
+      templates: diagnosis.plan.templates.map((template) => ({
+        ...template,
+        description: template.description.replace(
+          "[대괄호]를 실제 정보로 바꿔",
+          "예시 브랜드 기준 예시 값으로 채웠습니다. 내 가게 정보로 바꿔",
+        ),
+        text: fillBracketFacts(template.text, facts),
+      })),
+    },
+    reportText: fillBracketFacts(diagnosis.reportText, facts),
+  };
+}
 
 /**
  * 예시 4개 업종(스냅샷 보유)은 정적 빌드 시점에 실제 채점·패치 엔진을 돌려
@@ -13,8 +42,9 @@ export async function buildExamplePayload(categoryKey: string, brandOverride?: s
   if (!preset) return null;
   const brand = brandOverride?.trim() || preset.brand;
   if (brand !== preset.brand) return null;
-  const diagnosis = await runDiagnosis(categoryKey, brand);
-  const patch = buildPatchStudio(diagnosis, preset.draft);
+  const diagnosisRaw = await runDiagnosis(categoryKey, brand);
+  const diagnosis = fillDiagnosisExample(diagnosisRaw, preset.facts);
+  const patch = buildPatchStudio(diagnosis, preset.draft, preset.facts);
   return { ok: true, diagnosis, patch };
 }
 

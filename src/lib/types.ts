@@ -531,6 +531,8 @@ export interface PatchStudioResult {
   draftChars: number;
   draftPreview: string;
   contentType: string;
+  /** 예시 페이지에서 구체 예시 값(주소·전화·영업시간·가격·강점)으로 대괄호 자리를 채웠는지 */
+  exampleFilled?: boolean;
   week: {
     weekStart: string;
     isoLabel: string;

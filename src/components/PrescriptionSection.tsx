@@ -93,7 +93,7 @@ function ActionCard({ action }: { action: PrescriptionAction }) {
   );
 }
 
-export default function PrescriptionSection({ data }: { data: DiagnosisResponse }) {
+export default function PrescriptionSection({ data, exampleFilled = false }: { data: DiagnosisResponse; exampleFilled?: boolean }) {
   const { plan, questions, meta, category } = data;
 
   return (
@@ -146,7 +146,9 @@ export default function PrescriptionSection({ data }: { data: DiagnosisResponse 
               <FileTextIcon className="h-5 w-5 text-orange-500" /> 복붙 템플릿
             </h3>
             <p className="mt-0.5 text-sm text-slate-500">
-              [대괄호]를 실제 정보로 바꿔 공식 페이지·블로그·플레이스에 올리세요. 오른쪽 위 버튼으로 한 번에 복사됩니다.
+              {exampleFilled
+                ? "예시 브랜드의 예시 값으로 채운 템플릿입니다. 내 가게 정보로 바꿔 공식 페이지·블로그·플레이스에 올리세요. 내 초안을 채점하면 자리표시자 [대괄호] 안내가 나옵니다."
+                : "[대괄호]를 실제 정보로 바꿔 공식 페이지·블로그·플레이스에 올리세요. 오른쪽 위 버튼으로 한 번에 복사됩니다."}
             </p>
           </div>
           <Pill className="bg-emerald-50 text-emerald-700 ring-emerald-200">
@@ -174,7 +176,7 @@ export default function PrescriptionSection({ data }: { data: DiagnosisResponse 
 
       <p className="text-[11px] leading-relaxed text-slate-400">
         템플릿은 {fmtDateKo(meta.weekStart)} 주간 {category.name} 카테고리의 GenRank.com 공개 데이터를 바탕으로 자동 초안을 만들었습니다.
-        실제 브랜드 정보(주소·가격·영업시간 등)는 [대괄호] 자리에 넣어 주세요. · 출처:{" "}
+        실제 브랜드 정보(주소·가격·영업시간 등)는 {exampleFilled ? "내 가게 정보로 바꿔" : "[대괄호] 자리에 넣어"} 주세요. · 출처:{" "}
         <a href="https://www.genrank.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-500 underline-offset-2 hover:underline">
           GenRank.com
         </a>

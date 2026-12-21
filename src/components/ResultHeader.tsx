@@ -4,6 +4,7 @@ import { LEVEL_LABELS, fmtScore } from "@/lib/labels";
 import { genrankCategoryUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse } from "@/lib/types";
 import { measurementWeek } from "@/lib/week";
+import { summarizeWeeklyChange } from "@/lib/weekly";
 import { ArrowUpRightIcon, InfoIcon, TrendingUpIcon } from "./Icons";
 import { gradeStyle } from "./PatchScoreSection";
 import { Pill } from "./ui";
@@ -20,6 +21,7 @@ export default function ResultHeader({ data }: { data: PatchApiResponse }) {
   const gradeStyleNow = gradeStyle(patch.score.grade);
   const gradeStyleAfter = gradeStyle(patch.simulation.after.grade);
   const missingCount = patch.questionCoverage.missing.length;
+  const weekly = summarizeWeeklyChange(diagnosis);
 
   return (
     <section className="print-break-inside-avoid overflow-hidden rounded-xl border border-stone-900 bg-stone-900 text-stone-100">
@@ -64,6 +66,18 @@ export default function ResultHeader({ data }: { data: PatchApiResponse }) {
           >
             출처: GenRank.com <ArrowUpRightIcon className="h-3 w-3" />
           </a>
+        </div>
+
+        {/* 측정 주차 바로 옆에서 전주 대비 순위 변동과 AI 채널 차이 읽기 */}
+        <div className="mt-3 border-l-2 border-orange-500 pl-3">
+          <p className="break-keep text-[11px] font-semibold leading-relaxed text-stone-100">
+            <span className="mr-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-orange-300">주간 변화 읽기</span>
+            {weekly.detailLine}
+          </p>
+          <p className="mt-1 break-keep text-[11px] font-semibold leading-relaxed text-stone-400">
+            {weekly.brandLine}
+            {weekly.channelLine ? ` · ${weekly.channelLine}` : ""}
+          </p>
         </div>
 
         <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
