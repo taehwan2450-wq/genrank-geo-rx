@@ -700,7 +700,7 @@ export function joinSiteAuditWithGenrank(audit: SiteAuditResult, diagnosis: Diag
             .slice(0, 3)
             .map((q) => `“${q.text.length > 26 ? `${q.text.slice(0, 26)}…` : q.text}”`)
             .join(", ")}`
-        : " — 모든 활성 질문의 키워드가 페이지에 있습니다."
+        : " — 모든 활성 질문의 키워드가 페이지에 있습니다"
     }.`,
   );
   facts.push(
