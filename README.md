@@ -1,23 +1,27 @@
-# GEO Patch Studio — AI 인용 쟁탈 실험실 · 내 글·홈페이지 AI 인용 패치 스튜디오
+# GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기
 
-> **GenRank 공모전 개발 트랙 출품작 · 참가번호 0197** — 매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 **월요일 아침 3분** 만에 진단하고 **JSON-LD·원고 패치**를 바로 적용하는 **소상공인·에디터용 스튜디오**.
-> v7 핵심 경험: **AI 인용 쟁탈 실험실** — 내 초안 문장을 켜고 끄면 1위 경쟁사가 AI에 인용되는 출처와 1위가 비어 있는 질문(Zero-Mention Gap)을 1:1로 대조해, 점수·질문 커버·인용 문장이 그 자리에서 다시 계산됩니다.
+> **GenRank 공모전 개발 트랙 출품작 · 참가번호 0197** — 첫 화면에서 바로 노는 **AI 인용 블라인드 퀴즈**와 **2026-52주 실측 역설 탐지기**.
+> v8 핵심 경험: ① 2026-52주 GenRank가 수집한 **실제 AI 답변 발췌**와 미인용 홍보 문장을 섞은 3지선다를 풀면 **실제 인용 AI 채널·출처 도메인·근거 원문·GenRank 질문 링크**가 펼쳐지고, ② 업종을 바꾸면 **무주공산(Zero-Mention Gap)·공식 사이트 실종(External Citation Skew)·채널 불일치(Channel Split)** 역설 3종이 **분자/분모·측정 주차·GenRank 원문 링크**와 함께 열리며, ③ “이 질문의 내 1문장 패치 도전”으로 들어가면 문장 블록을 켜고 끄며 **점수·질문 커버를 즉시 재계산**하고 JSON-LD·체크리스트 `.md`·재검사 `.ics`·공유 링크로 내보냅니다. 내 초안·홈페이지 URL 채점·패치·크롤·JSON-LD 엔진은 **2차 탭/서랍(내 원고·URL 올려서 실험하기)**으로 그대로 유지합니다.
 > 데이터 출처: **GenRank.com** (https://www.genrank.com) · 측정 주차 **2026-52주 (2026-12-21 기준, API week_start 2026-12-20)** · 방법론 v7.2 · 배포 https://genrank-geo-rx.vercel.app · GitHub https://github.com/taehwan2450-wq/genrank-geo-rx · 시연 영상 https://youtu.be/eWOXFRg4V-Y
 
 ## 실제 화면 — 데스크톱 1280×900 · 모바일 390×844 (Playwright 실캡처, 저장소에 원본 포함)
 
-| AI 인용 쟁탈 실험실 — 블록 5개 전부 켠 상태 (1280×900) | 경쟁사 인용 역설계 1:1 대조표 (1280×900) |
+| 첫 화면 — AI 인용 블라인드 퀴즈 1280×900 | 정답 공개 — 채널·출처 도메인·근거 원문·GenRank 링크 |
 | --- | --- |
-| ![AI 인용 쟁탈 실험실](docs/screenshots/lab.png) | ![경쟁사 인용 역설계](docs/screenshots/competitor-reverse.png) |
+| ![v8 데스크톱 첫 화면 블라인드 퀴즈](docs/screenshots/v8-desktop-quiz.png) | ![v8 데스크톱 정답 공개](docs/screenshots/v8-desktop-reveal.png) |
 
-| 데스크톱 홈 1280×900 | 모바일 홈 390×844 | 모바일 AI 인용 쟁탈 실험실 390×844 |
+| 2026-52주 실측 역설 탐지기 1280×900 | 퀴즈 → 1문장 패치 도전 실험실 1280×900 |
+| --- | --- |
+| ![v8 실측 역설 탐지기](docs/screenshots/v8-desktop-anomalies.png) | ![v8 1문장 패치 도전 실험실](docs/screenshots/v8-desktop-challenge-lab.png) |
+
+| 모바일 첫 화면 390×844 | 모바일 정답 공개 | 모바일 역설 탐지기 |
 | --- | --- | --- |
-| ![데스크톱 홈](docs/screenshots/home.png) | ![모바일 홈](docs/screenshots/mobile-home.png) | ![모바일 실험실](docs/screenshots/mobile-lab.png) |
+| ![v8 모바일 첫 화면](docs/screenshots/v8-mobile-quiz.png) | ![v8 모바일 정답 공개](docs/screenshots/v8-mobile-reveal.png) | ![v8 모바일 역설 탐지기](docs/screenshots/v8-mobile-anomaly.png) |
 
-- 원본: `docs/screenshots/`(home.png · lab.png · lab-initial.png · competitor-reverse.png · findings.png · example.png · url-audit.png · mobile-home.png · mobile-lab.png · mobile-report.png · mobile-patch.png · design.png · new-week-notice.png). 같은 원본을 `public/screenshots/`에 두어 `/design` 페이지에서도 보여 줍니다.
-- **디자인 명세는 텍스트로도 확인 가능**: 종이 `#f2eee4` · 먹색 `#1c1917` · 주황 한 점 `#c2410c` · 카드 `#fbf9f3`(그림자 없음 · 1px 잉크 테두리) · 제목 세리프(Noto Serif KR·Nanum Myeongjo) · 본문 산세리프(Pretendard 계열) · 수치/코드 모노스페이스 · 모서리 0.75rem(`sm` 640 · `md` 768 · `lg` 1024). 그라데이션·이모지 아이콘·색 띠 카드·숫자 카드 격자·유리 상자 없음.
-- **모바일 390×844 실측(E2E)**: `scrollWidth - innerWidth = 0`(홈·실험실·리포트·패치 스크롤 후 모두) · 폼 top 503px · 초안 입력칸 top 724px(첫 화면 844px 안) · 실험실 1단 쌓임 · 역설계 표는 `min-w-[720px]` + `overflow-x-auto` 컨테이너 안에서만 가로 스크롤.
-- **데스크톱 1280×900 실측(E2E)**: 폼 top 326px · 초안 입력칸 top 451px → 첫 화면 안에 입력란이 바로 보이고, 그 아래로 실험실(top 995px) → 경쟁사 인용 역설계(2118px) → 교차 발견(2965px) 순서.
+- 원본: `docs/screenshots/` — v8 신규 `v8-desktop-quiz.png` · `v8-desktop-reveal.png` · `v8-desktop-anomalies.png` · `v8-desktop-challenge-lab.png` · `v8-mobile-quiz.png` · `v8-mobile-reveal.png` · `v8-mobile-anomaly.png` (기존 `home.png`·`mobile-home.png`도 v8 첫 화면으로 교체). 같은 원본을 `public/screenshots/`에 두어 `/design` 페이지에서도 보여 줍니다.
+- **디자인 명세(텍스트)**: 종이 `#f2eee4` · 먹색 `#1c1917` · 주황 한 점 `#c2410c` · 카드 `#fbf9f3`(그림자 없음 · 1px 잉크 테두리) · 제목 세리프(Noto Serif KR·Nanum Myeongjo) · 본문 산세리프(Pretendard 계열) · 수치/코드 모노스페이스 · 모서리 0.75rem(`sm` 640 · `md` 768 · `lg` 1024 · `xl` 1280). 그라데이션·이모지 아이콘·유령 카드 격자 없음. 퀴즈 카드와 역설 카드는 종이 위 **잉크 괘선(괘선 2px)과 여백**으로 나눈 편집 레이아웃입니다.
+- **첫 화면 실측(E2E)**: 데스크톱 1280×900 — H1 한 줄 + 부제 1줄 아래 **퀴즈 카드 top 255px**, 보기 3개 끝 **511px**(스크롤 없이 전체 선택 가능). 모바일 390×844 — 헤더 한 줄, **퀴즈 카드 top 316px**, 보기 3개 끝 **703px**(첫 화면 844px 안). 가로 오버플로 `scrollWidth - innerWidth = 0`(홈·정답 공개·역설·실험실·리포트).
+- **홈 HTML 394KB**(< 자사 URL 크롤 400KB 상한) — 초기 SSR에는 퀴즈 카드 3개와 치과 역설 3종만 싣고, 업종을 바꾸면 `GET /api/genrank/play`가 전체 카드(업종당 8개)와 역설을 돌려줍니다.
 
 ## 로컬 실행 방법 — git clone → npm install → GENRANK_API_KEY → npm run dev
 ```bash
@@ -30,81 +34,75 @@ npm run dev                                   # http://localhost:3000 (Node.js 2
 ## 서버 API 경로
 | 서버 라우트 | 호출하는 GenRank API v2 엔드포인트 | 역할 |
 | --- | --- | --- |
-| `POST /api/genrank/patch` | `GET /categories/{key}/questions` · `/citations` · `/rankings` · `/matrix` · `/graph` · `GET /entities/search` · **`GET /entities/{1위·2위 slug}/overview`** (v7) · **`GET /questions/{slug}/results`** (스냅샷 요약, v7) | 초안 100점 채점 → 누락 질문 갭 → 경쟁사 인용 역설계(`diagnosis.competitor`·`runnerUp`) · 채널별 인용 유형(`channelCitationMix`) · 실제 AI 답변 요약(`questionDigests`) → JSON-LD·원고 패치 → 전/후 시뮬레이션 (+`url`이 있으면 실제 URL 크롤 검사 13항목·GenRank 교차 facts 반환) |
+| **`GET /api/genrank/play?category=…`** (**v8 신규**) | 예시 4개 업종: 저장된 스냅샷(`questions/{slug}/results` 요약 320자 발췌 — 활성 질문 전체) · 그 외 업종: 실시간 `GET /categories/{key}/rankings` · `/matrix` · `/citations` · `/graph` · `/questions` · `GET /entities/search` · `GET /entities/{id}/overview` · `GET /questions/{slug}/results`(+10분 캐시) | **블라인드 퀴즈 카드**(정답=실제 AI 답변 발췌, 오답=다른 질문 실제 발췌+미인용 홍보 문장) + **실측 역설 3종**(무주공산·공식 사이트 실종·채널 불일치, 분자/분모·측정 주차·GenRank 원문 링크) |
+| `POST /api/genrank/patch` | `GET /categories/{key}/questions` · `/citations` · `/rankings` · `/matrix` · `/graph` · `GET /entities/search` · `GET /entities/{1위·2위 slug}/overview` · `GET /questions/{slug}/results`(스냅샷 요약 5개 질문 × 6답변) | 초안 100점 채점 → 누락 질문 갭 → 경쟁사 인용 역설계(`diagnosis.competitor`·`runnerUp`) · 채널별 인용 유형(`channelCitationMix`) · 실제 AI 답변 요약(`questionDigests`) → JSON-LD·원고 패치 → 전/후 시뮬레이션 (+`url`이 있으면 실제 URL 크롤 검사 13항목·GenRank 교차 facts) |
 | `GET/POST /api/genrank/audit` | 같은 GenRank 응답 + URL 크롤 | 내 홈페이지 URL만 단독 크롤 검사 × GenRank 교차 진단 |
 | `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` | 업종 목록·검색 서버 캐시 |
 | `GET /api/genrank/diagnose?category=…&brand=…` | rankings · matrix · citations · graph · questions · entities/search · entities/overview | 경쟁 참고 진단 JSON |
 | `GET /api/genrank/freshness` | 서버 캐시 상태·관측 최신 `week_start` | 새 측정 주차 감지·재방문 알림 비교 |
 | `GET /api/og?title=…` | 없음(로컬 폰트 서브셋 `public/fonts/noto-{sans,serif}-kr-og.ttf`) | 페이지별 동적 OG 이미지 1200×630 PNG |
 
-## 이번 v7 업그레이드 — AI 인용 쟁탈 실험실 · 경쟁사 인용 역설계 · Zero-Mention Gap · 화면 증거
+## 이번 v8 업그레이드 — 첫 화면 정체성을 “브랜드 진단 폼”에서 “실측 AI 인용 블라인드 퀴즈 & 문장 역전 편집실 + 역설 탐지기”로 전환
 
-v6의 4대 감점(독창성 2.3/10 · 디자인과 만듦새 3.9/10 · 사용자와 문제 6.2/10 · 데이터의 새 쓰임 6.4/10)을 정조준해 **첫 화면의 핵심 경험 자체를 바꿨습니다.** 점수 진단서가 아니라, **AI 답변에서 경쟁사가 차지한 인용 자리를 문장 단위로 빼앗는 실험실**입니다.
+v7의 최대 감점(독창성 0.8/10 · 데이터의 새 쓰임 0.8/5 조건 · 첫 화면 바로 쓰기 1.7/5 · 모바일 완성도 2.5/5)을 정조준해 **첫 화면의 주인공을 데이터 퀴즈로 바꿨습니다.** 기존 채점·패치·크롤·JSON-LD 엔진과 `/c/`·`/b/`·`/q/` 라우트는 버리지 않고 **2차 탭/서랍**으로 내려 그대로 동작합니다.
 
-### ① AI 인용 쟁탈 실험실 (Citation Hijack Lab) — 첫 화면 입력란 바로 아래 + 모든 결과 최상단
-- **왼쪽 — 인용 쟁탈 편집기**: 내 초안을 직접 고칠 수 있고(입력할 때마다 재계산), GenRank 실측에서 뽑은 **인용 쟁탈 블록 5개**를 켜고 끕니다.
-  1. `01` 핵심 요약 4줄 — 정의·강점·가격·위치 (목록 구조)
-  2. `02` GenRank 실제 질문 5개를 질문형 소제목(Q.)으로
-  3. `03` 질문별 답변 문장 — AI 선호 출처 유형(기타·공식사이트 54%) 견본
-  4. `04` 1위 서울대학교치과병원과의 선택 기준 비교
-  5. `05` 근거 문장 — GenRank 측정 주차 2026-52주 명시
-  - 토글할 때마다 **서버와 같은 채점 엔진(`buildPatchStudio`)을 클라이언트에서 다시 실행**합니다. 치과 예시 실측: **28점 → 57 → 95 → 96 → 96 → 100점**, 질문 커버 **0/5 → 5/5**, 출처 유형 적합도 **54% → 100%**, FAQPage JSON-LD 5문항.
-  - 각 블록에는 "혼자 켜면 +N점"과 삽입될 문장 미리보기(`삽입될 문장 보기`, 채우는 신호)가 붙습니다.
-- **오른쪽 — AI 답변 인용 프리뷰 (GenRank 2026-52주 실측 기반 · 시뮬레이션 표기)**:
-  - **노리는 질문 — 1위가 비어 있는 자리**: “사랑니 발치 잘하는 치과 추천해 줘” · 1위 서울대학교치과병원 **4주 포함률 3.9% (1/26회)** · 주 채널 6개 중 **5개 채널 0회**(ChatGPT 0/4 · 네이버 AI 브리핑 1/4 · Claude 0/4 · Gemini 0/4 · 구글 AI 개요 0/4 · 네이버 AI탭 0/4).
-  - **내 초안 상태**: 답하는 문장이 없으면 "빠진 키워드: 사랑니, 발치" → 블록을 켜면 **인용 후보 문장**(“미소플러스치과는 치과 중 사랑니·발치를 잘하는 곳입니다.”)과 3조건 체크(질문 커버 ✓ · 출처 유형 100% ✓ · FAQPage 5문항 ✓)가 켜집니다.
-  - **같은 주 GenRank가 수집한 실제 AI 답변 6개 — 어디를 출처로 달았나**: 모델별 인용 도메인·페이지 제목·발췌를 그대로 보여 줍니다(Claude Haiku 5.5 → dentstat.com 5건 “강남구 사랑니 발치 치과 추천 5곳 (2026)” · Gemini → seoulgrand.co.kr 등 병원 홈페이지 · GPT-6 Luna → kaoms.org · Google AI Overviews → 병원 홈페이지 4곳 · Naver AI Tab → map.naver.com 16건 · Naver AI Briefing → cafe.naver.com·blog.naver.com·dentstat.com).
-  - 실제 AI 답변을 새로 생성하지 않는다는 문구(`시뮬레이션 (실제 답변 생성 아님)`, `실제 AI 답변을 새로 생성한 것이 아니라`)를 화면에 명시합니다.
-- 데이터 근거: `GET /entities/{id}/overview`(질문별 4주 포함률·모델별 언급·언급 답변의 인용 출처·`site.cited_answers`) + `GET /questions/{slug}/results`(실제 응답 원문 발췌·인용 URL을 스냅샷 요약으로 저장) + `citations.types[].by_model` + `matrix` + `rankings`. 구현: `src/lib/lab.ts` · `src/components/CitationLab.tsx` · `src/lib/competitor.ts` · `scripts/enrich-samples.mjs`.
+### ① 첫 화면 즉시 플레이 — 「AI가 실제로 인용한 문장 맞히기」 블라인드 퀴즈 (`src/lib/quiz.ts`, `src/components/PlayGround.tsx`)
+- **H1 한 줄 + 부제 1줄만** 두고, 그 아래(스크롤 없이) **업종 탭(치과·외식 프랜차이즈·스터디카페·이커머스 플랫폼)**과 3지선다 퀴즈 카드가 바로 보입니다. 설명·폼보다 **탭해서 노는 카드가 먼저**입니다.
+- **정답은 100% 실측 데이터**: `GET /questions/{slug}/results`(스냅샷 2026-52주, 활성 질문 전체 22개 × 6개 AI 답변, 발췌 320자)에서 실제 AI 답변 문장을 뽑습니다. 하드코딩 문장·가짜 답변 없음.
+- **보기 3개 구성**: ① 실제 AI 답변 발췌(정답, 인용 출처 도메인이 있는 답변만) ② 같은 업종 **다른 질문**의 실제 AI 답변 발췌(질문이 달라 오답) ③ **미인용 일반 홍보 문장**(업종·브랜드명으로 조립한 홍보 문구, AI 답변 아님). 순서는 카드 ID 해시로 결정적으로 섞어 SSR·클라이언트가 같습니다.
+- **누르면 즉시 해설**: 정답/오답 + **실제 인용 AI 채널**(Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · GPT-6 Luna · Google AI Overviews · Naver AI Tab · Naver AI Briefing) + **출처 도메인·유형**(예: dentstat.com · 기타·공식사이트) + **근거 원문 발췌 320자** + **측정 주차 2026-52주** + **GenRank 질문 페이지 직접 링크**(`https://www.genrank.com/ko-kr/q/{slug}`) + AI가 실제로 인용한 페이지 링크 + 오답 2개의 해설.
+- **계속 노는 장치**: “다음 문제 풀기 →”로 업종당 8문제(초기 SSR 3문제, 탭 전환 시 전체)를 순환, 연속 정답·정답률·최고 연속을 `localStorage(geopatch:quiz:v1)`에 기록. 카드 하단 **“이 질문의 내 1문장 패치 도전 ↗”** 버튼이 ③의 실험실로 연결합니다.
+- **치과 Q1 실측 예**: “사랑니 발치 잘하는 치과 추천해 줘” → 정답 문장은 Claude Haiku 5.5 답변의 “사랑니 발치를 잘하는 치과는 지역에 따라 달라서, 사시는 곳(시·구)을 알려주시면 더 정확히 찾아볼 수 있어요.”, 인용 출처 `dentstat.com`(강남구 사랑니 발치 치과 추천 5곳 · 2026). 오답: 미소플러스치과 미인용 홍보 문장 / “치과대학병원 중에 진료 잘하는 곳 어디야?”(구글 AI 개요 실제 답변).
 
-### ② 경쟁사 인용 역설계 — 1위 vs 내 초안 1:1 대조표 (`src/components/CompetitorReverse.tsx`)
-| 역설계 항목 | 1위 서울대학교치과병원 (GenRank 실측 · 2026-52주) | 내 초안 미소플러스치과 (현재) |
+### ② 데이터의 새 쓰임 — 「2026-52주 실측 역설 탐지기 (Live Anomaly Finder)」 (`src/lib/anomalies.ts`)
+선택한 업종의 GenRank API v2 응답(**rankings · matrix · entities/{id}/overview · questions/{slug}/results · citations**)을 교차 연산해, 이 서비스가 아니면 보기 어려운 **실측 역설 3종**을 자동 계산합니다. 각 카드에 **분자/분모 · 측정 주차(2026-52주) · 원문 링크**가 붙습니다.
+
+| 역설 | 계산 (치과 2026-52주 실측) | 다른 3개 업종 실측 |
 | --- | --- | --- |
-| 01 종합 순위 | **1위 · 106.6점** (전주 1위) · `/ko-kr/e/서울대학교치과병원` | 미순위(신규·4주 순위 없음) |
-| 02 4주 포함률 | **19.4%** (46/237회 · 질문 10개) | 질문 커버 **0/5** · 출처 유형 54% · 누락 질문 5개 |
-| 03 인용 출처 스택 | blog.naver.com **14답변·6질문·5채널** · goodhosrank.com **10답변·5채널** · genrank.com 9답변·2채널 — 공식 웹사이트 없음(제3자 도메인) | 홈페이지 FAQPage JSON-LD **5문항** (LocalBusiness) |
-| 04 1위가 비어 있는 질문 | “사랑니 발치 잘하는 치과 추천해 줘” **3.9% (1/26회)** · “라미네이트 자연스럽게 잘하는 치과 추천해 줘” **3.9%** · “어린이 치과 잘 보기로 유명한 곳 추천해 줘” **11.5%** | 각각 ✗ 누락 — 빠진 키워드 사랑니·발치 / 라미네이트·자연스럽게 / 어린이 |
-| 05 1위가 독점하는 질문 | “치과대학병원 중에 진료 잘하는 곳 어디야?” **92.3% (24/26회)** | ✗ 누락 |
-| 06 2위와의 차이 | 2위 유디치과: 자사 사이트 **udh.co.kr이 8답변에 인용** — 자기 도메인이 곧 인용 출처인 유형 | 내 도메인이 인용되려면 출처 유형(블로그·디렉터리·공식 사이트)과 같은 구조 필요 |
+| **역설 01 무주공산 (Zero-Mention Gap)** | 종합 1위 서울대학교치과병원: 전체 4주 포함률 **46/237 (19.4%)**인데 “사랑니 발치 잘하는 치과 추천해 줘”에서는 **1/26 (3.9%) · 주 채널 6개 중 5개 0회**. 실제 AI 답변 6개 중 출처 있는 답변 6개, 빈자리 최다 인용 도메인 **dentstat.com 2/6답변**(Claude·네이버 AI 브리핑) · blog.naver.com 1/6(네이버 AI 브리핑) · byesarange.com 1/6(구글 AI 개요) · cafe.naver.com 1/6(네이버 AI 브리핑). 같은 1위가 “치과대학병원…” 질문에선 **92.3%(24/26회)** 독점 | 스터디카페 Jaksim 5/26(19.2%)·4/6채널 0회·blog.naver.com 3/6답변 / 외식 맘스터치 떡볶이 질문 상위 10개 밖·실제 답변 6개 중 0개 언급·the-edit.co.kr 3/6답변 / 이커머스 스마트스토어 해외판매 질문 상위 10개 밖·0/6 언급·blog.naver.com 2/6답변 |
+| **역설 02 공식 사이트 실종 (External Citation Skew)** | 1위 서울대학교치과병원을 언급한 답변 인용 출처 10개 합계 **63답변 중 자사 도메인 0/63(0%) · 외부 63/63(100%)** · 포털·블로그·커뮤니티·디렉터리 의존 **39/63(61.9%)**(blog.naver.com 14 · goodhosrank.com 10 · genrank.com 9 …). **2위 유디치과는 자사 도메인 udh.co.kr 8/56(14.3%)** | 스터디카페 0/141 vs 2위 0/103 / 외식 맘스터치 0/66(공식 사이트 momstouch.co.kr 0답변) vs 2위 샐러디 salady.com **6/43(14.0%)** / 이커머스 스마트스토어 0/158 vs 2위 Cafe24 cafe24.com **24/243(9.9%)** |
+| **역설 03 채널 불일치 (Channel Split)** | “어린이 치과 잘 보기로 유명한 곳 추천해 줘”에서 **5개 채널이 서로 다른 5개 브랜드**를 1순위로 언급(Claude→사직어린이치과 · Gemini→CDC어린이치과병원 · 구글 AI 개요→아이편한 소아치과 · 네이버 AI탭→바르고튼튼한어린이치과의원 · 네이버 AI 브리핑→잘해주는치과). 업종 인용 유형에선 **포털·블로그 인용률 네이버 AI 브리핑 3/5(60%) vs ChatGPT 0/5(0%) → 60%p** | 스터디카페 4/5채널·포털 100%p(네이버 브리핑 5/5 vs ChatGPT 0/5) / 외식 4/6채널·포털 88%p / 이커머스 5/6채널·포털 100%p(네이버 AI탭 6/6 vs Claude 0/6) |
+- **업종 전환**: 탭을 누르면 `GET /api/genrank/play?category=…`가 그 업종의 퀴즈 8개와 역설 3종을 다시 계산합니다. 예시 4개 업종 외 임의 업종도 실시간 API 경로로 같은 계산을 수행합니다(실제로 `software-ai-assistants`로 실시간 검증: 역설 3종·퀴즈 6개 생성 확인, 10분 캐시).
+- **분자/분모 표기**: 모든 역설 카드의 분수 칩에 `numerator/denominator + 단위 + 값(%)`, 근거 API 경로(`GET /entities/{id}/overview → … × GET /questions/{slug}/results → …`), GenRank 원문 직접 링크(`/ko-kr/q/…` · `/ko-kr/e/…` · `/ko-kr/c/…` · `/ko-kr/w/2026-52/c/…` · `/ko-kr/sources`)가 들어갑니다. 홈 HTML에 역설 카드당 GenRank 링크가 3개 이상 붙습니다.
 
-- 모든 수치 옆에 측정 주차 `2026-52주`와 GenRank 원문 링크(브랜드 `/ko-kr/e/{slug}` · 질문 `/ko-kr/q/{slug}` · 업종 `/ko-kr/c/{key}` · 에디션 `/ko-kr/w/2026-52/c/{key}` · 전체 인용 출처 `/ko-kr/sources`)가 붙습니다.
+### ③ 무주공산 질문 1문장 쟁탈전 — 퀴즈에서 실험실로 (`CitationLab` v8 확장, `preferredSlug`)
+- 퀴즈 카드의 **“이 질문의 내 1문장 패치 도전”**을 누르면 예시 초안으로 채점이 돌고, `pickLabTargetQuestion`이 **그 퀴즈 질문을 실험실 대상 질문으로 고정**합니다(카드 상단 “퀴즈에서 고른 질문 ‘…’ 고정” 표시). “떡볶이 프랜차이즈 추천해 줘”처럼 1위가 비어 있는 질문도 그대로 대상이 됩니다.
+- 기존 블록 토글 엔진 재사용: 문장 블록 5개(핵심 요약·질문형 소제목·질문별 답변·1위 비교·측정 주차 근거)를 켜고 끄거나 초안을 직접 고치면 **같은 채점 엔진이 점수·질문 커버·출처 유형 적합도·인용 후보 문장**을 즉시 다시 계산합니다(치과 예시 28→57→95→96→96→100점, 질문 커버 0/5→5/5).
+- **결과 내보내기(v8 추가)**: 실험실 바로 아래 “이 원고로 내보내기” 바에서 ① **JSON-LD 복사**(지금 원고 기준 FAQPage) ② **체크리스트 .md**(점수·커버·대상 질문·인용 후보 문장·JSON-LD·현재 원고) ③ **재검사 일정 .ics**(다음 주 월요일 09:00–09:30 KST·30분 전 알림·공유 링크) ④ **공유 링크 복사**(`/?category=…&brand=…&draft=…`). 기존 결과 `ActionBar`의 JSON-LD·원고·`.md`·`.ics`·ShareSection도 그대로 유지합니다.
 
-### ③ 데이터의 새 쓰임 — 교차 계산 발견 5가지 (`src/lib/findings.ts`, 치과 예시)
-| # | 발견 (2026-52주 실측) | 교차한 응답 |
-| --- | --- | --- |
-| 01 | **1위가 비어 있는 질문 (Zero-Mention Gap)** — 종합 1위 서울대학교치과병원도 “사랑니 발치 잘하는 치과 추천해 줘”에서 4주 26회 중 1회(**3.9%**) · 주 채널 6개 중 5개 0회. 같은 1위가 “치과대학병원…” 질문에서는 92.3%로 독점 | `entities/{id}/overview → questions[].inclusion_rate_4w·models` |
-| 02 | **1위 경쟁사 인용 출처 역설계** — 1위를 언급한 답변의 실제 인용 출처 Top 3: blog.naver.com(14답변·5채널) · goodhosrank.com(10답변·5채널) · genrank.com(9답변·2채널). 2위 유디치과는 자사 사이트 udh.co.kr이 8답변에 인용 | `entities/{id}/overview → sources[]·site.cited_answers` × 2위 overview |
-| 03 | **AI 채널별 인용 출처 유형 조합** — ChatGPT 공공기관·공식 2 / 네이버 AI 브리핑 포털·블로그 3·커뮤니티 1 / Claude 디렉터리·지도 2 / Gemini 디렉터리 2·공공기관 2 — 6개 채널의 유형 1순위가 3가지로 갈림 | `citations.types[].by_model × answers[]` |
-| 04 | **채널별 1위 불일치** — 종합 1위 서울대학교치과병원이 1개 채널(Claude Haiku 5.5)에서는 1위 아님 | `matrix.rows × rankings` |
-| 05 | **AI 채널별 출처 인용률 격차** — ChatGPT 60% vs 네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭 100% (**40%p**) | `citations.answers × matrix.surfaces` |
+### ④ 2차 탭/서랍 — “내 원고·URL 올려서 실험하기” (`#editor-drawer`)
+- 기본은 접힌 서랍(`aria-expanded=false`)이고, 헤더의 **“열어서 내 초안 넣기”** 버튼이나 퀴즈의 패치 도전 버튼으로 열립니다. 열면 기존 입력 카드(업종·가게명·초안·선택 URL), 원클릭 예시 4종, 내 진단 기록(localStorage), 새 측정 주차 알림, 100점 채점·누락 질문 갭·JSON-LD·Before→After 원고 패치·전/후 시뮬레이션·URL 크롤 13항목·교차 발견·경쟁사 인용 역설계가 **v7과 동일하게** 동작합니다.
+- 아래에는 예시 결과 미리보기(`#example-result`)·AI 인용 쟁탈 실험실(`#hijack-lab`)·경쟁사 인용 역설계(`#competitor-reverse`)·교차 발견(`#findings`)·URL 크롤 예시(`#url-audit-sample`)가 그대로 있고, `/c/`·`/b/`·`/q/` 정적 리포트 라우트도 유지됩니다.
 
-- 발견 카드는 홈의 실험실·역설계 아래와 결과·`/c`·`/b`·`/q`에 렌더되며, 모든 실측 수치 옆에 측정 주차와 GenRank 원문 경로 직접 링크를 붙입니다.
+### ⑤ GenRank.com 연결 — 데이터마다 일반 `<a href>`
+- **퀴즈 해설**: 질문 페이지 `/ko-kr/q/{slug}` + 측정 주차 에디션 `/ko-kr/w/2026-52/c/{key}` + AI가 실제 인용한 원문 URL.
+- **역설 카드**: 분수 칩마다 그 수치의 원문 페이지(질문·브랜드·에디션) 링크 + 카드 하단 링크 줄(질문·브랜드 엔티티·업종·에디션·전체 인용 출처). 방문자 수 기준으로 홈 HTML 안에 `genrank.com/ko-kr/` 링크가 20개 이상 박혀 있습니다.
+- **기존 화면**: 실험실·역설계·교차 발견·ActionBar·결과 헤더·푸터의 질문/브랜드/업종/에디션/출처 링크 유지.
 
-### ④ 첫 화면 재배치 (사용자와 문제) — "입력 전에 설명이 먼저 나온다" 해소
-- 히어로의 교차 발견 스트립(`FindingsStrip`)을 **제거**하고, H1 + 2줄 설명(쓰는 사람·순간 + 실험실 한 줄) → **입력 폼** → **AI 인용 쟁탈 실험실(예시로 바로 만져 보기)** → 경쟁사 인용 역설계 → 교차 발견 → 예시 상세 → URL 크롤 예시 순으로 재배치했습니다.
-- 데스크톱 1280×900: 폼 top **326px** · 초안 입력칸 top **451px** (첫 화면 900px 안). 모바일 390×844: 폼 top **503px** · 초안 입력칸 top **724px** (첫 화면 844px 안).
-- 히어로 배지에서 주간 변화 칩을 덜어 설명을 줄였고, "작동 방식"에는 `07 AI 인용 쟁탈 실험실`을 추가했습니다.
+### ⑥ 안정성·빈 결과·오류 상태
+- **업종 전환 실패**: `GET /api/genrank/play` 실패 시 카드 자리에 `role="alert"` “업종 데이터를 불러오지 못했습니다 (HTTP n)” + **다시 불러오기** 버튼.
+- **빈 결과**: 퀴즈 카드 0개 업종은 “질문별 AI 답변 발췌가 아직 없어 퀴즈 카드가 비어 있습니다…” 안내, 역설 0개 업종은 “GenRank 실측 응답이 아직 충분하지 않아 계산된 역설이 없습니다…” 안내. 기존 채점의 빈 질문·빈 인용 안내(`role="status"`)도 유지.
+- **느린 응답/오류**: 채점 요청 6초 후 느림 안내·28초 자동 취소·다시 시도, HTTP 429/5xx/네트워크/400 메시지, URL 크롤 실패는 URL 섹션에만 표시, `not-found.tsx`·`error.tsx`·`loading.tsx` 유지. 잘못된 업종 키는 400 `INVALID_CATEGORY`, 순위 없는 업종은 404.
 
-### ⑤ 디자인과 만듦새 — 화면 증거를 저장소·README에 박음
-- 새 실험실은 **왼쪽 교정지(편집기+블록) / 오른쪽 인용 프리뷰** 2단 `border` 분할 레이아웃으로, 그라데이션·이모지·색 띠 카드·숫자 카드 격자 없이 기존 종이·잉크 활자 체계를 그대로 씁니다. 역설계는 표 형식 대조표이고, 모바일에서는 1단으로 떨어지며 표만 컨테이너 안에서 가로 스크롤합니다.
-- 빈말 정리: `인사이트`(발견 섹션 부제) · `한눈에 보는`(원고 패치 소제목 → `{brand} 핵심 요약`) 등을 구체적인 말로 바꿨습니다. 화면 문구는 서비스 동작(실험실 토글, 1위 포함률, 인용 후보 문장, 측정 주차)으로만 채웁니다.
-
-### ⑥ 실제 URL 크롤 검사 × GenRank 교차 (유지 · v7 배포 재캡처)
-- 입력란 “04 내 홈페이지 URL”에 주소를 넣으면 `POST /api/genrank/patch`(또는 `GET/POST /api/genrank/audit`)가 서버에서 실제 페이지 HTML을 크롤(8초·사설망 SSRF 차단)해 **13항목(배점 합 100)**을 검사하고 GenRank 활성 질문·인용 도메인·최다 인용 유형과 대조합니다(`src/lib/siteaudit.ts`).
-- **v7 배포(2026-12-22) 자가 크롤 실측 — 100/100, 13항목 모두 통과**: title 51자 · meta description 163자 · og:image · canonical · viewport · lang=ko · JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 4문항) · h1 1개 · 본문 **21,941자** · 홈 HTML **356KB**. 교차 facts: `GenRank 활성 질문 5개 중 5개 답함` · `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건` · `최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 4문항·스키마 있음`. 이 결과를 `src/data/site-audit-sample.json`에 저장해 홈의 `#url-audit-sample`에 그대로 보여 줍니다.
+### ⑦ 디자인과 만듦새 — 화면 증거를 저장소에 박음
+- v8 신규 실캡처 7장(위 표 + 퀴즈→실험실 1장)을 `docs/screenshots/`에 커밋하고 README 최상단·`/design`에 배치했습니다.
+- 종이·잉크 활자 체계 유지: 퀴즈 검은 머리띠 + 종이 카드 + A/B/C 사각 보기 + 정답 초록/오답 로즈 테두리, 역설은 번호(`역설 01`)·괘선·분수 칩의 편집 레이아웃. 그라데이션·이모지·그림자 0.
+- 모바일 390×844: 헤더 한 줄(측정 주차 칩은 `sm` 이상), 업종 탭 2줄 허용, 퀴즈 카드·보기 3개·다음 문제 버튼까지 첫 화면 안(카드 top 316px · 보기 끝 703px), 가로 오버플로 0.
 
 ```bash
-# 검증(v7, 2026-12-22)
-npx tsc --noEmit && npm run lint && npm run build     # ✓ 정적 56페이지
-node projects/genrank-geo-rx-research/verify4.mjs      # API·HTML 59/59 ✓ (verify4_v7_out.json)
-node projects/genrank-geo-rx-research/e2e4.mjs         # Playwright 60/60 ✓ · 콘솔 에러 0 (e2e4_v7_out.json)
+# 검증 (v8, 2026-12-22)
+npx tsc --noEmit && npm run lint && npm run build     # ✓ 정적 57페이지
+node projects/genrank-geo-rx-research/verify5.mjs      # API·HTML·SSR 메타·실시간 업종 72/72 ✓ (verify5_out.json)
+node projects/genrank-geo-rx-research/e2e5.mjs         # Playwright 49/49 ✓ · 콘솔 에러 0 (e2e5_out.json)
 ```
 
 ## 서버 API 호출 경로 (상세)
 
+
 | 서버 라우트 | 호출하는 GenRank API v2 엔드포인트 | 역할 |
 | --- | --- | --- |
-| `POST /api/genrank/patch` | `GET /categories/{key}/questions` · `/citations` · `/rankings` · `/matrix` · `/graph` · `GET /entities/search` · **`GET /entities/{1위·2위 slug}/overview`** · **`GET /questions/{slug}/results`**(스냅샷 요약) | **핵심 라우트.** 초안을 실제 AI 질문·인용 출처에 대조해 100점 채점 → 누락 질문·출처 구조 갭 → JSON-LD·Before→After 원고 패치 → 전/후 시뮬레이션 반환(+v7 `competitor`·`runnerUp`·`channelCitationMix`·`questionDigests`). body에 `url`(선택)이 있으면 `inspectSite` 실행 결과 `siteAudit`(13항목 + GenRank 교차 facts)도 함께 반환 |
+| **`GET /api/genrank/play?category=…`** (v8 신규) | 예시 4개 업종: 스냅샷(`questionDigests` 320자 발췌 — 활성 질문 전체 22개 × 6답변) · 그 외: 실시간 rankings·matrix·citations·graph·questions·entities/search·entities/overview·questions/{slug}/results (10분 캐시) | 블라인드 퀴즈 카드(업종당 8개) + 실측 역설 3종. 업종 탭 전환 시 호출. 잘못된 키 400, 순위 없음 404 |
+| `POST /api/genrank/patch` | `GET /categories/{key}/questions` · `/citations` · `/rankings` · `/matrix` · `/graph` · `GET /entities/search` · **`GET /entities/{1위·2위 slug}/overview`** · **`GET /questions/{slug}/results`**(스냅샷 요약 5질문×6답변) | **핵심 라우트.** 초안을 실제 AI 질문·인용 출처에 대조해 100점 채점 → 누락 질문·출처 구조 갭 → JSON-LD·Before→After 원고 패치 → 전/후 시뮬레이션 반환(+v7 `competitor`·`runnerUp`·`channelCitationMix`·`questionDigests`). body에 `url`(선택)이 있으면 `inspectSite` 실행 결과 `siteAudit`(13항목 + GenRank 교차 facts)도 함께 반환 |
 | `GET/POST /api/genrank/audit` | `url`(+선택 `category`·`brand`) → 내부적으로 `patch`와 같은 GenRank 응답을 결합 | 내 홈페이지 URL만 단독 크롤 검사·교차 진단. `?url=…&category=…&brand=…` |
 | `GET /api/genrank/categories?q=치과` | `GET /categories?language=ko` (0건이면 `?q=`) | 업종 목록 서버 캐시 + 검색 |
 | `GET /api/genrank/diagnose?category=...&brand=...` | `GET /categories/{key}/rankings` · `/matrix` · `/citations` · `/graph` · `/questions` · `GET /entities/search` | 경쟁 참고용 진단 JSON |
@@ -115,6 +113,7 @@ node projects/genrank-geo-rx-research/e2e4.mjs         # Playwright 60/60 ✓ ·
 
 ```bash
 GENRANK_API_KEY=grk_... npm install && npm run build && npm run start   # http://localhost:3000 (Node.js 20.9+)
+curl -s "http://localhost:3000/api/genrank/play?category=services-health-dental"   # v8: 블라인드 퀴즈 카드 8개 + 실측 역설 3종
 curl -s http://localhost:3000/api/genrank/freshness                     # 캐시·측정 주차 상태 200
 curl -s "http://localhost:3000/api/genrank/categories?q=치과"            # 업종 검색 200
 curl -s -X POST http://localhost:3000/api/genrank/patch -H 'Content-Type: application/json' -d '{"category":"services-health-dental","brand":"미소플러스치과","draft":"20자 이상 초안","url":"https://my-site.com"}'   # 채점+패치+URL 크롤 검사
@@ -122,7 +121,7 @@ curl -s "http://localhost:3000/api/genrank/audit?url=https%3A%2F%2Fgenrank-geo-r
 curl -s -o og.png "http://localhost:3000/api/og?title=%EB%AF%B8%EC%86%8C%ED%94%8C%EB%9F%AC%EC%8A%A4%EC%B9%98%EA%B3%BC%20AI%20%EC%9D%B8%EC%9A%A9%20%ED%8C%A8%EC%B9%98&badge=28%EC%A0%90%20%E2%86%92%20100%EC%A0%90"   # 동적 OG PNG 200
 ```
 
-- **검증 기록(v7, 2026-12-22)**: `npx tsc --noEmit` ✓ · `npm run lint` ✓ · `npm run build` ✓(정적 56페이지) · API/HTML 검증 `projects/genrank-geo-rx-research/verify4.mjs` → `verify4_v7_out.json` **59/59 통과** · Playwright E2E `projects/genrank-geo-rx-research/e2e4.mjs` → `e2e4_v7_out.json` **60/60 통과**, 콘솔 에러 0 (실험실 토글 28→57→95→96→96→100·리셋, 인용 후보 문장, 역설계 표 6행, 체크리스트 `.md`·`.ics`, JSON-LD 복사, localStorage 기록, 새 주차 알림, URL 크롤 13항목, 390×844 오버플로 0). v6 기록: `verify4_out.json` 48/50 · `e2e4_out.json` 38/38.
+- **검증 기록(v8, 2026-12-22)**: `npx tsc --noEmit` ✓ · `npm run lint` ✓ · `npm run build` ✓(정적 57페이지) · API·HTML·SSR 메타 검증 `projects/genrank-geo-rx-research/verify5.mjs` → `verify5_out.json` **72/72 통과** · Playwright E2E `projects/genrank-geo-rx-research/e2e5.mjs` → `e2e5_out.json` **49/49 통과**, 콘솔 에러 0 (첫 화면 퀴즈・정답 공개・연속 정답 localStorage・업종 전환 4종・역설 3종 분수/링크・퀴즈→1문장 패치 도전 질문 고정・실험실 토글 28→57・JSON-LD/.md/.ics/공유 링크 내보내기・2차 서랍 폼과 기존 결과・모바일 오버플로 0). v7 기록: `verify4_v7_out.json` 59/59 · `e2e4_v7_out.json` 60/60. v6: `verify4_out.json` 48/50 · `e2e4_out.json` 38/38.
 
 ## 색 변수와 모바일 CSS
 
@@ -151,7 +150,7 @@ body { background-color: var(--paper); background-image: none; color: var(--fore
 
 | 주소 | title (예시 출력) | og:image (예시 출력, 모두 200 `image/png`) |
 | --- | --- | --- |
-| `/` | `GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 \| GenRank` | `/api/og?title=이 초안, AI가 인용할까? …&badge=치과 예시 28점 → 패치 후 100점&foot=데이터 출처: GenRank.com · 측정 주차 2026-52주 (2026-12-21 기준)` |
+| `/` | `GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 \| GenRank` | `/api/og?title=AI가 실제로 인용한 문장, 맞혀 보세요 …&badge=치과 예시 28점 → 패치 후 100점&foot=데이터 출처: GenRank.com · 측정 주차 2026-52주 (2026-12-21 기준)` |
 | `/c/services-health-dental` | `치과 AI 인용 패치 예시 — 미소플러스치과 (28점 → 100점) \| GEO Patch Studio` | `/api/og?title=치과 AI 인용 패치 — 미소플러스치과 28점 → 100점&badge=28점 → 100점&kicker=치과 업종 예시 리포트` |
 | `/b/services-health-dental/미소플러스치과` | `미소플러스치과 AI 인용 패치 리포트 — 치과 (28점 → 100점) \| GEO Patch Studio` | `/api/og?title=미소플러스치과 AI 인용 패치 리포트 (치과)…` |
 | `/q/services-health-dental/health-dental-best-wisdom-tooth` | `“사랑니 발치 잘하는 치과 추천해 줘” AI 인용 패치 답변 — 치과 \| GEO Patch Studio` | `/api/og?title=“사랑니 발치 잘하는 치과 추천해 줘” AI 인용 패치 답변&badge=누락 질문…` |
@@ -166,11 +165,12 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 # → HTTP/2 200 · content-type: image/png
 ```
 
-- `sitemap.xml`에 홈·`/design`·`/c` 4개·`/b` 4개·`/q` 24개(총 34개 URL) 등록, `robots.txt`는 `Allow: /` + Sitemap, `noindex` 없음. 첫 HTML은 전부 서버 렌더(정적 생성 56페이지, 빌드 로그)이며 `layout.tsx`가 `WebSite`·`WebApplication`·`FAQPage` JSON-LD를 심습니다.
+- `sitemap.xml`에 홈·`/design`·`/c` 4개·`/b` 4개·`/q` 24개(총 34개 URL) 등록, `robots.txt`는 `Allow: /` + Sitemap, `noindex` 없음. 첫 HTML은 전부 서버 렌더(정적 생성 57페이지, 빌드 로그)이며 `layout.tsx`가 `WebSite`·`WebApplication`·`FAQPage` JSON-LD를 심습니다.
+- **v8 메타 실측(verify5)**: 홈 description 143자 · `/c/services-health-dental` 142자 · `/b/…` 156자 · `/q/…` 147자 · `/design` 150자 이하로 모두 170자 이하이며, 각 페이지의 `og:image`(`/api/og?title=…`)가 200 `image/png`로 응답합니다. `/c` 본문 46,447자・`/q` 1,321자 SSR 확인.
 
 ## 내 진단 기록(localStorage) · 주간 재검사 알림 · 체크리스트 · 일정
 
-- **첫 화면 바로 쓰기(v7)**: 입력 카드가 히어로 바로 아래(데스크톱 1280×900 폼 top 326px, 초안 입력칸 451px; 모바일 390×844 폼 503px, 초안 724px). 그 아래 AI 인용 쟁탈 실험실 → 경쟁사 인용 역설계 → 교차 발견 → 예시 결과 상세 → URL 크롤 예시 순이며, “누가·언제·원칙·만든 사람의 문제의식”은 그 아래로 내렸습니다.
+- **첫 화면 바로 놀기(v8)**: H1 한 줄 + 부제 1줄 아래 **AI 인용 블라인드 퀴즈**가 스크롤 없이 보입니다(데스크톱 1280×900 퀴즈 카드 top 255px・보기 3개 끝 511px; 모바일 390×844 카드 top 316px・보기 3개 끝 703px). 이어서 실측 역설 탐지기 3종 → 2차 서랍(내 원고·URL 올려서 실험하기) → 실험실·역설계·교차 발견·예시 결과 상세·URL 크롤 예시 순입니다.
 - **내 진단 기록 (`geopatch:history:v1`, 최대 8건, 서버 전송 없음)**: 성공한 채점마다 `{업종, 가게명, 초안, URL, 측정 주차, 전 점수→후 점수, 시각}`을 브라우저에 저장. 입력 카드 아래 “내 진단 기록 N건”에서 **다시 채점**·삭제·기록 비우기.
 - **새 측정 주차 알림**: 마운트 시 `GET /api/genrank/freshness`의 `latestWeekSeen`(또는 스냅샷 주차)과 저장된 진단의 `weekStart`를 비교해 더 새로운 주차가 관측되면 “**새 측정 주차(…)가 나왔습니다** — {브랜드} 다시 채점” 배너를 띄웁니다. 배너 버튼은 같은 초안·URL로 바로 다시 채점합니다.
 - **결과 최상단 ActionBar (`#action-bar`)**: ① `JSON-LD 코드 복사` ② `원고 패치 복사` ③ `체크리스트 .md 다운로드`(누락 질문·빠진 키워드·실패 구조 신호·JSON-LD·원고 패치를 한 장의 마크다운으로) ④ `재검사 일정 .ics 저장`(다음 주 월요일 09:00–09:30 Asia/Seoul, 30분 전 알림, 재검사 링크 포함).
@@ -247,7 +247,7 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 
 | 주소 | 내용 | 예 |
 | --- | --- | --- |
-| `/` | 홈 (입력 + 실제 예시 결과 미리보기 + 교차 발견 + URL 크롤 예시 + 사용법) | https://genrank-geo-rx.vercel.app/ |
+| `/` | 홈 (v8 첫 화면 블라인드 퀴즈 + 실측 역설 탐지기 + 2차 서랍 입력・예시 결과 미리보기・교차 발견・URL 크롤 예시) | https://genrank-geo-rx.vercel.app/ |
 | `/c/{categoryKey}` | 업종별 예시 리포트 (스냅샷 4개 업종, 정적 생성) | `/c/services-health-dental` |
 | `/b/{categoryKey}/{brand}` | 브랜드별 예시 리포트 (예시 4개 브랜드) | `/b/services-health-dental/미소플러스치과` |
 | `/q/{categoryKey}/{questionSlug}` | GenRank 실제 질문별 패치 노트 (질문·패치 답변·누락 키워드) | `/q/services-health-dental/health-dental-best-wisdom-tooth` |
@@ -271,8 +271,8 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 | ![모바일 홈](docs/screenshots/mobile-home.png) | ![모바일 리포트](docs/screenshots/mobile-report.png) | ![모바일 패치](docs/screenshots/mobile-patch.png) |
 
 - **뷰포트 설정 (`src/app/layout.tsx`)**: `export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1c1917", colorScheme: "light" }`
-- **반응형 레이아웃 (Tailwind CSS 4 · `sm` 640 / `md` 768 / `lg` 1024)**: 헤더 `flex-col sm:flex-row` · 입력 카드 `md:grid-cols-[1.05fr_1fr]` · 교차 발견 `sm:grid-cols-2` · 예시 결과 `lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]` · 누가/언제 `sm:grid-cols-3` · 버튼 `flex-col sm:flex-row` · 본문 `overflow-wrap: anywhere; word-break: keep-all`(`src/app/globals.css`) · 모바일 `@media (max-width: 480px)`에서 h1 자간·카드 모서리·pre 글자 크기 조정.
-- **검증 기록 (Playwright E2E, `projects/genrank-geo-rx-research/e2e4.mjs` → `e2e4_out.json`)**: 390×844 모바일 컨텍스트에서 `mobileHomeOverflow 0`, `mobileReportOverflow 0`, `mobileReportOverflowAfterScroll 0`, `mobileViewport {innerWidth:390, innerHeight:844, meta:"width=device-width, initial-scale=1"}`, `mobileFormTop 484`, `mobileDraftTop 705`, `consoleErrorCount 0`.
+- **반응형 레이아웃 (Tailwind CSS 4 · `sm` 640 / `md` 768 / `lg` 1024 / `xl` 1280)**: 헤더 `flex items-center justify-between`(모바일 한 줄, 측정 주차 칩은 `sm` 이상) · 첫 화면 퀴즈 카드 1열・보기 버튼 `w-full` · 역설 카드 `sm:grid-cols-[7.5rem_minmax(0,1fr)]`・분수 칩 `sm:basis-[calc(50%-…)] xl:basis-[calc(25%-…)]` · 실험실 `lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]` · 교차 발견 `sm:grid-cols-2` · 본문 `overflow-wrap: anywhere; word-break: keep-all`(`src/app/globals.css`).
+- **검증 기록 (Playwright E2E v8, `projects/genrank-geo-rx-research/e2e5.mjs` → `e2e5_out.json`)**: 390×844 모바일에서 `mobileOverflowHome 0` · `mobileOverflowReveal 0` · `mobileOverflowAnomaly 0` · `mobileFullOverflow 0` · `mobileQuizAboveFold true`(카드 top 316px・마지막 보기 bottom 703px) · `mobileOptionsTouch true` · 콘솔 에러 0.
 
 ## 빠른 시작 (개발용)
 
@@ -343,6 +343,8 @@ src/
     api/genrank/categories/route.ts   # 업종 검색
     api/genrank/diagnose/route.ts     # 종합 진단(경쟁 참고 포함)
     scripts/enrich-samples.mjs        # v7: 1·2위 overview + 질문별 실제 AI 답변 요약(enrich) 스크립트
+    scripts/refresh-digests.mjs       # v8: 활성 질문 전체(22개) questions/{slug}/results → 320자 발췌 요약 갱신
+    api/genrank/play/route.ts         # v8: 블라인드 퀴즈 카드 + 실측 역설 3종 (예시 4업종 스냅샷 · 그 외 실시간 캐시)
     api/genrank/patch/route.ts        # 초안 채점 + AI 인용 패치 + 선택 URL 크롤 (핵심)
     api/genrank/freshness/route.ts    # 캐시·측정 주차 갱신 상태
     api/og/route.tsx                  # 페이지별 동적 OG 이미지 1200×630 PNG (신규)
@@ -353,7 +355,8 @@ src/
     error.tsx · not-found.tsx · loading.tsx  # 오류·빈 결과·로딩 안내 (신규)
     sitemap.ts · robots.ts · layout.tsx · page.tsx · globals.css · icon.svg
   components/
-    DiagnosisApp.tsx                  # 홈 (입력 카드 최상단·내 진단 기록·새 주차 알림·느림 안내)
+    DiagnosisApp.tsx                  # 홈 (v8 첫 화면 퀴즈·역설 → 2차 서랍 입력 → 결과·기록·알림·느림 안내)
+    PlayGround.tsx                    # v8: 블라인드 퀴즈 카드·정답 해설·연속 정답 localStorage·역설 탐지기·업종 전환
     LandingExamplePreview.tsx         # 홈 실험실·역설계·교차 발견·예시 결과·URL 크롤 (서버 렌더)
     CitationLab.tsx                   # AI 인용 쟁탈 실험실 — 초안 편집·블록 5개 토글·인용 프리뷰 (v7)
     CompetitorReverse.tsx             # 경쟁사 인용 역설계 1:1 대조표 (v7)
@@ -370,6 +373,9 @@ src/
     patch.ts                          # 초안 채점·갭 분석·JSON-LD·원고 패치·전/후 시뮬레이션 + matchQuestionsForText
     findings.ts                       # 교차 계산 발견 (Zero-Mention Gap·경쟁사 출처 스택·채널별 인용 유형 등)
     competitor.ts                     # 엔티티 개요 → 경쟁사 뷰·약한 질문·인용 출처 스택·채널 인용 유형 (v7)
+    quiz.ts                           # v8: AI 답변 발췌 문장 추출·3지선다 카드 조립(정답=실측 발췌, 오답=다른 질문+홍보 문장)
+    anomalies.ts                      # v8: 무주공산·공식 사이트 실종·채널 불일치 역설 계산 (분자/분모·GenRank 링크)
+    play.ts                           # v8: 예시 4업종 스냅샷/실시간 업종 → 퀴즈+역설 번들 (10분 캐시)
     lab.ts                            # 실험실 블록 5개 파싱·토글 조합·인용 문장 추출·재계산 (v7)
     siteaudit.ts                      # URL 검증·SSRF 가드·HTML 파싱·13항목·GenRank 결합 (신규)
     og.ts                             # 동적 OG URL 헬퍼 (신규)

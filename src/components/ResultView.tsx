@@ -17,7 +17,7 @@ import ResultHeader from "./ResultHeader";
 import ShareSection from "./ShareSection";
 import UrlAuditSection from "./UrlAuditSection";
 
-export default function ResultView({ data }: { data: PatchApiResponse }) {
+export default function ResultView({ data, preferredSlug }: { data: PatchApiResponse; preferredSlug?: string | null }) {
   const { diagnosis, patch } = data;
   const categoryUrl = genrankCategoryUrl(diagnosis.category.key);
   const weekUrl = genrankWeekUrl(diagnosis.meta.weekStart, diagnosis.category.key);
@@ -41,6 +41,7 @@ export default function ResultView({ data }: { data: PatchApiResponse }) {
         initialDraft={patch.manuscript.before}
         facts={data.exampleFacts}
         weekLabel={patch.week?.isoLabel}
+        preferredSlug={preferredSlug}
       />
       <CompetitorReverse diagnosis={diagnosis} patch={patch} />
       <PatchScoreSection data={data} />

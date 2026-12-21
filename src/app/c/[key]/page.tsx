@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   const { diagnosis, patch } = payload;
   const week = measurementWeek(diagnosis.meta.weekStart);
   const title = `${diagnosis.category.name} AI 인용 패치 예시 — ${diagnosis.brand.name} (${patch.score.total}점 → ${patch.simulation.after.total}점) | GEO Patch Studio`;
-  const description = `${diagnosis.category.name} 업종 실제 AI 질문 ${patch.questionCoverage.total}개와 AI 인용 출처로 "${diagnosis.brand.name}" 예시 초안을 채점한 결과: AI 인용 적합도 ${patch.score.total}점(${patch.score.grade}) → 패치 후 예상 ${patch.simulation.after.total}점(${patch.simulation.after.grade}). 누락 질문 ${patch.questionCoverage.missing.length}개, JSON-LD(FAQPage+${patch.jsonLd.schemaType}), Before→After 원고 패치 포함. GenRank 측정 주차 ${week?.short ?? diagnosis.meta.weekStart} · 출처: GenRank.com`;
+  const description = `${diagnosis.category.name} 실제 AI 질문 ${patch.questionCoverage.total}개·인용 출처로 "${diagnosis.brand.name}" 예시 초안 채점: ${patch.score.total}점 → 패치 후 ${patch.simulation.after.total}점. 누락 질문 ${patch.questionCoverage.missing.length}개, JSON-LD(FAQPage+${patch.jsonLd.schemaType})·원고 패치 포함. 측정 주차 ${week?.isoLabel ?? diagnosis.meta.weekStart} · 출처: GenRank.com`;
   const ogParams = {
     title: `${diagnosis.category.name} AI 인용 패치 — ${diagnosis.brand.name} ${patch.score.total}점 → ${patch.simulation.after.total}점`,
     sub: `${diagnosis.category.name} 실제 AI 질문 ${patch.questionCoverage.total}개·인용 출처로 채점한 예시 리포트. 누락 질문 ${patch.questionCoverage.missing.length}개, JSON-LD(FAQPage+${patch.jsonLd.schemaType})·원고 패치 포함.`,

@@ -203,7 +203,7 @@ export function composeLabDraft(baseDraft: string, blocks: HijackBlock[], enable
 }
 
 /** 채점 결과에서 대상 질문(1위가 비어 있는 질문 우선)을 고른다. */
-export function pickLabTargetQuestion(diagnosis: DiagnosisResponse, livePatch: PatchStudioResult): LabTargetQuestion | null {
+export function pickLabTargetQuestion(diagnosis: DiagnosisResponse, livePatch: PatchStudioResult, preferredSlug?: string | null): LabTargetQuestion | null {
   const items = livePatch.questionCoverage.items.filter((q) => !q.synthetic);
   const comp = diagnosis.competitor ?? null;
   const numericWeak = comp
@@ -211,8 +211,9 @@ export function pickLabTargetQuestion(diagnosis: DiagnosisResponse, livePatch: P
     : [];
   const weakAny = numericWeak[0] ?? comp?.weakQuestions.find((q) => q.active) ?? null;
 
-  let item: PatchQuestionItem | undefined;
-  if (weakAny) item = items.find((q) => q.slug === weakAny.slug);
+  // v8: 퀴즈에서 "이 질문의 내 1문장 패치 도전"을 누르면 그 질문을 실험실 대상으로 고정한다.
+  let item: PatchQuestionItem | undefined = preferredSlug ? items.find((q) => q.slug === preferredSlug) : undefined;
+  if (!item && weakAny) item = items.find((q) => q.slug === weakAny.slug);
   if (!item) item = items.find((q) => !q.covered) ?? items[0];
   if (!item) return null;
 
@@ -262,6 +263,7 @@ export function buildLabState(
   enabled: HijackBlockId[],
   facts?: ExampleFacts,
   basePatchIn?: PatchStudioResult,
+  preferredSlug?: string | null,
 ): LabState {
   const trimmed = baseDraft.trim();
   const usable = trimmed.length >= 20;
@@ -278,7 +280,7 @@ export function buildLabState(
     }
   }
 
-  const target = pickLabTargetQuestion(diagnosis, livePatch);
+  const target = pickLabTargetQuestion(diagnosis, livePatch, preferredSlug);
   const answerSentence = target && target.covered ? findAnswerSentence(currentDraft, target.keywords) : null;
 
   return {
@@ -314,6 +316,25 @@ export function countCovered(diagnosis: DiagnosisResponse, draft: string): numbe
  * (서버에서 계산한 값은 그대로 유지: citations.types·domains[0]·topUrls, rankings, channels 등)
  */
 export function slimDiagnosisForLab(d: DiagnosisResponse): DiagnosisResponse {
+  // v8: 질문 요약이 5~6개 질문 × 6답변 × 320자로 커져 홈 RSC payload를 부풀리므로,
+  // 실험실이 실제로 고를 질문(약한 질문 중 포함률 최저)의 요약 1개만, 발췌·인용을 줄여 넘긴다.
+  const comp = d.competitor ?? null;
+  const numericWeak = (comp?.weakQuestions ?? [])
+    .filter((q) => q.active && q.inclusionRate !== null)
+    .sort((a, b) => (a.inclusionRate ?? 1) - (b.inclusionRate ?? 1));
+  const targetSlug = numericWeak[0]?.slug ?? comp?.weakQuestions.find((q) => q.active)?.slug ?? d.questions[0]?.slug;
+  const slimDigests = (d.questionDigests ?? [])
+    .filter((dg) => dg.slug === targetSlug)
+    .slice(0, 1)
+    .map((dg) => ({
+      ...dg,
+      responses: dg.responses.map((r) => ({
+        ...r,
+        entityNames: r.entityNames.slice(0, 2),
+        citations: r.citations.slice(0, 2),
+        excerpt: r.excerpt.slice(0, 140),
+      })),
+    }));
   return {
     ok: true,
     category: d.category,
@@ -335,7 +356,7 @@ export function slimDiagnosisForLab(d: DiagnosisResponse): DiagnosisResponse {
     questions: d.questions,
     competitor: d.competitor ?? null,
     runnerUp: null,
-    questionDigests: d.questionDigests ?? [],
+    questionDigests: slimDigests,
     channelCitationMix: [],
     plan: { actions: [], templates: [] },
     reportText: "",

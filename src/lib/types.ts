@@ -252,6 +252,49 @@ export interface ApiEntityOverview {
   sources?: ApiEntityOverviewSource[];
 }
 
+/* ── 질문별 실제 AI 답변 원문 응답 (v8 퀴즈·역설 탐지기용, GET /questions/{slug}/results) ── */
+export interface ApiQuestionResultModel {
+  model_id: string;
+  name: string;
+  provider: string;
+  weight: number;
+  web_search?: boolean;
+  collection?: string;
+}
+
+export interface ApiQuestionResultResponse {
+  model_id: string;
+  measured_at?: string;
+  week_start?: string;
+  route?: string;
+  search_location?: string | null;
+  response_text: string;
+  entities: { id: string; slug: string; name: string; rank: number | null; role?: string }[];
+  citations: { url: string; domain: string; title: string | null; type: string | null }[];
+  status: string;
+}
+
+export interface QuestionResultsResponse {
+  meta: ApiMeta;
+  question: {
+    id: string;
+    slug: string;
+    text: string;
+    status: string;
+    replaced_by?: string | null;
+    region_id?: string | null;
+    intent?: string | null;
+    topic?: string | null;
+    categories?: string[];
+  };
+  week_start: string;
+  methodology_version?: string;
+  models: ApiQuestionResultModel[];
+  responses: ApiQuestionResultResponse[];
+  cells_4w?: unknown;
+  entities?: { id: string; slug: string; name: string }[];
+}
+
 /* ── 질문별 실제 AI 답변 요약 (v7) ── */
 
 export interface QuestionAnswerDigest {

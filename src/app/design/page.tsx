@@ -16,14 +16,15 @@ const TOKENS = [
 const BREAKPOINTS = [
   { name: "mobile", width: "390×844", css: "기본값 (1단)", applied: "헤더 세로 쌓임 · 입력 1열 · 카드 1열 · 표 가로 압축" },
   { name: "sm", width: "≥ 640px", css: "@media (min-width: 640px)", applied: "헤더 한 줄 · 누가/언제 3열 · 버튼 가로 배치 · 스크롤바 얇게" },
-  { name: "md", width: "≥ 768px", css: "@media (min-width: 768px)", applied: "입력 카드 2열(업종·가게명) · 상단 '작동 방식' 링크 노출" },
-  { name: "lg", width: "≥ 1024px", css: "@media (min-width: 1024px)", applied: "AI 인용 쟁탈 실험실 2단(편집기·인용 프리뷰) · 예시 결과 2열 · 패치 JSON-LD 2열 · 상단 주간 변화 칩" },
+  { name: "md", width: "≥ 768px", css: "@media (min-width: 768px)", applied: "상단 '역설 탐지기·작동 방식' 링크 · 첫 화면 퀴즈 카드 넓은 여백" },
+  { name: "lg", width: "≥ 1024px", css: "@media (min-width: 1024px)", applied: "AI 인용 쟁탈 실험실 2단 · 예시 결과 2열 · 상단 '내 초안 실험' 링크" },
+  { name: "xl", width: "≥ 1280px", css: "@media (min-width: 1280px)", applied: "역설 카드 분수 칩 4열 · 상단 주간 변화 칩 · 데스크톱 1280×900 기준" },
 ];
 
 export const metadata: Metadata = (() => {
   const title = "디자인 시스템 — 종이·잉크 에디토리얼 | GEO Patch Studio";
   const description =
-    "GEO Patch Studio의 디자인 토큰(색 변수 --paper #f2eee4 · --ink #1c1917 · --accent #c2410c), 세리프·산세리프 활자, 640/768/1024px 반응형 브레이크포인트와 390×844 모바일 · 1280×900 데스크톱(AI 인용 쟁탈 실험실·경쟁사 인용 역설계 포함) 실측 스크린샷을 정리한 디자인 명세 페이지입니다.";
+    "GEO Patch Studio의 디자인 토큰(--paper #f2eee4 · --ink #1c1917 · --accent #c2410c), 활자, 640/768/1024px 반응형 규칙과 390×844·1280×900 실측 스크린샷(블라인드 퀴즈·역설 탐지기·실험실)을 정리한 명세입니다.";
   const ogParams = {
     title: "디자인 시스템 — 종이·잉크 에디토리얼",
     sub: "색 변수 · 활자 · 640/768/1024 반응형 규칙 · 390×844 모바일 실측 스크린샷",
@@ -157,14 +158,14 @@ body { background-color: var(--paper); word-break: keep-all; overflow-wrap: anyw
                 데스크톱 홈 1280×900 <span>docs/screenshots/home.png</span>
               </figcaption>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/screenshots/home.png" alt="GEO Patch Studio 데스크톱 홈 화면 1280×900 — 이 초안, AI가 인용할까? 히어로와 입력 카드" width={1280} height={900} className="h-auto w-full" />
+              <img src="/screenshots/home.png" alt="GEO Patch Studio 데스크톱 홈 화면 1280×900 — AI가 실제로 인용한 문장, 맞혀 보세요 블라인드 퀴즈 첫 화면" width={1280} height={900} className="h-auto w-full" />
             </figure>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
               {[
-                { src: "/screenshots/mobile-home.png", label: "모바일 홈 390×844", file: "mobile-home.png" },
+                { src: "/screenshots/v8-mobile-quiz.png", label: "모바일 첫 화면 블라인드 퀴즈 390×844", file: "v8-mobile-quiz.png" },
+                { src: "/screenshots/v8-mobile-reveal.png", label: "모바일 정답 공개·근거 원문", file: "v8-mobile-reveal.png" },
+                { src: "/screenshots/v8-mobile-anomaly.png", label: "모바일 실측 역설 탐지기", file: "v8-mobile-anomaly.png" },
                 { src: "/screenshots/mobile-lab.png", label: "모바일 AI 인용 쟁탈 실험실", file: "mobile-lab.png" },
-                { src: "/screenshots/mobile-report.png", label: "모바일 리포트", file: "mobile-report.png" },
-                { src: "/screenshots/mobile-patch.png", label: "모바일 JSON-LD 패치", file: "mobile-patch.png" },
               ].map((shot) => (
                 <figure key={shot.src} className="card overflow-hidden">
                   <figcaption className="border-b border-stone-200 px-2 py-1.5 font-mono text-[9px] font-bold text-stone-500">{shot.label}</figcaption>
@@ -175,6 +176,27 @@ body { background-color: var(--paper); word-break: keep-all; overflow-wrap: anyw
             </div>
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <figure className="card overflow-hidden">
+              <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                정답 공개 + 근거 원문 1280×900 <span>docs/screenshots/v8-desktop-reveal.png</span>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/screenshots/v8-desktop-reveal.png" alt="AI 인용 블라인드 퀴즈 정답 공개 — 채널·출처 도메인·근거 원문 발췌·GenRank 질문 링크" width={1280} height={900} className="h-auto w-full" />
+            </figure>
+            <figure className="card overflow-hidden">
+              <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                2026-52주 실측 역설 탐지기 1280×900 <span>docs/screenshots/v8-desktop-anomalies.png</span>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/screenshots/v8-desktop-anomalies.png" alt="실측 역설 탐지기 — 무주공산·공식 사이트 실종·채널 불일치 역설 3종과 분자/분모" width={1280} height={900} className="h-auto w-full" />
+            </figure>
+            <figure className="card overflow-hidden">
+              <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                퀴즈 → 1문장 패치 도전 실험실 1280×900 <span>docs/screenshots/v8-desktop-challenge-lab.png</span>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/screenshots/v8-desktop-challenge-lab.png" alt="퀴즈에서 고른 질문을 고정한 1문장 쟁탈 실험실 — 블록 토글·JSON-LD·체크리스트·일정·공유 링크 내보내기" width={1280} height={900} className="h-auto w-full" />
+            </figure>
             <figure className="card overflow-hidden">
               <figcaption className="flex items-center justify-between border-b border-stone-200 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
                 AI 인용 쟁탈 실험실 (전부 켠 상태) 1280×900 <span>docs/screenshots/lab.png</span>
@@ -191,7 +213,7 @@ body { background-color: var(--paper); word-break: keep-all; overflow-wrap: anyw
             </figure>
           </div>
           <p className="mt-2 break-keep text-[11px] leading-relaxed text-stone-600">
-            실험실은 데스크톱(<code className="font-mono">lg</code>)에서 왼쪽 편집기 + 오른쪽 인용 프리뷰 2단(<code className="font-mono">grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]</code>), 모바일에서는 1단으로 쌓입니다.
+            v8 첫 화면은 짧은 H1 + 1줄 부제 아래 <b className="text-stone-800">AI 인용 블라인드 퀴즈 카드</b>가 바로 보이도록 했습니다(데스크톱 1280×900: 카드 상단 256px, 모바일 390×844: 카드 상단 354px·3개 보기 버튼 끝 741px로 스크롤 없이 전체 선택 가능). 실험실은 데스크톱(<code className="font-mono">lg</code>)에서 왼쪽 편집기 + 오른쪽 인용 프리뷰 2단(<code className="font-mono">grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]</code>), 모바일에서는 1단으로 쌓입니다.
             역설계 대조표는 <code className="font-mono">min-w-[720px]</code> 표를 <code className="font-mono">overflow-x-auto</code> 컨테이너 안에서 가로 스크롤하며, 페이지 전체 가로 오버플로는 0입니다.
           </p>
         </section>

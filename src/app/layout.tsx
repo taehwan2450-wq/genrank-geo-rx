@@ -10,10 +10,10 @@ const SITE_JSON_LD = {
       "@id": `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
       name: "GEO Patch Studio",
-      alternateName: "내 글·홈페이지 AI 인용 패치 스튜디오",
+      alternateName: "AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기",
       inLanguage: "ko-KR",
       description:
-        "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 초안을 넣으면 1위 경쟁사의 인용 출처와 1위가 비어 있는 질문을 1:1로 대조하고, 문장 블록을 켜고 끄며 인용 자리가 바뀌는 과정을 AI 인용 쟁탈 실험실에서 바로 확인한다.",
+        "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지기를 첫 화면에서 바로 제공하는 스튜디오. 이어서 내 초안·홈페이지 URL을 채점해 JSON-LD·원고 패치와 1문장 쟁탈 실험실을 돌린다.",
     },
     {
       "@type": "WebApplication",
@@ -26,7 +26,7 @@ const SITE_JSON_LD = {
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
       author: { "@type": "Organization", name: "TP스튜디오 (GenRank 공모전 개발 트랙 0197)" },
-      about: ["Generative Engine Optimization", "AI 인용 최적화", "JSON-LD", "FAQPage", "GenRank API"],
+      about: ["Generative Engine Optimization", "AI 인용 최적화", "AI 인용 블라인드 퀴즈", "실측 역설 탐지기", "JSON-LD", "FAQPage", "GenRank API"],
     },
     {
       "@type": "FAQPage",
@@ -37,7 +37,15 @@ const SITE_JSON_LD = {
           name: "GEO Patch Studio는 무엇을 하나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오입니다. 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 GenRank.com 공개 API v2의 실제 AI 질문·인용 출처·인용 도메인에 대조해 AI 인용 적합도를 100점으로 채점하고, AI 인용 쟁탈 실험실에서 1위 경쟁사의 인용 출처·비어 있는 질문, 실제 AI 답변 6개의 인용 도메인을 보며 문장 블록을 켜고 끄어 인용 자리가 바뀌는 과정을 바로 계산합니다. JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치도 함께 생성합니다.",
+            text: "첫 화면에서 2026-52주 GenRank 실측 AI 답변 발췌로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈를 바로 풀고, 업종을 바꾸며 무주공산(Zero-Mention Gap)·공식 사이트 실종(External Citation Skew)·채널 불일치(Channel Split) 역설 3가지를 분자/분모와 GenRank 원문 링크로 확인합니다. 이어서 업종·가게명·초안(선택: 홈페이지 URL)을 넣으면 AI 인용 적합도를 100점으로 채점하고 1문장 쟁탈 실험실에서 문장 블록을 켜고 끄며 점수·질문 커버를 다시 계산하며, JSON-LD(FAQPage+LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고 패치를 생성합니다.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "실측 역설 탐지기는 어떤 데이터를 교차하나요?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "GenRank API v2의 rankings·matrix·entities/{id}/overview·questions/{slug}/results·citations 응답을 교차 연산합니다. 모든 역설 카드에 분자/분모, 측정 주차(2026-52주), 그 수치가 나온 GenRank.com 페이지 직접 링크를 붙입니다.",
           },
         },
         {
@@ -71,14 +79,16 @@ const SITE_JSON_LD = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://genrank-geo-rx.vercel.app"),
-  title: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
+  title: "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank",
   description:
-    "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 1위 경쟁사 인용 출처를 1:1 대조하는 AI 인용 쟁탈 실험실. 출처: GenRank.com",
+    "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지기. 문장을 켜고 끄며 인용 자리를 바꾸는 1문장 쟁탈전과 JSON-LD·원고 패치. 출처: GenRank.com",
   keywords: [
     "GenRank",
     "GEO",
     "Generative Engine Optimization",
     "AI 인용 최적화",
+    "AI 인용 블라인드 퀴즈",
+    "실측 역설 탐지기",
     "AI 검색 최적화",
     "JSON-LD",
     "FAQPage",
@@ -87,19 +97,19 @@ export const metadata: Metadata = {
     "네이버 AI 브리핑",
   ],
   openGraph: {
-    title: "GEO Patch Studio — 이 초안, AI가 인용할까?",
+    title: "AI가 실제로 인용한 문장, 맞혀 보세요 — GEO Patch Studio",
     description:
-      "발행 직전 초안을 실제 AI 질문·인용 출처로 채점하고, 1위 경쟁사 인용 출처·빈 질문을 1:1로 대조하는 AI 인용 쟁탈 실험실과 JSON-LD·원고 패치를 제공. GenRank 측정 주차 표기 · 데이터 출처: GenRank.com",
+      "2026-52주 GenRank 실측 AI 답변 발췌로 바로 푸는 블라인드 퀴즈. 업종을 바꾸면 무주공산·공식 사이트 실종·채널 불일치 역설 3종이 열립니다. 출처: GenRank.com",
     type: "website",
     locale: "ko_KR",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 실측 역설 탐지기" }],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
   twitter: {
     card: "summary_large_image",
-    title: "GEO Patch Studio — 이 초안, AI가 인용할까?",
-    description: "초안 AI 인용 적합도 채점 · 누락 질문 갭 · JSON-LD·원고 패치 · 전/후 커버리지 시뮬레이션. 출처: GenRank.com",
+    title: "AI가 실제로 인용한 문장, 맞혀 보세요 — GEO Patch Studio",
+    description: "AI 인용 블라인드 퀴즈 · 무주공산·외부 인용 편중·채널 불일치 실측 역설 탐지기 · 1문장 쟁탈전 · JSON-LD·원고 패치. 출처: GenRank.com",
     images: ["/og.png"],
   },
 };

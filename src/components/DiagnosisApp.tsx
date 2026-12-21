@@ -6,7 +6,10 @@ import { EXAMPLE_PRESETS, findExamplePreset, type ExamplePreset } from "@/lib/ex
 import { MAKER, MAKER_OBSERVATIONS } from "@/lib/maker";
 import type { ApiErrorResponse, PatchApiResponse } from "@/lib/types";
 import type { WeeklyChangeSummary } from "@/lib/weekly";
+import type { PlayCategory, PlayData } from "@/lib/play";
+import type { QuizCard } from "@/lib/quiz";
 import CategoryPicker, { type SelectedCategory } from "./CategoryPicker";
+import PlayGround from "./PlayGround";
 import ResultView from "./ResultView";
 import { AlertIcon, ArrowUpRightIcon, CheckIcon, FileTextIcon, GlobeIcon, InfoIcon, LoaderIcon, TargetIcon, TrendingUpIcon } from "./Icons";
 import { SourceLink, cn } from "./ui";
@@ -24,78 +27,78 @@ const PHASES = [
 const FEATURES = [
   {
     number: "01",
-    title: "내 초안 AI 인용 적합도 채점",
+    title: "AI 인용 블라인드 퀴즈 (첫 화면)",
     description:
-      "발행 직전 초안을 GenRank에 실제로 측정된 이 업종 AI 질문과 인용 출처 데이터에 대조해 100점 만점으로 채점합니다.",
+      "2026-52주 GenRank가 수집한 실제 AI 답변 발췌와 미인용 홍보 문장을 섞은 3지선다. 고르면 실제로 인용한 AI 채널·출처 도메인·근거 원문·GenRank 질문 링크가 펼쳐지고 연속 정답이 기록됩니다.",
   },
   {
     number: "02",
-    title: "누락 질문 갭 · 선호 출처 유형 구조 갭",
+    title: "2026-52주 실측 역설 탐지기 (Live Anomaly Finder)",
     description:
-      "AI가 자주 묻는 질문 중 초안이 빠뜨린 질문과, AI가 실제로 인용하는 출처 유형(포털·커뮤니티·디렉터리 등) 대비 부족한 구조를 짚습니다.",
+      "순위·4주 매트릭스·엔티티 개요·질문별 실제 답변·인용 출처를 교차 연산해 무주공산·공식 사이트 실종·채널 불일치 역설 3종을 분자/분모·측정 주차·GenRank 원문 링크와 함께 제시합니다. 업종 전환 가능.",
   },
   {
     number: "03",
-    title: "원클릭 AI 인용 패치",
+    title: "무주공산 질문 1문장 쟁탈전 (인용 쟁탈 실험실)",
     description:
-      "홈페이지 head에 붙일 JSON-LD(FAQPage + LocalBusiness/Service)와 네이버 블로그·티스토리용 Before→After 구조화 원고를 바로 복사합니다.",
+      "퀴즈에서 고른 질문이나 1위가 비어 있는 질문을 대상으로 문장 블록을 켜고 끄거나 문장을 고치면 같은 채점 엔진이 점수·질문 커버를 즉시 다시 계산합니다. JSON-LD·체크리스트 .md·재검사 .ics·공유 링크로 내보냅니다.",
   },
   {
     number: "04",
-    title: "패치 전 → 후 커버리지 시뮬레이션",
+    title: "내 원고·URL 올려서 실험하기 (2차 서랍)",
     description:
-      "같은 기준으로 패치본을 다시 채점해 질문 커버리지와 AI 인용 적합도가 얼마나 오르는지 비교합니다.",
+      "업종·가게명·발행 직전 초안(선택: 홈페이지 URL)을 넣으면 100점 만점 채점, 누락 질문 갭, 선호 출처 유형 구조 갭, Before→After 원고 패치를 그대로 실행합니다.",
   },
   {
     number: "05",
+    title: "원클릭 AI 인용 패치",
+    description:
+      "홈페이지 head에 붙일 JSON-LD(FAQPage + LocalBusiness/Service)와 네이버 블로그·티스토리용 구조화 원고를 바로 복사합니다.",
+  },
+  {
+    number: "06",
     title: "실제 URL 크롤 검사 × GenRank 대조",
     description:
       "내 홈페이지 URL을 넣으면 서버가 실제 HTML을 크롤해 title·meta description·og:image·JSON-LD(FAQPage/LocalBusiness)·FAQ·h1·img alt를 검사하고, AI 인용 출처 도메인에 내 도메인이 있는지·GenRank 활성 질문을 내 페이지가 답하는지 대조합니다.",
   },
   {
-    number: "06",
-    title: "GEO 발견 — 응답을 교차해야 보이는 사실",
-    description:
-      "순위(rankings)·4주 언급 매트릭스(matrix)·인용 출처(citations)·동시 언급(graph)을 맞대어 채널별 출처 인용률 격차·인용 도메인 편중·채널별 1위 불일치·채널 쏠림 브랜드를 근거 수치와 함께 보여 줍니다.",
-  },
-  {
     number: "07",
-    title: "AI 인용 쟁탈 실험실 (v7)",
+    title: "경쟁사 인용 역설계 · 교차 발견",
     description:
-      "문장 블록을 켜고 끄면 같은 채점 엔진이 점수·질문 커버·인용 문장을 바로 다시 계산합니다. 실험실 오른쪽은 1위 경쟁사가 비어 있는 질문, 채널별 언급 기록, GenRank가 수집한 실제 AI 답변 6개의 인용 도메인을 보여 줍니다.",
+      "1위 경쟁사의 4주 포함률·인용 출처 스택·1위가 비어 있는 질문을 1:1 대조표로 보여 주고, 응답 4종을 맞대어야 보이는 교차 발견 5가지와 패치 전→후 시뮬레이션을 제공합니다.",
   },
 ];
 
 const AUDIENCE = [
   {
     tag: "누가",
-    title: "소상공인 · 웹제작자 · 마케터",
-    body: "가게 소개글·FAQ·블로그를 직접 쓰는 소상공인, 고객 홈페이지에 구조화 데이터를 넣는 웹제작자, 콘텐츠를 발행하는 마케터.",
+    title: "AI 검색에서 내가 왜 안 보이는지 궁금한 사람",
+    body: "가게 소개글·FAQ·블로그를 쓰는 소상공인, 고객 홈페이지를 만드는 웹제작자, AI 답변과 인용 출처를 데이터로 읽는 마케터.",
   },
   {
     tag: "언제",
-    title: "발행하기 직전 3분",
-    body: "“‘이 초안이 ChatGPT·네이버 AI·Claude에 인용될까?’”가 궁금한 순간. 초안을 붙여넣고 발행 전에 채점합니다.",
+    title: "첫 화면 30초 — 퀴즈 한 문제",
+    body: "출처를 읽지 않고도 첫 화면에서 바로 퀴즈를 풀고 역설 3종을 본 뒤, 궁금해질 때 내 초안을 넣어 실험합니다.",
   },
   {
     tag: "기존 대비",
-    title: "감으로 쓰기 → 패치 원고를 그대로 발행",
-    body: "순위만 보고 어떤 질문이 빠졌는지 모른 채 쓰던 글을, 실제 AI 질문·인용 출처 유형과 대조해 빠진 질문과 구조를 채운 JSON-LD·원고로 고칩니다.",
+    title: "순위표 보기 → 실측 AI 답변을 맞히고 내 1문장으로 빼앗기",
+    body: "순위만 보던 것을 실제 AI 답변 발췌·인용 도메인·채널 차이와 대조해 빠진 질문과 구조를 채운 JSON-LD·원고로 고칩니다.",
   },
 ];
 
 const PRINCIPLES = [
   {
-    title: "AI 답변은 ‘질문에 답하는 글’을 인용합니다",
-    body: "그래서 순위표를 다시 그리지 않고, 내 초안이 실제 AI 질문에 답하고 있는지부터 봅니다.",
+    title: "AI 답변은 실제로 인용한 도메인과 함께 읽어야 합니다",
+    body: "그래서 퀴즈 정답도 채널·출처 도메인·근거 원문·GenRank 질문 링크와 함께 공개합니다.",
   },
   {
-    title: "가장 싸게 고칠 수 있는 순간은 발행 직전 3분입니다",
-    body: "발행 후 몇 주를 기다리지 않고, 올리기 전에 빠진 질문과 구조를 바로 채웁니다.",
+    title: "순위표가 아니라 응답 4종의 교차에서 역설이 나옵니다",
+    body: "rankings·matrix·entities/overview·questions/results·citations를 맞대어 무주공산·외부 인용 편중·채널 불일치를 찾습니다.",
   },
   {
-    title: "실제로 발행되는 것은 ‘복붙할 수 있는 패치’뿐입니다",
-    body: "입력한 그대로 홈페이지 head용 JSON-LD와 네이버 블로그·티스토리용 원고 패치를 복사하게 해 줍니다.",
+    title: "발행 전 마지막 3분은 내 1문장을 바꾸는 일입니다",
+    body: "문장 블록을 켜고 끄면 같은 채점 엔진이 점수·질문 커버를 다시 계산하고, 복붙할 JSON-LD·원고 패치를 만들어 줍니다.",
   },
 ];
 
@@ -154,10 +157,14 @@ export default function DiagnosisApp({
   latestWeek,
   weeklySummary,
   exampleSlot,
+  initialPlay,
+  playCategories,
 }: {
   latestWeek: LatestWeek | null;
   weeklySummary?: WeeklyChangeSummary | null;
   exampleSlot?: ReactNode;
+  initialPlay: PlayData;
+  playCategories: PlayCategory[];
 }) {
   const [selected, setSelected] = useState<SelectedCategory | null>(null);
   const [brand, setBrand] = useState("");
@@ -172,6 +179,10 @@ export default function DiagnosisApp({
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyReady, setHistoryReady] = useState(false);
   const [liveWeekStart, setLiveWeekStart] = useState<string | null>(null);
+  /** v8: 2차 서랍(내 원고·URL 실험실) 열림 여부 — 기본은 닫힘(퀴즈·역설 탐지기가 첫 화면) */
+  const [editorOpen, setEditorOpen] = useState(false);
+  /** v8: 퀴즈에서 고른 질문의 1문장 패치 도전 — 실험실 대상 질문 고정 + 결과로 스크롤 */
+  const [challenge, setChallenge] = useState<{ slug: string; text: string } | null>(null);
 
   const brandInputRef = useRef<HTMLInputElement>(null);
   const draftRef = useRef<HTMLTextAreaElement>(null);
@@ -211,7 +222,7 @@ export default function DiagnosisApp({
       brandName: string,
       draftText: string,
       siteUrlInput = "",
-      options: { pushUrl?: boolean; saveHistory?: boolean } = {},
+      options: { pushUrl?: boolean; saveHistory?: boolean; preferredSlug?: string | null } = {},
     ) => {
       const trimmedBrand = brandName.trim();
       const trimmedDraft = draftText.trim().slice(0, MAX_DRAFT_CHARS);
@@ -270,6 +281,11 @@ export default function DiagnosisApp({
         }
 
         setResult(payload);
+        setChallenge(null);
+        if (options.preferredSlug) {
+          const hit = payload.diagnosis.questions.find((q) => q.slug === options.preferredSlug);
+          setChallenge({ slug: options.preferredSlug, text: hit?.text ?? "" });
+        }
         setSelected({
           key: payload.diagnosis.category.key,
           name_ko: payload.diagnosis.category.name,
@@ -419,6 +435,34 @@ export default function DiagnosisApp({
     setError(null);
   };
 
+  /** v8: 퀴즈 카드의 "이 질문의 내 1문장 패치 도전" — 예시 초안으로 채점하고 실험실에서 그 질문을 고정한다. */
+  const handleChallenge = (card: QuizCard) => {
+    if (loading) return;
+    const preset = findExamplePreset(card.categoryKey);
+    setEditorOpen(true);
+    if (!preset) {
+      setError("이 업종은 아직 예시 초안이 없어 2차 서랍에서 직접 초안을 넣어 주세요.");
+      return;
+    }
+    const category: SelectedCategory = { key: preset.key, name_ko: preset.label };
+    setActiveExampleKey(preset.key);
+    setSelected(category);
+    setBrand(preset.brand);
+    setDraft(preset.draft);
+    setSiteUrl("");
+    setError(null);
+    void runPatch(category, preset.brand, preset.draft, "", { pushUrl: false, saveHistory: true, preferredSlug: card.questionSlug });
+  };
+
+  // 퀴즈 "1문장 패치 도전" 결과가 도착하면 실험실(#hijack-lab)로 이동한다.
+  useEffect(() => {
+    if (!result || !challenge) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById("hijack-lab")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [result, challenge]);
+
   const retry = () => {
     const last = lastAttemptRef.current;
     if (last) void runPatch(last.category, last.brand, last.draft, last.url);
@@ -454,7 +498,7 @@ export default function DiagnosisApp({
     <div className="min-h-screen text-stone-900">
       {/* Header: 잉크 바 */}
       <header className="no-print sticky top-0 z-30 border-b border-stone-900 bg-stone-900 text-stone-100">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5" aria-label="GEO Patch Studio 홈">
             <span className="flex h-8 w-8 items-center justify-center border border-stone-100/60 font-mono text-[11px] font-black tracking-tight text-stone-100">
               GP
@@ -462,26 +506,32 @@ export default function DiagnosisApp({
             <span className="leading-tight">
               <span className="display-serif block text-[15px] font-black tracking-tight text-stone-50">GEO Patch Studio</span>
               <span className="hidden text-[10px] font-medium text-stone-400 sm:block">
-                내 글·홈페이지 AI 인용 패치 스튜디오 · GenRank 공모전 개발 트랙 0197
+                AI 인용 블라인드 퀴즈 & 실측 역설 탐지기 · GenRank 공모전 개발 트랙 0197
               </span>
             </span>
           </Link>
-          <div className="flex w-full items-center justify-between gap-1.5 text-xs font-semibold text-stone-300 sm:w-auto sm:justify-end">
+          <div className="flex shrink-0 items-center justify-end gap-1.5 text-xs font-semibold text-stone-300">
             {weekChip && (
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-600 px-2.5 py-1 text-[10px] font-extrabold text-stone-100 sm:text-[11px]">
+              <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-600 px-2.5 py-1 text-[10px] font-extrabold text-stone-100 sm:inline-flex sm:text-[11px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
                 <span className="hidden sm:inline">GenRank </span>측정 주차 {weekChip}
               </span>
             )}
             {weeklySummary && (
               <span
-                className="hidden whitespace-nowrap border border-stone-700 px-2 py-1 font-mono text-[10px] font-bold text-stone-300 lg:inline-flex"
+                className="hidden whitespace-nowrap border border-stone-700 px-2 py-1 font-mono text-[10px] font-bold text-stone-300 xl:inline-flex"
                 title={weeklySummary.detailLine}
               >
                 전주 대비 ▲{weeklySummary.risers} ▼{weeklySummary.fallers}
               </span>
             )}
-            <a href="#how-it-works" className="hidden rounded px-2.5 py-1.5 transition hover:bg-stone-800 md:inline-flex">
+            <a href="#anomaly-finder" className="hidden whitespace-nowrap rounded px-2.5 py-1.5 transition hover:bg-stone-800 md:inline-flex">
+              역설 탐지기
+            </a>
+            <a href="#editor-drawer" className="hidden whitespace-nowrap rounded px-2.5 py-1.5 transition hover:bg-stone-800 lg:inline-flex">
+              내 초안 실험
+            </a>
+            <a href="#how-it-works" className="hidden whitespace-nowrap rounded px-2.5 py-1.5 transition hover:bg-stone-800 md:inline-flex">
               작동 방식
             </a>
             <a
@@ -496,37 +546,56 @@ export default function DiagnosisApp({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        {/* Hero — 짧게: 바로 아래에 입력란이 보이도록 */}
+      <main className="mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6 sm:pt-6">
+        {/* Hero — H1 한 줄 + 짧은 부제 1줄만 */}
         <section className="paper-grid">
-          <div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center border border-stone-900 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-stone-900 sm:tracking-[0.12em]">
-                  매주 일요일 측정 직후 → 월요일 아침 3분
-                </span>
-                <span className="inline-flex items-center border border-stone-400 px-2.5 py-1 font-mono text-[10px] font-bold text-stone-600">
-                  GenRank API v2{latestWeek ? ` · 측정 주차 ${latestWeek.short}` : ""}
-                </span>
-                <SourceLink />
-              </div>
-
-              <h1 className="display-serif mt-2.5 text-[2.25rem] font-black leading-[1.1] tracking-tight text-stone-950 sm:mt-3.5 sm:text-[3.4rem]">
-                이 초안, <span className="text-orange-700">AI가 인용할까?</span>
-              </h1>
-              <p className="mt-2.5 max-w-3xl break-keep text-[16px] font-extrabold leading-snug text-stone-950 sm:text-[18px]">
-                매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 <span className="text-orange-700">월요일 아침 3분</span> 만에 진단하고{" "}
-                <span className="text-orange-700">JSON-LD·원고 패치</span>를 바로 적용하는{" "}
-                <span className="underline decoration-orange-400 decoration-2 underline-offset-4">소상공인·에디터용 스튜디오</span>
-              </p>
-              <p className="mt-1.5 max-w-3xl break-keep text-xs font-medium leading-relaxed text-stone-600">
-                업종·초안(선택: 홈페이지 URL)을 넣으면 1위 경쟁사 인용 출처·비어 있는 질문을 1:1로 대조하고, 문장을 켜고 끄며 인용 자리를 바꾸는 <b className="font-bold text-stone-800">AI 인용 쟁탈 실험실</b>이 열립니다. 결과는 이 브라우저에 저장되고 새 측정 주차 때 알립니다.
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center border border-stone-900 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-stone-900 sm:tracking-[0.12em]">
+              {latestWeek ? latestWeek.isoLabel : "2026-52주"} 실측 · GenRank API v2
+            </span>
+            <span className="inline-flex items-center border border-stone-400 px-2 py-0.5 font-mono text-[10px] font-bold text-stone-600">
+              공모전 개발 트랙 0197
+            </span>
+            <SourceLink />
           </div>
+          <h1 className="display-serif mt-2 text-[1.8rem] font-black leading-[1.12] tracking-tight text-stone-950 sm:mt-2.5 sm:text-[2.85rem]">
+            AI가 <span className="text-orange-700">실제로 인용한 문장</span>, 맞혀 보세요
+          </h1>
+          <p className="mt-1 max-w-2xl break-keep text-[13px] font-bold leading-snug text-stone-800 sm:text-[15px]">
+            {latestWeek ? latestWeek.isoLabel : "2026-52주"} GenRank 실측 데이터로 <span className="text-orange-700">AI 인용 블라인드 퀴즈</span>와 <span className="text-orange-700">실측 역설 탐지기</span>를 바로 시작합니다.
+          </p>
+        </section>
 
-          {/* Input Card — 첫 화면 바로 아래 */}
-          <div className="mx-auto mt-5 max-w-4xl">
+        {/* 1차 탭 — 바로 플레이: AI 인용 블라인드 퀴즈 + 2026-52주 실측 역설 탐지기 (v8 첫 화면 정체성) */}
+        <div className="mt-3 sm:mt-4">
+          <PlayGround initial={initialPlay} categories={playCategories} onChallenge={handleChallenge} />
+        </div>
+
+        {/* 2차 탭/서랍 — 내 원고·URL 올려서 실험하기 (기존 채점·패치·크롤·JSON-LD 엔진 그대로 유지) */}
+        <section id="editor-drawer" className="mt-10 scroll-mt-20 sm:mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-stone-900 pb-2">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700">2차 탭 · 내 원고·URL 실험실</p>
+              <h2 className="display-serif mt-1 text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
+                내 원고·URL 올려서 실험하기
+              </h2>
+            </div>
+            <button
+              type="button"
+              id="toggle-editor"
+              aria-expanded={editorOpen}
+              aria-controls="editor-body"
+              onClick={() => setEditorOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded border border-stone-900 bg-stone-900 px-3.5 py-2 text-xs font-extrabold text-stone-50 transition hover:bg-orange-800"
+            >
+              {editorOpen ? "서랍 접기" : "열어서 내 초안 넣기"}
+            </button>
+          </div>
+          <p className="mt-1.5 max-w-3xl break-keep text-[11.5px] leading-relaxed text-stone-600">
+            업종·가게명·발행 직전 초안(선택: 홈페이지 URL)을 넣으면 100점 채점 → 누락 질문 갭 → JSON-LD·원고 패치 → 실제 URL 크롤 검사 13항목까지 기존 엔진이 그대로 실행됩니다.
+          </p>
+          {editorOpen && (
+          <div id="editor-body" className="mx-auto mt-4 max-w-4xl">
             <form onSubmit={handleSubmit} className="card p-4 sm:p-5">
               <div className="grid gap-3 md:grid-cols-[1.05fr_1fr] md:items-end">
                 <div className="relative z-20">
@@ -737,9 +806,11 @@ export default function DiagnosisApp({
               </p>
             )}
           </div>
+          )}
+        </section>
 
-          {/* Error */}
-          {error && (
+        {/* Error */}
+        {error && (
             <div className="mx-auto mt-4 max-w-4xl">
               <div role="alert" className="flex flex-col gap-3 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-start gap-2 font-semibold">
@@ -789,7 +860,6 @@ export default function DiagnosisApp({
               )}
             </div>
           )}
-        </section>
 
         {/* 실제 예시 결과 미리보기 (서버 렌더) */}
         {!result && !loading && exampleSlot}
@@ -799,7 +869,7 @@ export default function DiagnosisApp({
           <section id="how-it-works" className="mt-12 scroll-mt-24 sm:mt-16">
             <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-900 pb-2">
               <h2 className="display-serif text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
-                순위표가 아니라, <span className="text-orange-700">발행 전 패치</span>입니다
+                첫 화면은 <span className="text-orange-700">실측 퀴즈</span>, 끝은 <span className="text-orange-700">발행 전 패치</span>입니다
               </h2>
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">How it works · 01–07</p>
             </div>
@@ -901,7 +971,13 @@ export default function DiagnosisApp({
         <div ref={resultRef} className="scroll-mt-20">
           {result && (
             <div className="mt-10 sm:mt-12">
-              <ResultView data={result} />
+              {challenge && (
+                <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 border border-orange-700 bg-orange-50 px-3.5 py-2 text-xs font-bold text-orange-900">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orange-700">퀴즈 → 1문장 패치 도전</span>
+                  <span>질문 “{challenge.text}”을(를) 실험실 대상으로 고정했습니다. 아래 실험실에서 블록을 켜 보세요.</span>
+                </div>
+              )}
+              <ResultView data={result} preferredSlug={challenge?.slug ?? null} />
             </div>
           )}
         </div>
@@ -912,11 +988,11 @@ export default function DiagnosisApp({
           <div className="max-w-xl">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center border border-stone-500 font-mono text-[10px] font-black text-stone-100">GP</span>
-              <p className="display-serif text-sm font-black text-stone-50">GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오</p>
+              <p className="display-serif text-sm font-black text-stone-50">GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기</p>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-stone-400">
-              발행 직전 초안을 GenRank.com 공개 API v2(한국어 인덱스)의 실제 AI 질문·인용 출처와 대조해 채점하고, JSON-LD(FAQPage + LocalBusiness/Service)와
-              구조화 원고 패치, 패치 전/후 예상 커버리지 시뮬레이션을 자동 생성합니다.
+              GenRank.com 공개 API v2(한국어 인덱스)의 2026-52주 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설을 보여 주고,
+              발행 직전 초안을 채점해 JSON-LD(FAQPage + LocalBusiness/Service)·구조화 원고 패치·패치 전/후 시뮬레이션을 자동 생성합니다.
             </p>
             <p className="mt-1 text-[11px] font-semibold text-stone-300">
               GenRank 측정 주차 {latestWeek ? latestWeek.short : "–"} (API week_start {latestWeek?.weekStart ?? "–"}) · 데이터 출처: GenRank.com

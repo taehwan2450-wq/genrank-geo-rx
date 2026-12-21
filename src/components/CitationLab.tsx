@@ -6,8 +6,106 @@ import { fmtPct } from "@/lib/labels";
 import { buildLabState, type HijackBlockId, type LabState } from "@/lib/lab";
 import { buildPatchStudio } from "@/lib/patch";
 import type { DiagnosisResponse } from "@/lib/types";
-import { ArrowUpRightIcon, CheckIcon } from "./Icons";
-import { cn } from "./ui";
+import { ArrowUpRightIcon, CheckIcon, FileTextIcon } from "./Icons";
+import { CopyButton, cn, copyTextToClipboard } from "./ui";
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function icsLocal(d: Date): string {
+  return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+}
+
+function downloadText(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function buildChallengeChecklist(diagnosis: DiagnosisResponse, lab: LabState, enabled: HijackBlockId[]): string {
+  const week = lab.livePatch.week?.short ?? diagnosis.meta.weekStart;
+  const blocks = lab.blocks.filter((b) => enabled.includes(b.id));
+  return [
+    `# 1문장 쟁탈 체크리스트 — ${diagnosis.brand.name} (${diagnosis.category.name})`,
+    "",
+    `- 측정 주차: ${week} · 출처: GenRank.com`,
+    `- 지금 원고 인용 적합도: ${lab.baseScore}점 → ${lab.liveScore}점 (+${lab.gain}점)`,
+    `- 질문 커버: ${lab.baseCovered}/${lab.questionTotal} → ${lab.liveCovered}/${lab.questionTotal} · 출처 유형 적합도 ${lab.liveFit}%`,
+    `- 대상 질문: ${lab.target ? `“${lab.target.text}” (${lab.target.href})` : "–"}`,
+    lab.answerSentence ? `- 인용 후보 문장: “${lab.answerSentence}”` : "- 인용 후보 문장: 아직 없음",
+    `- 켠 인용 쟁탈 블록: ${blocks.length > 0 ? blocks.map((b) => `${b.no} ${b.title}`).join(" / ") : "없음"}`,
+    "",
+    "## 지금 바로 할 일",
+    "- [ ] 홈페이지 <head>에 아래 JSON-LD(FAQPage " + lab.faqCount + "문항)를 붙여넣는다.",
+    "- [ ] 켠 블록이 들어간 원고를 네이버 블로그·홈페이지에 발행한다.",
+    "- [ ] 다음 주 월요일(GenRank 측정 갱신)에 같은 원고를 다시 채점한다.",
+    "",
+    "## JSON-LD (<head>에 붙여넣기)",
+    "```html",
+    lab.livePatch.jsonLd.code,
+    "```",
+    "",
+    "## 지금 원고 (실험실 반영본)",
+    "```text",
+    lab.currentDraft,
+    "```",
+    "",
+  ].join("\n");
+}
+
+function buildChallengeIcs(diagnosis: DiagnosisResponse, lab: LabState, shareUrl: string): string {
+  const nowKst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+  const day = nowKst.getDay();
+  const addDays = ((8 - day) % 7) || 7;
+  const start = new Date(nowKst.getFullYear(), nowKst.getMonth(), nowKst.getDate() + addDays, 9, 0, 0);
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const uid = `geopatch-challenge-${diagnosis.category.key}-${start.getTime()}@genrank-geo-rx.vercel.app`;
+  const desc = [
+    "GEO Patch Studio 주간 재검사",
+    `${diagnosis.category.name} · ${diagnosis.brand.name}`,
+    `실험실 점수: ${lab.baseScore}점 → ${lab.liveScore}점 · 질문 커버 ${lab.liveCovered}/${lab.questionTotal}`,
+    `재검사 링크: ${shareUrl}`,
+  ].join("\\n");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//GEO Patch Studio//GenRank Contest 0197//KO",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VTIMEZONE",
+    "TZID:Asia/Seoul",
+    "BEGIN:STANDARD",
+    "TZOFFSETFROM:+0900",
+    "TZOFFSETTO:+0900",
+    "TZNAME:KST",
+    "DTSTART:19700101T000000",
+    "END:STANDARD",
+    "END:VTIMEZONE",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=Asia/Seoul:${icsLocal(start)}`,
+    `DTEND;TZID=Asia/Seoul:${icsLocal(end)}`,
+    `SUMMARY:GEO 재검사 — ${diagnosis.brand.name} (${diagnosis.category.name})`,
+    `DESCRIPTION:${desc}`,
+    `URL:${shareUrl}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT30M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:GEO Patch Studio 주간 재검사",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}
 
 /**
  * AI 인용 쟁탈 실험실 (v7) — 이 서비스의 대표 인터랙션.
@@ -23,6 +121,7 @@ export default function CitationLab({
   weekLabel,
   anchor = "hijack-lab",
   heading = "문장을 켜고 끄면, AI 답변의 인용 자리가 바뀝니다",
+  preferredSlug,
 }: {
   diagnosis: DiagnosisResponse;
   initialDraft: string;
@@ -30,17 +129,22 @@ export default function CitationLab({
   weekLabel?: string;
   anchor?: string | null;
   heading?: string;
+  /** v8: 퀴즈의 "이 질문의 내 1문장 패치 도전"에서 고정한 대상 질문 slug */
+  preferredSlug?: string | null;
 }) {
   const [baseDraft, setBaseDraft] = useState(initialDraft);
   const [enabled, setEnabled] = useState<HijackBlockId[]>([]);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [exportDone, setExportDone] = useState<Record<string, boolean>>({});
 
   const basePatch = useMemo(
     () => buildPatchStudio(diagnosis, baseDraft.trim() || diagnosis.brand.name, facts),
     [diagnosis, baseDraft, facts],
   );
   const lab: LabState = useMemo(
-    () => buildLabState(diagnosis, baseDraft, enabled, facts, basePatch),
-    [diagnosis, baseDraft, enabled, facts, basePatch],
+    () => buildLabState(diagnosis, baseDraft, enabled, facts, basePatch, preferredSlug),
+    [diagnosis, baseDraft, enabled, facts, basePatch, preferredSlug],
   );
 
   const week = weekLabel ?? lab.livePatch.week?.isoLabel ?? diagnosis.meta.weekStart;
@@ -65,6 +169,41 @@ export default function CitationLab({
   const setAll = (on: boolean) => setEnabled(on && lab.blocks ? lab.blocks.map((b) => b.id) : []);
 
   const coveragePct = lab.questionTotal > 0 ? Math.round((lab.liveCovered / lab.questionTotal) * 100) : 0;
+
+  const buildShareUrl = () => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://genrank-geo-rx.vercel.app";
+    const url = new URL(`${origin}/`);
+    url.searchParams.set("category", diagnosis.category.key);
+    url.searchParams.set("brand", diagnosis.brand.input || diagnosis.brand.name);
+    if (lab.currentDraft.length <= 1200) url.searchParams.set("draft", lab.currentDraft);
+    return url.toString();
+  };
+  const flash = (message: string) => {
+    setExportNotice(message);
+    window.setTimeout(() => setExportNotice(null), 2600);
+  };
+  const handleLabChecklist = () => {
+    const safe = diagnosis.brand.name.replace(/[\\/:*?"<>|\s]+/g, "-").slice(0, 30);
+    downloadText(`GEO-1문장-쟁탈-체크리스트-${safe}.md`, buildChallengeChecklist(diagnosis, lab, enabled), "text/markdown");
+    setExportDone((prev) => ({ ...prev, md: true }));
+    flash("1문장 쟁탈 체크리스트(.md)를 내려받았습니다.");
+  };
+  const handleLabIcs = () => {
+    const safe = diagnosis.brand.name.replace(/[\\/:*?"<>|\s]+/g, "-").slice(0, 30);
+    downloadText(`GEO-1문장-쟁탈-일정-${safe}.ics`, buildChallengeIcs(diagnosis, lab, buildShareUrl()), "text/calendar");
+    setExportDone((prev) => ({ ...prev, ics: true }));
+    flash("다음 주 월요일 재검사 일정(.ics)을 내려받았습니다.");
+  };
+  const handleShare = async () => {
+    const ok = await copyTextToClipboard(buildShareUrl());
+    if (ok) {
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 2000);
+      flash("지금 원고와 점수가 담긴 공유 링크를 복사했습니다.");
+    } else {
+      flash("공유 링크 복사에 실패했습니다. 주소창의 URL을 복사해 주세요.");
+    }
+  };
 
   return (
     <section id={anchor ?? undefined} aria-labelledby="lab-title" className="scroll-mt-24">
@@ -360,6 +499,58 @@ export default function CitationLab({
           </div>
         </div>
       </div>
+
+      {/* v8: 1문장 쟁탈전 결과 내보내기 — JSON-LD · 체크리스트 .md · 재검사 .ics · 공유 링크 */}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 border border-stone-900 bg-[#fbf9f3] px-3 py-2">
+        <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+          이 원고로 내보내기
+        </span>
+        <CopyButton
+          text={lab.livePatch.jsonLd.code}
+          label={`JSON-LD 복사 (FAQPage ${lab.faqCount}문항)`}
+          copiedLabel="JSON-LD 복사됨"
+          variant="dark"
+          className="px-2.5 py-1.5 text-[11px]"
+          onCopied={(ok) => flash(ok ? "지금 원고 기준 JSON-LD를 복사했습니다." : "복사에 실패했습니다.")}
+        />
+        <button
+          id="lab-download-md"
+          type="button"
+          onClick={handleLabChecklist}
+          className="inline-flex items-center gap-1 rounded-lg border border-stone-900 bg-white px-2.5 py-1.5 text-[11px] font-bold text-stone-900 transition hover:bg-stone-100"
+        >
+          {exportDone.md ? <CheckIcon className="h-3.5 w-3.5 text-emerald-700" /> : <FileTextIcon className="h-3.5 w-3.5" />}
+          체크리스트 .md
+        </button>
+        <button
+          id="lab-download-ics"
+          type="button"
+          onClick={handleLabIcs}
+          className="inline-flex items-center gap-1 rounded-lg border border-stone-900 bg-white px-2.5 py-1.5 text-[11px] font-bold text-stone-900 transition hover:bg-stone-100"
+        >
+          {exportDone.ics ? <CheckIcon className="h-3.5 w-3.5 text-emerald-700" /> : <span aria-hidden className="font-mono text-[10px] font-black">ICS</span>}
+          재검사 일정 .ics
+        </button>
+        <button
+          id="lab-share-link"
+          type="button"
+          onClick={handleShare}
+          className="inline-flex items-center gap-1 rounded-lg border border-orange-700 bg-white px-2.5 py-1.5 text-[11px] font-bold text-orange-800 transition hover:bg-orange-50"
+        >
+          {shareCopied ? <CheckIcon className="h-3.5 w-3.5 text-emerald-700" /> : <ArrowUpRightIcon className="h-3.5 w-3.5" />}
+          {shareCopied ? "공유 링크 복사됨" : "공유 링크 복사"}
+        </button>
+        {preferredSlug && lab.target?.slug === preferredSlug && (
+          <span className="ml-auto font-mono text-[10px] font-semibold text-orange-800">
+            퀴즈에서 고른 질문 “{lab.target.text}” 고정
+          </span>
+        )}
+      </div>
+      {exportNotice && (
+        <p role="status" className="mt-1 border border-orange-300 bg-orange-50 px-3 py-1.5 text-[11px] font-bold text-orange-900">
+          {exportNotice}
+        </p>
+      )}
     </section>
   );
 }
