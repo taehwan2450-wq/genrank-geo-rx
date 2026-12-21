@@ -89,6 +89,10 @@ v6의 4대 감점(독창성 2.3/10 · 디자인과 만듦새 3.9/10 · 사용자
 - 새 실험실은 **왼쪽 교정지(편집기+블록) / 오른쪽 인용 프리뷰** 2단 `border` 분할 레이아웃으로, 그라데이션·이모지·색 띠 카드·숫자 카드 격자 없이 기존 종이·잉크 활자 체계를 그대로 씁니다. 역설계는 표 형식 대조표이고, 모바일에서는 1단으로 떨어지며 표만 컨테이너 안에서 가로 스크롤합니다.
 - 빈말 정리: `인사이트`(발견 섹션 부제) · `한눈에 보는`(원고 패치 소제목 → `{brand} 핵심 요약`) 등을 구체적인 말로 바꿨습니다. 화면 문구는 서비스 동작(실험실 토글, 1위 포함률, 인용 후보 문장, 측정 주차)으로만 채웁니다.
 
+### ⑥ 실제 URL 크롤 검사 × GenRank 교차 (유지 · v7 배포 재캡처)
+- 입력란 “04 내 홈페이지 URL”에 주소를 넣으면 `POST /api/genrank/patch`(또는 `GET/POST /api/genrank/audit`)가 서버에서 실제 페이지 HTML을 크롤(8초·사설망 SSRF 차단)해 **13항목(배점 합 100)**을 검사하고 GenRank 활성 질문·인용 도메인·최다 인용 유형과 대조합니다(`src/lib/siteaudit.ts`).
+- **v7 배포(2026-12-22) 자가 크롤 실측 — 100/100, 13항목 모두 통과**: title 51자 · meta description 163자 · og:image · canonical · viewport · lang=ko · JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 4문항) · h1 1개 · 본문 **21,941자** · 홈 HTML **356KB**. 교차 facts: `GenRank 활성 질문 5개 중 5개 답함` · `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건` · `최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 4문항·스키마 있음`. 이 결과를 `src/data/site-audit-sample.json`에 저장해 홈의 `#url-audit-sample`에 그대로 보여 줍니다.
+
 ```bash
 # 검증(v7, 2026-12-22)
 npx tsc --noEmit && npm run lint && npm run build     # ✓ 정적 56페이지
@@ -230,12 +234,12 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 
 모든 데이터 영역에서 그 데이터가 나온 GenRank.com의 개별 페이지로 바로 갈 수 있습니다 (`src/lib/links.ts`).
 
-- 업종 페이지: `https://www.genrank.com/ko-kr/c/{categoryKey}` — GEO 발견 카드·URL 크롤 facts·결과 헤더·채점·갭·패치·시뮬레이션·참고 섹션·푸터
-- 측정 주차(에디션) × 업종: `https://www.genrank.com/ko-kr/w/{2026-52}/c/{categoryKey}` — 측정 주차 배지·GEO 발견 카드·푸터
+- 업종 페이지: `https://www.genrank.com/ko-kr/c/{categoryKey}` — 교차 발견 카드·URL 크롤 facts·결과 헤더·채점·갭·패치·시뮬레이션·참고 섹션·푸터
+- 측정 주차(에디션) × 업종: `https://www.genrank.com/ko-kr/w/{2026-52}/c/{categoryKey}` — 측정 주차 배지·교차 발견 카드·푸터
 - 질문 페이지: `https://www.genrank.com/ko-kr/q/{questionSlug}` — 모든 실제 질문 카드·FAQ 질문·질문별 페이지
 - 브랜드 페이지: `https://www.genrank.com/ko-kr/e/{entitySlug}` — 매칭된 브랜드가 있으면 헤더·참고 섹션
-- 전체 인용 출처: `https://www.genrank.com/ko-kr/sources` — GEO 발견·URL 크롤 facts·출처 유형 구조·인용 X-Ray·푸터
-- 실제 인용 URL 예시: `citations.domains[].urls[]`의 개별 URL (GEO 발견 03 카드에 링크)
+- 전체 인용 출처: `https://www.genrank.com/ko-kr/sources` — 교차 발견·URL 크롤 facts·출처 유형 구조·인용 X-Ray·푸터
+- 실제 인용 URL 예시: `citations.domains[].urls[]`의 개별 URL (교차 발견 03 카드에 링크)
 
 ### 고정 주소(정적 렌더) 페이지와 검색 노출
 
@@ -243,7 +247,7 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 
 | 주소 | 내용 | 예 |
 | --- | --- | --- |
-| `/` | 홈 (입력 + 실제 예시 결과 미리보기 + GEO 발견 + URL 크롤 예시 + 사용법) | https://genrank-geo-rx.vercel.app/ |
+| `/` | 홈 (입력 + 실제 예시 결과 미리보기 + 교차 발견 + URL 크롤 예시 + 사용법) | https://genrank-geo-rx.vercel.app/ |
 | `/c/{categoryKey}` | 업종별 예시 리포트 (스냅샷 4개 업종, 정적 생성) | `/c/services-health-dental` |
 | `/b/{categoryKey}/{brand}` | 브랜드별 예시 리포트 (예시 4개 브랜드) | `/b/services-health-dental/미소플러스치과` |
 | `/q/{categoryKey}/{questionSlug}` | GenRank 실제 질문별 패치 노트 (질문·패치 답변·누락 키워드) | `/q/services-health-dental/health-dental-best-wisdom-tooth` |
@@ -267,7 +271,7 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 | ![모바일 홈](docs/screenshots/mobile-home.png) | ![모바일 리포트](docs/screenshots/mobile-report.png) | ![모바일 패치](docs/screenshots/mobile-patch.png) |
 
 - **뷰포트 설정 (`src/app/layout.tsx`)**: `export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1c1917", colorScheme: "light" }`
-- **반응형 레이아웃 (Tailwind CSS 4 · `sm` 640 / `md` 768 / `lg` 1024)**: 헤더 `flex-col sm:flex-row` · 입력 카드 `md:grid-cols-[1.05fr_1fr]` · GEO 발견 `sm:grid-cols-2` · 예시 결과 `lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]` · 누가/언제 `sm:grid-cols-3` · 버튼 `flex-col sm:flex-row` · 본문 `overflow-wrap: anywhere; word-break: keep-all`(`src/app/globals.css`) · 모바일 `@media (max-width: 480px)`에서 h1 자간·카드 모서리·pre 글자 크기 조정.
+- **반응형 레이아웃 (Tailwind CSS 4 · `sm` 640 / `md` 768 / `lg` 1024)**: 헤더 `flex-col sm:flex-row` · 입력 카드 `md:grid-cols-[1.05fr_1fr]` · 교차 발견 `sm:grid-cols-2` · 예시 결과 `lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]` · 누가/언제 `sm:grid-cols-3` · 버튼 `flex-col sm:flex-row` · 본문 `overflow-wrap: anywhere; word-break: keep-all`(`src/app/globals.css`) · 모바일 `@media (max-width: 480px)`에서 h1 자간·카드 모서리·pre 글자 크기 조정.
 - **검증 기록 (Playwright E2E, `projects/genrank-geo-rx-research/e2e4.mjs` → `e2e4_out.json`)**: 390×844 모바일 컨텍스트에서 `mobileHomeOverflow 0`, `mobileReportOverflow 0`, `mobileReportOverflowAfterScroll 0`, `mobileViewport {innerWidth:390, innerHeight:844, meta:"width=device-width, initial-scale=1"}`, `mobileFormTop 484`, `mobileDraftTop 705`, `consoleErrorCount 0`.
 
 ## 빠른 시작 (개발용)
@@ -310,10 +314,10 @@ GENRANK_API_KEY=... node scripts/capture-samples.mjs
 `patch`/`diagnose`/`audit`이 호출하는 GenRank API v2 쿼리 파라미터:
 
 - `GET /categories/{key}/questions?language=ko&limit=12` — 실제 AI 질문(초안 질문 커버리지·FAQ·JSON-LD 재료)
-- `GET /categories/{key}/citations?language=ko&limit=20&urls=3` — 9개 도메인 유형별 인용 비중 · 실제 인용 도메인·URL(출처 유형 구조 갭·예시 제목·GEO 발견·URL 교차)
+- `GET /categories/{key}/citations?language=ko&limit=20&urls=3` — 9개 도메인 유형별 인용 비중 · 실제 인용 도메인·URL(출처 유형 구조 갭·예시 제목·교차 발견·URL 교차)
 - `GET /categories/{key}/rankings?language=ko&limit=20` — 1~20위 순위·점수 격차·전주 순위 + `week_start`(측정 주차)
-- `GET /categories/{key}/matrix?language=ko&limit=10` (+ `pin={entityId}`) — 6개 AI별 언급/시도 횟수 (4주) — GEO 발견 01·02·04
-- `GET /categories/{key}/graph?language=ko` — 동시 언급 경쟁사 · 도메인 → 브랜드 인용 흐름 — GEO 발견 05
+- `GET /categories/{key}/matrix?language=ko&limit=10` (+ `pin={entityId}`) — 6개 AI별 언급/시도 횟수 (4주) — 교차 발견 01·02·04
+- `GET /categories/{key}/graph?language=ko` — 동시 언급 경쟁사 · 도메인 → 브랜드 인용 흐름 — 교차 발견 05
 - `GET /entities/search?language=ko&q={brand}` — 내 브랜드 → GenRank 엔티티 자동 매칭
 
 ## 보안 · 개인정보
