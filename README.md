@@ -53,7 +53,7 @@ npm run dev                                   # http://localhost:3000 (Node.js 2
 - **GenRank 교차 facts 4줄** — ① AI가 인용한 출처 도메인 총 N건 중 내 도메인이 몇 건(몇 위)인지 ② GenRank 활성 질문 K개 중 내 페이지 제목·메타·본문·JSON-LD가 답한 개수와 빠진 질문 ③ AI 최다 인용 유형(비중) 대비 내 FAQ·스키마·JSON-LD 상태 ④ AI가 실제 인용한 상위 도메인 예시와 내 도메인의 겹침.
 - **질문별 커버/누락** — 초안 채점과 같은 키워드·동의어 매칭(`matchQuestionsForText`)으로 페이지 본문에서 확인.
 - **안전장치** — `http/https`만 · localhost/사설 IPv4(10·172.16-31·192.168·127·169.254·100.64/10)·IPv6(::1·fc/fd·fe80)·`*.local`/`*.internal`·`metadata.google.internal` 차단(호스트 DNS 조회까지) · 리다이렉트 최대 4회(매 홉 재검사) · 8초 타임아웃 · 400KB 상한 · charset(EUC-KR 포함) 자동 판별 · 크롤 실패 시에도 초안 채점·패치 결과는 그대로 정상 반환하고 URL 섹션에만 오류 안내.
-- **실제 크롤 예시(2026-12-21 캡처)** — 이 사이트 자신(`https://genrank-geo-rx.vercel.app/`)을 같은 엔진으로 크롤한 결과를 `src/data/site-audit-sample.json`에 저장해 홈 첫 화면 `#url-audit-sample`에 보여 줍니다. **재캡처 결과 100/100 — 13항목 모두 통과**(title 51자·meta description 130자·og:image·canonical·viewport·lang=ko·JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 4문항)·h1 1개·본문 13,051자), 교차 facts: `GenRank 활성 질문 5개 중 5개를 이 페이지가 답함`, `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건`, `AI 최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 4문항 있음`·`업체/서비스 스키마 있음`.
+- **실제 크롤 예시(2026-12-21 캡처)** — 이 사이트 자신(`https://genrank-geo-rx.vercel.app/`)을 같은 엔진으로 크롤한 결과를 `src/data/site-audit-sample.json`에 저장해 홈 첫 화면 `#url-audit-sample`에 보여 줍니다. **재캡처 결과 100/100 — 13항목 모두 통과**(title 51자·meta description 130자·og:image·canonical·viewport·lang=ko·JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 4문항)·h1 1개·본문 14,488자), 교차 facts: `GenRank 활성 질문 5개 중 5개를 이 페이지가 답함`, `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건`, `AI 최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 4문항 있음`·`업체/서비스 스키마 있음`.
 
 ## 이번 업그레이드 핵심 ② — GEO 발견: 응답을 맞대야 보이는 사실 (치과 예시)
 
