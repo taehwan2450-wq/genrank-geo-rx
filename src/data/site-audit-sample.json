@@ -4,28 +4,28 @@
   "finalUrl": "https://genrank-geo-rx.vercel.app/",
   "host": "genrank-geo-rx.vercel.app",
   "status": 200,
-  "fetchedAt": "2026-12-21T15:28:19.962Z",
-  "elapsedMs": 232,
-  "bytes": 356340,
+  "fetchedAt": "2026-12-21T22:27:20.100Z",
+  "elapsedMs": 286,
+  "bytes": 394607,
   "contentType": "text/html; charset=utf-8",
   "error": null,
-  "title": "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
-  "titleLength": 51,
-  "metaDescription": "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 1위 경쟁사 인용 출처·비어 있는 질문을 1:1 대조하는 AI 인용 쟁탈 실험실. 출처: GenRank.com",
-  "metaDescriptionLength": 163,
-  "ogTitle": "GEO Patch Studio — 이 초안, AI가 인용할까?",
-  "ogDescription": "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 1위 경쟁사 인용 출처·비어 있는 질문을 1:1 대조하는 AI 인용 쟁탈 실험실. 출처: GenRank.com",
-  "ogImage": "https://genrank-geo-rx.vercel.app/api/og?title=AI%EA%B0%80+%EA%B2%BD%EC%9F%81%EC%82%AC%EB%A5%BC+%EC%9D%B8%EC%9A%A9%ED%95%9C+%EA%B7%B8+%EC%9E%90%EB%A6%AC%2C+%EB%82%B4+%EB%AC%B8%EC%9E%A5%EC%9C%BC%EB%A1%9C+%EB%B9%BC%EC%95%97%EB%8A%94+%EC%8B%A4%ED%97%98%EC%8B%A4&sub=%EB%A7%A4%EC%A3%BC+%EC%9D%BC%EC%9A%94%EC%9D%BC+GenRank+%EC%B8%A1%EC%A0%95+%EC%A7%81%ED%9B%84+%EC%86%8C%EC%83%81%EA%B3%B5%EC%9D%B8%C2%B7%EC%97%90%EB%94%94%ED%84%B0%EA%B0%80+%EC%97%AC%EB%8A%94+%EA%B3%B3.+%EC%97%85%EC%A2%85%C2%B7%EC%B4%88%EC%95%88%28%EC%84%A0%ED%83%9D%3A+%EB%82%B4+%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80+URL%29%EC%9D%84+%EB%84%A3%EC%9C%BC%EB%A9%B4+1%EC%9C%84+%EA%B2%BD%EC%9F%81%EC%82%AC+%EC%9D%B8%EC%9A%A9+%EC%B6%9C%EC%B2%98%C2%B7%EB%B9%84%EC%96%B4+%EC%9E%88%EB%8A%94+%EC%A7%88%EB%AC%B8%EC%9D%84+1%3A1%EB%A1%9C+%EB%8C%80%EC%A1%B0%ED%95%98%EA%B3%A0%2C+%EB%AC%B8%EC%9E%A5%EC%9D%84+%EC%BC%9C%EA%B3%A0+%EB%81%84%EB%A9%B4+%EC%9D%B8%EC%9A%A9+%EC%9E%90%EB%A6%AC%EA%B0%80+%EB%B0%94%EB%A1%9C+%EB%B0%94%EB%80%9D%EB%8B%88%EB%8B%A4.&badge=%EC%B9%98%EA%B3%BC+%EC%98%88%EC%8B%9C+28%EC%A0%90+%E2%86%92+%ED%8C%A8%EC%B9%98+%ED%9B%84+100%EC%A0%90&kicker=%EB%B0%9C%ED%96%89+%EC%A7%81%EC%A0%84+3%EB%B6%84+%C2%B7+GEO+Patch+Studio&foot=%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%B6%9C%EC%B2%98%3A+GenRank.com+%C2%B7+%EC%B8%A1%EC%A0%95+%EC%A3%BC%EC%B0%A8+2026-52%EC%A3%BC+%282026-12-21+%EA%B8%B0%EC%A4%80%29",
+  "title": "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank",
+  "titleLength": 63,
+  "metaDescription": "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지기. 문장을 켜고 끄며 인용 자리를 바꾸는 1문장 쟁탈전과 JSON-LD·원고 패치. 출처: GenRank.com",
+  "metaDescriptionLength": 143,
+  "ogTitle": "AI가 실제로 인용한 문장, 맞혀 보세요 — GEO Patch Studio",
+  "ogDescription": "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지기. 문장을 켜고 끄며 인용 자리를 바꾸는 1문장 쟁탈전과 JSON-LD·원고 패치. 출처: GenRank.com",
+  "ogImage": "https://genrank-geo-rx.vercel.app/api/og?title=AI%EA%B0%80+%EC%8B%A4%EC%A0%9C%EB%A1%9C+%EC%9D%B8%EC%9A%A9%ED%95%9C+%EB%AC%B8%EC%9E%A5%2C+%EB%A7%9E%ED%98%80+%EB%B3%B4%EC%84%B8%EC%9A%94&sub=2026-52%EC%A3%BC+GenRank+%EC%8B%A4%EC%B8%A1+AI+%EB%8B%B5%EB%B3%80+%EB%B0%9C%EC%B7%8C%EB%A1%9C+%EB%B0%94%EB%A1%9C+%ED%91%B8%EB%8A%94+%EB%B8%94%EB%9D%BC%EC%9D%B8%EB%93%9C+%ED%80%B4%EC%A6%88.+%EC%97%85%EC%A2%85%EC%9D%84+%EB%B0%94%EA%BE%B8%EB%A9%B4+%EB%AC%B4%EC%A3%BC%EA%B3%B5%EC%82%B0%C2%B7%EA%B3%B5%EC%8B%9D+%EC%82%AC%EC%9D%B4%ED%8A%B8+%EC%8B%A4%EC%A2%85%C2%B7%EC%B1%84%EB%84%90+%EB%B6%88%EC%9D%BC%EC%B9%98+%EC%97%AD%EC%84%A4+3%EC%A2%85%EC%9D%B4+%EC%97%B4%EB%A6%BD%EB%8B%88%EB%8B%A4.&badge=%EC%B9%98%EA%B3%BC+%EC%98%88%EC%8B%9C+28%EC%A0%90+%E2%86%92+%ED%8C%A8%EC%B9%98+%ED%9B%84+100%EC%A0%90&kicker=2026-52%EC%A3%BC+%EC%8B%A4%EC%B8%A1+%C2%B7+GEO+Patch+Studio&foot=%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%B6%9C%EC%B2%98%3A+GenRank.com+%C2%B7+%EC%B8%A1%EC%A0%95+%EC%A3%BC%EC%B0%A8+2026-52%EC%A3%BC+%282026-12-21+%EA%B8%B0%EC%A4%80%29",
   "twitterCard": "summary_large_image",
   "canonical": "https://genrank-geo-rx.vercel.app",
   "robots": "index, follow",
   "lang": "ko",
   "hasViewport": true,
   "h1": [
-    "이 초안, AI가 인용할까?"
+    "AI가 실제로 인용한 문장 , 맞혀 보세요"
   ],
-  "h2Count": 9,
-  "h3Count": 16,
+  "h2Count": 12,
+  "h3Count": 19,
   "imgCount": 0,
   "imgAltCount": 0,
   "jsonLdBlocks": 1,
@@ -38,19 +38,19 @@
     "Question",
     "Answer"
   ],
-  "faqQuestionCount": 4,
+  "faqQuestionCount": 5,
   "hasLocalBusiness": false,
   "hasService": true,
   "hasOrganization": true,
-  "textLength": 21941,
-  "textPreview": "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank 불러오는 중… GenRank API 응답과 페이지를 불러오고 있습니다. 응답이 느리면 잠시만 기다려 주세요. GP GEO Patch Studio 내 글·홈페이지 AI 인용 패치 스튜디오 · GenRank 공모전 개발 트랙 0197 GenRank 측정 주차 2026-52주 (2026-12-21 기준) 전주 대비 ▲ 7 ▼ 3 작동 방식 GenRank.com 매주 일요일 측정 직후 → 월요일 아침 3분 GenRank API v2 · 측정 주차 2026-52주 (2026-12-21 기준) 출처: GenRank.com ↗ 이 초안, AI가 인용할까? 매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 ",
+  "textLength": 25681,
+  "textPreview": "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank 불러오는 중… GenRank API 응답과 페이지를 불러오고 있습니다. 응답이 느리면 잠시만 기다려 주세요. GP GEO Patch Studio AI 인용 블라인드 퀴즈 & 실측 역설 탐지기 · GenRank 공모전 개발 트랙 0197 GenRank 측정 주차 2026-52주 (2026-12-21 기준) 전주 대비 ▲ 7 ▼ 3 역설 탐지기 내 초안 실험 작동 방식 GenRank.com 2026-52주 실측 · GenRank API v2 공모전 개발 트랙 0197 출처: GenRank.com ↗ AI가 실제로 인용한 문장 , 맞혀 보세요 2026-52주 GenRank 실측 데이터로 AI 인용 블",
   "checks": [
     {
       "key": "title",
       "label": "title 제목 태그",
       "passed": true,
       "weight": 10,
-      "detail": "51자: “GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank”",
+      "detail": "63자: “GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank”",
       "hint": "10~60자 안에 브랜드·업종·지역·핵심 질문 키워드를 넣으세요."
     },
     {
@@ -58,7 +58,7 @@
       "label": "meta description",
       "passed": true,
       "weight": 10,
-      "detail": "163자: “매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로…”",
+      "detail": "143자: “2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지…”",
       "hint": "40~160자로 “무엇을·어디서·누구에게”를 구체적으로 적으세요. AI 검색 스니펫의 씨앗이 됩니다."
     },
     {
@@ -66,7 +66,7 @@
       "label": "og:image 공유 그림",
       "passed": true,
       "weight": 10,
-      "detail": "og:image: https://genrank-geo-rx.vercel.app/api/og?title=AI%EA%B0%80+%EA%B2%BD%E…",
+      "detail": "og:image: https://genrank-geo-rx.vercel.app/api/og?title=AI%EA%B0%80+%EC%8B%A4%E…",
       "hint": "1200×630 공유 이미지를 og:image로 지정하세요. 링크 미리보기의 완성도를 좌우합니다."
     },
     {
@@ -114,7 +114,7 @@
       "label": "FAQ 구조 (질문·답변)",
       "passed": true,
       "weight": 12,
-      "detail": "질문 4개 확인 (JSON-LD 또는 물음표 소제목)",
+      "detail": "질문 5개 확인 (JSON-LD 또는 물음표 소제목)",
       "hint": "AI가 실제로 묻는 질문을 그대로 소제목·FAQ로 넣으면 답변에 인용될 확률이 가장 크게 오릅니다."
     },
     {
@@ -130,7 +130,7 @@
       "label": "h1 제목 1개",
       "passed": true,
       "weight": 6,
-      "detail": "h1: “이 초안, AI가 인용할까?”",
+      "detail": "h1: “AI가 실제로 인용한 문장 , 맞혀 보세요”",
       "hint": "페이지당 h1은 하나로 두고, 핵심 질문·브랜드·업종을 담으세요."
     },
     {
@@ -146,7 +146,7 @@
       "label": "본문 분량",
       "passed": true,
       "weight": 5,
-      "detail": "본문 텍스트 21,941자",
+      "detail": "본문 텍스트 25,681자",
       "hint": "질문에 답하는 문단을 600자 이상으로 갖추면 발췌될 재료가 충분해집니다."
     }
   ],
@@ -264,7 +264,7 @@
     "facts": [
       "AI가 인용한 출처 46건(도메인 20개)에 genrank-geo-rx.vercel.app은(는) 아직 0건입니다.",
       "GenRank 활성 질문 5개 중 5개를 이 페이지의 제목·메타·본문·JSON-LD에서 확인했습니다 — 모든 활성 질문의 키워드가 페이지에 있습니다.",
-      "AI 최다 인용 유형은 기타·공식사이트(50%) — 이 페이지에는 FAQ 구조가 4문항 있음, 업체·서비스 스키마는 있음, JSON-LD는 1개(WebSite, WebApplication, Offer, Organization)입니다.",
+      "AI 최다 인용 유형은 기타·공식사이트(50%) — 이 페이지에는 FAQ 구조가 5문항 있음, 업체·서비스 스키마는 있음, JSON-LD는 1개(WebSite, WebApplication, Offer, Organization)입니다.",
       "AI가 실제로 인용한 상위 도메인은 blog.naver.com 6건 · dentstat.com 6건 · genrank.com 4건 · map.naver.com 3건 — 내 도메인(genrank-geo-rx.vercel.app)과 겹치는 곳은 없습니다."
     ],
     "checks": [
@@ -284,7 +284,7 @@
         "key": "faq-vs-type",
         "label": "최다 인용 유형 대비 FAQ 구조",
         "passed": true,
-        "detail": "최다 인용 유형 기타·공식사이트 · FAQ 4문항"
+        "detail": "최다 인용 유형 기타·공식사이트 · FAQ 5문항"
       }
     ]
   }

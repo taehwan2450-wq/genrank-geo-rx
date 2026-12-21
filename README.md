@@ -21,7 +21,7 @@
 - 원본: `docs/screenshots/` — v8 신규 `v8-desktop-quiz.png` · `v8-desktop-reveal.png` · `v8-desktop-anomalies.png` · `v8-desktop-challenge-lab.png` · `v8-mobile-quiz.png` · `v8-mobile-reveal.png` · `v8-mobile-anomaly.png` (기존 `home.png`·`mobile-home.png`도 v8 첫 화면으로 교체). 같은 원본을 `public/screenshots/`에 두어 `/design` 페이지에서도 보여 줍니다.
 - **디자인 명세(텍스트)**: 종이 `#f2eee4` · 먹색 `#1c1917` · 주황 한 점 `#c2410c` · 카드 `#fbf9f3`(그림자 없음 · 1px 잉크 테두리) · 제목 세리프(Noto Serif KR·Nanum Myeongjo) · 본문 산세리프(Pretendard 계열) · 수치/코드 모노스페이스 · 모서리 0.75rem(`sm` 640 · `md` 768 · `lg` 1024 · `xl` 1280). 그라데이션·이모지 아이콘·유령 카드 격자 없음. 퀴즈 카드와 역설 카드는 종이 위 **잉크 괘선(괘선 2px)과 여백**으로 나눈 편집 레이아웃입니다.
 - **첫 화면 실측(E2E)**: 데스크톱 1280×900 — H1 한 줄 + 부제 1줄 아래 **퀴즈 카드 top 255px**, 보기 3개 끝 **511px**(스크롤 없이 전체 선택 가능). 모바일 390×844 — 헤더 한 줄, **퀴즈 카드 top 316px**, 보기 3개 끝 **703px**(첫 화면 844px 안). 가로 오버플로 `scrollWidth - innerWidth = 0`(홈·정답 공개·역설·실험실·리포트).
-- **홈 HTML 394KB**(< 자사 URL 크롤 400KB 상한) — 초기 SSR에는 퀴즈 카드 3개와 치과 역설 3종만 싣고, 업종을 바꾸면 `GET /api/genrank/play`가 전체 카드(업종당 8개)와 역설을 돌려줍니다.
+- **홈 HTML 394,607바이트**(< 자사 URL 크롤 400KB 상한, 배포 실측) — 초기 SSR에는 퀴즈 카드 3개와 치과 역설 3종만 싣고, 업종을 바꾸면 `GET /api/genrank/play`가 전체 카드(업종당 8개)와 역설을 돌려줍니다.
 
 ## 로컬 실행 방법 — git clone → npm install → GENRANK_API_KEY → npm run dev
 ```bash
@@ -96,6 +96,10 @@ node projects/genrank-geo-rx-research/verify5.mjs      # API·HTML·SSR 메타·
 node projects/genrank-geo-rx-research/e2e5.mjs         # Playwright 49/49 ✓ · 콘솔 에러 0 (e2e5_out.json)
 ```
 
+### ⑧ 실제 URL 크롤 검사 × GenRank 교차 (유지 · v8 배포 자가 크롤 재캡처)
+- 입력란 “04 내 홈페이지 URL”에 주소를 넣으면 `POST /api/genrank/patch`(또는 `GET/POST /api/genrank/audit`)가 서버에서 실제 페이지 HTML을 크롤(8초·사설망 SSRF 차단)해 **13항목(배점 합 100)**을 검사하고 GenRank 활성 질문·인용 도메인·최다 인용 유형과 대조합니다(`src/lib/siteaudit.ts`). 홈의 `#url-audit-sample`은 이 사이트 자신을 같은 엔진으로 크롤한 실제 예시입니다.
+- **v8 배포(2026-12-22 07:27 KST) 자가 크롤 실측 — 100/100, 13항목 모두 통과**: title 63자 · meta description **143자** · og:image · canonical · viewport · lang=ko · JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 5문항) · h1 `AI가 실제로 인용한 문장, 맞혀 보세요` · 본문 **25,681자** · 홈 HTML **394,607바이트**(< 400,000 상한). 교차 facts: `GenRank 활성 질문 5개 중 5개 답함` · `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건` · `최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 5문항·스키마 있음`. 이 결과를 `src/data/site-audit-sample.json`(v8 캡처)에 저장해 홈의 예시 섹션에 그대로 보여 줍니다.
+
 ## 서버 API 호출 경로 (상세)
 
 
@@ -166,7 +170,7 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 ```
 
 - `sitemap.xml`에 홈·`/design`·`/c` 4개·`/b` 4개·`/q` 24개(총 34개 URL) 등록, `robots.txt`는 `Allow: /` + Sitemap, `noindex` 없음. 첫 HTML은 전부 서버 렌더(정적 생성 57페이지, 빌드 로그)이며 `layout.tsx`가 `WebSite`·`WebApplication`·`FAQPage` JSON-LD를 심습니다.
-- **v8 메타 실측(verify5)**: 홈 description 143자 · `/c/services-health-dental` 142자 · `/b/…` 156자 · `/q/…` 147자 · `/design` 150자 이하로 모두 170자 이하이며, 각 페이지의 `og:image`(`/api/og?title=…`)가 200 `image/png`로 응답합니다. `/c` 본문 46,447자・`/q` 1,321자 SSR 확인.
+- **v8 메타 실측(verify5)**: 홈 description 143자 · `/c/services-health-dental` 152자 · `/b/…` 156자 · `/q/…` 147자 · `/design` 161자로 모두 170자 이하이며, 각 페이지의 `og:image`(`/api/og?title=…`)가 200 `image/png`로 응답합니다. `/c` 본문 46,447자・`/q` 1,321자 SSR 확인.
 
 ## 내 진단 기록(localStorage) · 주간 재검사 알림 · 체크리스트 · 일정
 
@@ -199,7 +203,7 @@ curl -sI "https://genrank-geo-rx.vercel.app/api/og?title=%EC%B9%98%EA%B3%BC%20AI
 
 ## 이 앱이 하는 일
 
-업종과 내 가게·서비스명, **발행 직전 초안**(홈페이지 소개글·FAQ·네이버 블로그 초안 모두 가능), 선택적으로 **내 홈페이지 URL**을 입력하면 아래 4단계 패치 리포트를 돌려줍니다. **홈 첫 화면(서버 렌더 HTML)에는 입력 폼 바로 아래 AI 인용 쟁탈 실험실(치과 예시 28점 → 100점 실시간 토글), 경쟁사 인용 역설계 1:1 대조표, 교차 발견 5, URL 크롤 예시, 누락 질문·JSON-LD·원고 패치 미리보기가 바로 보입니다.** 예시 4개 업종은 원클릭 예시 초안 채우기 + 채점 버튼으로 바로 체험할 수 있습니다.
+업종과 내 가게·서비스명, **발행 직전 초안**(홈페이지 소개글·FAQ·네이버 블로그 초안 모두 가능), 선택적으로 **내 홈페이지 URL**을 입력하면 아래 4단계 패치 리포트를 돌려줍니다. **v8 홈 첫 화면(서버 렌더 HTML)에는 AI 인용 블라인드 퀴즈 카드와 2026-52주 실측 역설 3종이 먼저 보이고, 2차 서랍(내 원고·URL 올려서 실험하기) 아래 AI 인용 쟁탈 실험실(치과 예시 28점 → 100점 실시간 토글), 경쟁사 인용 역설계 1:1 대조표, 교차 발견 5, URL 크롤 예시, 누락 질문·JSON-LD·원고 패치 미리보기가 바로 보입니다.** 예시 4개 업종은 원클릭 예시 초안 채우기 + 채점 버튼으로 바로 체험할 수 있습니다.
 
 **예시 패치와 내 패치의 차이** — 홈 미리보기·`/c`·`/b`·`/q` 예시 페이지와 원클릭 예시 초안의 패치 산출물은 예시 브랜드의 구체적인 **예시 값**(예: `미소플러스치과` · `서울 강남구 테헤란로 152` · `02-555-0142` · `임플란트 120만 원부터` · `서울대 치과대학 출신 원장 3인 협진`)으로 `[도로명 주소]`·`[핵심 강점 1]` 같은 빈 자리를 채워 실제 발행본처럼 보여 줍니다(`src/lib/examples.ts`의 `facts`). 반면 **내가 직접 쓴 브랜드·초안**을 채점하면 모르는 정보를 지어내지 않고 그 자리만 `[대괄호]` 안내로 남기며, 그 안내를 실제 정보로 바꾸면 된다고 화면에 적어 줍니다.
 
@@ -383,7 +387,7 @@ src/
   data/
     categories-snapshot.json          # 업종 목록 스냅샷(라이브 실패 시 폴백)
     samples/*.json                    # 예시 4개 업종 실측 응답 스냅샷 (측정 주차 2026-52주) + v7: topBrandOverview·runnerUpOverview·questionDigests
-    site-audit-sample.json            # 실제 URL 크롤 예시(자가 크롤 2026-12-21 캡처) (신규)
+    site-audit-sample.json            # 실제 URL 크롤 예시(자가 크롤 2026-12-22 v8 배포 캡처, 100/100 · 394,607B · 25,681자)
 public/
   og.png · screenshots/*.png · fonts/noto-{sans,serif}-kr-og.ttf · fonts/OFL.txt
 ```
