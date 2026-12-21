@@ -330,9 +330,9 @@ export function slimDiagnosisForLab(d: DiagnosisResponse): DiagnosisResponse {
       ...dg,
       responses: dg.responses.map((r) => ({
         ...r,
-        entityNames: r.entityNames.slice(0, 2),
-        citations: r.citations.slice(0, 2),
-        excerpt: r.excerpt.slice(0, 140),
+        entityNames: r.entityNames.slice(0, 1),
+        citations: r.citations.slice(0, 1),
+        excerpt: r.excerpt.slice(0, 120),
       })),
     }));
   return {
@@ -340,7 +340,7 @@ export function slimDiagnosisForLab(d: DiagnosisResponse): DiagnosisResponse {
     category: d.category,
     brand: d.brand,
     meta: d.meta,
-    rankings: { total: d.rankings.total, leader: d.rankings.leader, rows: d.rankings.rows, myRank: d.rankings.myRank, myScore: d.rankings.myScore },
+    rankings: { total: d.rankings.total, leader: d.rankings.leader, rows: [], myRank: d.rankings.myRank, myScore: d.rankings.myScore },
     channels: d.channels,
     blankChannel: d.blankChannel,
     matrix: { window: d.matrix.window, surfaces: d.matrix.surfaces, rows: [] },
@@ -354,12 +354,60 @@ export function slimDiagnosisForLab(d: DiagnosisResponse): DiagnosisResponse {
     },
     graph: { window: null, competitors: [], edges: [], domainFlow: [], sourceDomains: [] },
     questions: d.questions,
-    competitor: d.competitor ?? null,
+    // v9: 홈 RSC payload를 400KB 아래로 유지하려고 competitor도 실험실이 읽는 필드만 남긴다.
+    // (CitationLab은 name·questions[].inclusionRate·channels·zeroChannels·mentions·trials,
+    //  lab.ts는 weakQuestions[].slug·active·inclusionRate·questions[].slug만 읽는다)
+    competitor: slimCompetitor(d.competitor ?? null, targetSlug),
     runnerUp: null,
     questionDigests: slimDigests,
     channelCitationMix: [],
     plan: { actions: [], templates: [] },
     reportText: "",
     source: d.source,
+  };
+}
+
+function slimCompetitorQuestion(q: CompetitorQuestionView, keepChannels: boolean): CompetitorQuestionView {
+  return {
+    slug: q.slug,
+    text: q.text,
+    status: q.status,
+    inclusionRate: q.inclusionRate,
+    mentions: q.mentions,
+    trials: q.trials,
+    meanRank: null,
+    channels: keepChannels
+      ? q.channels.filter((c) => c.trials > 0).map((c) => ({ model_id: c.model_id, short: c.short, mentions: c.mentions, trials: c.trials }))
+      : [],
+    zeroChannels: q.zeroChannels,
+    inCategory: false,
+    active: q.active,
+    href: "",
+  };
+}
+
+/** 실험실 대상 질문(약한 질문)의 채널 기록만 남긴다 — 나머지 질문은 포함률 기울 계산에만 쓴다. */
+function slimCompetitor(c: DiagnosisResponse["competitor"], targetSlug: string | undefined): DiagnosisResponse["competitor"] {
+  if (!c) return c;
+  return {
+    name: c.name,
+    slug: c.slug,
+    rank: c.rank,
+    score: c.score,
+    previousRank: c.previousRank,
+    entityId: c.entityId,
+    website: c.website,
+    citedAnswers: c.citedAnswers,
+    inclusionRate4w: c.inclusionRate4w,
+    trials4w: c.trials4w,
+    mentions4w: c.mentions4w,
+    questionsScored: null,
+    sources: [],
+    questions: c.questions.map((q) => slimCompetitorQuestion(q, q.slug === targetSlug)),
+    weakQuestions: c.weakQuestions.slice(0, 3).map((q) => slimCompetitorQuestion(q, q.slug === targetSlug)),
+    strongQuestions: [],
+    coMentions: [],
+    weekStart: c.weekStart,
+    href: c.href,
   };
 }

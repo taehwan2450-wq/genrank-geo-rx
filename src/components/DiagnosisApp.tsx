@@ -10,9 +10,11 @@ import type { PlayCategory, PlayData } from "@/lib/play";
 import type { QuizCard } from "@/lib/quiz";
 import CategoryPicker, { type SelectedCategory } from "./CategoryPicker";
 import PlayGround from "./PlayGround";
+import RevisitBar from "./RevisitBar";
 import ResultView from "./ResultView";
 import { AlertIcon, ArrowUpRightIcon, CheckIcon, FileTextIcon, GlobeIcon, InfoIcon, LoaderIcon, TargetIcon, TrendingUpIcon } from "./Icons";
 import { SourceLink, cn } from "./ui";
+import { measurementWeek } from "@/lib/week";
 
 const MIN_DRAFT_CHARS = 20;
 const MAX_DRAFT_CHARS = 3000;
@@ -27,15 +29,15 @@ const PHASES = [
 const FEATURES = [
   {
     number: "01",
-    title: "AI 인용 블라인드 퀴즈 (첫 화면)",
+    title: "일일 AI 인용 블라인드 문장 게임 & 친구 도전장 (첫 화면)",
     description:
-      "2026-52주 실제 AI 답변 발췌와 미인용 홍보 문장을 섞은 3지선다. 고르면 인용 AI 채널·출처 도메인·근거 원문·GenRank 질문 링크가 펼쳐지고 연속 정답이 기록됩니다.",
+      "2026-52주 실제 AI 답변 발췌와 미인용 홍보 문장을 섞은 3지선다. 고르면 인용 AI 채널·출처 도메인·근거 원문·지도 검색과 함께 내 감별 점수 카드(정답 수·무작위 추측 대비 상위 %)가 열리고, 친구에게 보낼 고정 도전장 주소(/play/…)와 결과 카드 PNG를 바로 복사·공유합니다. 연속 정답·최고 기록도 첫 화면 상태 바에 쌓입니다.",
   },
   {
     number: "02",
     title: "2026-52주 실측 역설 탐지기 (Live Anomaly Finder)",
     description:
-      "rankings·matrix·entities/overview·questions/results·citations를 교차 연산해 무주공산·공식 사이트 실종·채널 불일치 역설 3종을 분자/분모·측정 주차·GenRank 원문 링크와 제시합니다.",
+      "rankings·matrix·entities/overview·questions/results·citations를 교차 연산해 무주공산·공식 사이트 실종·채널 불일치 역설 3종을 분자/분모·측정 주차·GenRank 원문 링크와 제시하고, 1위 브랜드를 네이버지도·카카오맵·구글 지도에서 바로 찾고 다음 측정 주차 재검사 .ics 일정으로 캘린더에 담습니다.",
   },
   {
     number: "03",
@@ -77,12 +79,12 @@ const AUDIENCE = [
   },
   {
     tag: "언제",
-    title: "첫 화면 30초 — 퀴즈 한 문제",
-    body: "출처를 읽지 않고도 첫 화면에서 바로 퀴즈를 풀고 역설 3종을 본 뒤, 궁금해질 때 내 초안을 넣어 실험합니다.",
+    title: "매일 아침 30초 — 오늘의 3지선다 한 문제",
+    body: "첫 화면 상태 바에서 이번 주 새 문제·내 연속 정답·최고 기록·저장한 진단·지난주 대비를 보고, 한 문제 풀고 결과 카드를 친구에게 보냅니다. 새 측정 주차가 나오면 배지로 알려 다시 찾아옵니다.",
   },
   {
     tag: "기존 대비",
-    title: "순위표 보기 → 실측 AI 답변을 맞히고 내 1문장으로 빼앗기",
+    title: "순위표 보기 → 실측 AI 답변을 맞추고 내 1문장으로 빼앗기",
     body: "순위만 보던 것을 실제 AI 답변 발췌·인용 도메인·채널 차이와 대조해 빠진 질문과 구조를 채운 JSON-LD·원고로 고칩니다.",
   },
 ];
@@ -492,7 +494,7 @@ export default function DiagnosisApp({
 
   const latestWeekStart = [latestWeek?.weekStart ?? null, liveWeekStart].filter(Boolean).sort().slice(-1)[0] ?? null;
   const newerWeekEntry = latestWeekStart ? history.find((item) => item.weekStart && item.weekStart < latestWeekStart) ?? null : null;
-  const newerWeekLabel = latestWeekStart ? latestWeekStart : null;
+  const newerWeekLabel = latestWeekStart ? measurementWeek(latestWeekStart)?.isoLabel ?? latestWeekStart : null;
 
   return (
     <div className="min-h-screen text-stone-900">
@@ -505,8 +507,8 @@ export default function DiagnosisApp({
             </span>
             <span className="leading-tight">
               <span className="display-serif block text-[15px] font-black tracking-tight text-stone-50">GEO Patch Studio</span>
-              <span className="hidden text-[10px] font-medium text-stone-400 sm:block">
-                AI 인용 블라인드 퀴즈 & 실측 역설 탐지기 · GenRank 공모전 개발 트랙 0197
+              <span className="hidden text-[10px] font-medium text-stone-400 lg:block">
+                일일 AI 인용 문장 게임 &amp; 도전장 · GenRank 공모전 0197
               </span>
             </span>
           </Link>
@@ -514,7 +516,7 @@ export default function DiagnosisApp({
             {weekChip && (
               <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-600 px-2.5 py-1 text-[10px] font-extrabold text-stone-100 sm:inline-flex sm:text-[11px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
-                <span className="hidden sm:inline">GenRank </span>측정 주차 {weekChip}
+                <span className="hidden xl:inline">GenRank </span>측정 주차 {latestWeek?.isoLabel ?? weekChip}
               </span>
             )}
             {weeklySummary && (
@@ -546,23 +548,49 @@ export default function DiagnosisApp({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6 sm:pt-6">
+      <main className="mx-auto max-w-6xl px-4 pb-20 pt-3 sm:px-6 sm:pt-6">
+        {/* v9: 첫 화면 최상단 — 내 기록 상태 바 (이번 주 새 문제 · 연속 정답 · 최고 기록 · 저장한 진단 · 지난주 대비 + 새 측정 주차 배지) */}
+        <div className="mb-3 sm:mb-4">
+          <RevisitBar
+            weekLabel={latestWeek?.isoLabel ?? "2026-52주"}
+            weekStart={latestWeekStart}
+            quizTotal={initialPlay.totalQuizCards ?? initialPlay.quiz.length}
+            historyCount={history.length}
+            historyReady={historyReady}
+            weekly={
+              weeklySummary
+                ? { previousLabel: weeklySummary.previousLabel, risers: weeklySummary.risers, fallers: weeklySummary.fallers, scope: weeklySummary.scope }
+                : null
+            }
+            newerWeek={
+              newerWeekEntry
+                ? { brand: newerWeekEntry.brand, fromWeekLabel: newerWeekEntry.weekLabel, weekLabel: newerWeekLabel ?? latestWeekStart ?? "" }
+                : null
+            }
+            onRecheckNewer={() => {
+              if (newerWeekEntry) recheckEntry(newerWeekEntry);
+            }}
+          />
+        </div>
+
         {/* Hero — H1 한 줄 + 짧은 부제 1줄만 */}
         <section className="paper-grid">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center border border-stone-900 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-stone-900 sm:tracking-[0.12em]">
-              {latestWeek ? latestWeek.isoLabel : "2026-52주"} 실측 · GenRank API v2
+              {latestWeek ? latestWeek.isoLabel : "2026-52주"} 실측 · 일일 AI 인용 문장 게임
             </span>
             <span className="hidden items-center border border-stone-400 px-2 py-0.5 font-mono text-[10px] font-bold text-stone-600 sm:inline-flex">
-              공모전 개발 트랙 0197
+              GenRank 공모전 개발 트랙 0197
             </span>
-            <SourceLink />
+            <span className="hidden sm:inline-flex">
+              <SourceLink />
+            </span>
           </div>
-          <h1 className="display-serif mt-2 text-[1.8rem] font-black leading-[1.12] tracking-tight text-stone-950 sm:mt-2.5 sm:text-[2.85rem]">
+          <h1 className="display-serif mt-1.5 text-[1.8rem] font-black leading-[1.1] tracking-tight text-stone-950 sm:mt-2.5 sm:text-[2.85rem]">
             AI가 <span className="text-orange-700">실제로 인용한 문장</span>, 맞혀 보세요
           </h1>
-          <p className="mt-1 max-w-3xl break-keep text-[12.5px] font-bold leading-snug text-stone-800 sm:text-[14.5px]">
-            월요일 아침 AI에 내 가게가 안 보여 답답한 <span className="text-orange-700">소상공인·마케터</span>가 30초 만에 푸는 문제 — {latestWeek ? latestWeek.isoLabel : "2026-52주"} GenRank 실측 <span className="text-orange-700">인용 블라인드 퀴즈 &amp; 역설 탐지기</span>.
+          <p className="mt-1.5 max-w-3xl break-keep text-[13px] font-bold leading-snug text-stone-800 sm:text-[14.5px]">
+            월요일 아침 AI에 내 가게가 안 보여 답답한 <span className="text-orange-700">소상공인·마케터</span>가 30초 만에 푸는 <span className="text-orange-700">일일 블라인드 AI 인용 문장 게임</span> — 풀면 결과 카드가 도전장이 됩니다.
           </p>
         </section>
 
@@ -1014,7 +1042,7 @@ export default function DiagnosisApp({
           <div className="max-w-xl">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center border border-stone-500 font-mono text-[10px] font-black text-stone-100">GP</span>
-              <p className="display-serif text-sm font-black text-stone-50">GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기</p>
+              <p className="display-serif text-sm font-black text-stone-50">GEO Patch Studio — 일일 AI 인용 블라인드 문장 게임 &amp; 도전장</p>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-stone-400">
               GenRank.com 공개 API v2(한국어 인덱스)의 2026-52주 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설을 보여 주고,

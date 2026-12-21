@@ -22,8 +22,8 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
   const missing = patch.questionCoverage.missing;
   const weekUrl = genrankWeekUrl(diagnosis.meta.weekStart, category.key);
   const weekly = summarizeWeeklyChange(diagnosis);
-  const afterLines = patch.manuscript.after.split("\n").slice(0, 12);
-  const jsonLines = patch.jsonLd.code.split("\n").slice(0, 16).join("\n");
+  const afterLines = patch.manuscript.after.split("\n").slice(0, 8);
+  const jsonLines = patch.jsonLd.code.split("\n").slice(0, 10).join("\n");
   const topQuestions = patch.questionCoverage.items.slice(0, 5);
   const sampleSiteAudit = sampleSiteAuditRaw as unknown as SiteAuditResult;
 

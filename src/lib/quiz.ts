@@ -43,6 +43,8 @@ export interface QuizCard {
   domainTypeLabel: string;
   citationTitle: string | null;
   citationUrl: string | null;
+  /** 정답 문장이 실제로 답변에서 언급한 1순위 장소·브랜드 (지도 검색 링크용 — 실측 응답의 entities[0]) */
+  leadEntity: string | null;
   /** 근거 원문 발췌 (실제 AI 답변) */
   excerpt: string;
   options: QuizOption[];
@@ -227,6 +229,7 @@ interface SourceSentence {
   model_id: string;
   modelName: string;
   sentence: string;
+  leadEntity: string | null;
 }
 
 /**
@@ -253,6 +256,7 @@ export function buildQuizCards(opts: QuizBuildOptions): QuizCard[] {
         model_id: response.model_id,
         modelName: response.modelName,
         sentence,
+        leadEntity: response.entityNames?.[0]?.trim() || null,
       });
     });
     if (list.length > 0) perQuestion.push(list);
@@ -341,6 +345,7 @@ export function buildQuizCards(opts: QuizBuildOptions): QuizCard[] {
       domainTypeLabel: citationTypeLabel(primaryCitation.type ?? "other"),
       citationTitle: primaryCitation.title,
       citationUrl: primaryCitation.url,
+      leadEntity: src.leadEntity,
       excerpt: cleanAnswerText(src.digest.responses[src.responseIndex].excerpt),
       options: order,
       correctIndex,

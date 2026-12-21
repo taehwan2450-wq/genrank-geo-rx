@@ -40,6 +40,8 @@ export interface Anomaly {
   kicker: string;
   title: string;
   short: string;
+  /** 역설의 주인공이 되는 실제 브랜드·장소 이름 — 지도 검색 등 실용 액션에 그대로 쓴다 */
+  place?: string | null;
   body: string;
   weekStart: string;
   weekLabel: string;
@@ -265,6 +267,7 @@ function zeroMentionGap(d: DiagnosisResponse, week: WeekMeta): Anomaly | null {
     kicker: "무주공산 역설 · Zero-Mention Gap",
     title,
     short: `1위 ${comp.name} ${target.inclusionRate !== null ? `${pct1(target.inclusionRate)} (${target.mentions}/${target.trials}회)` : "상위 10개 밖"} · 빈자리 ${topDomain ? `${topDomain.domain} ${topDomain.count}/${digestTotal}답변` : "–"}`,
+    place: comp.name,
     body,
     weekStart: week.weekStart,
     weekLabel: week.weekLabel,
@@ -403,6 +406,7 @@ function externalCitationSkew(d: DiagnosisResponse, week: WeekMeta): Anomaly | n
     kicker: "공식 사이트 실종 역설 · External Citation Skew",
     title: `${josa(`1위 ${top.name}`, "을를")} 언급한 AI 답변의 인용 출처 ${top.total}건 중 자사 도메인 ${top.own}건(${pct1(topShare)}) — 외부 도메인 ${top.external}건(${pct1(externalShare)})에 의존${runner ? ` · 2위 ${runner.name} 자사 도메인 ${runner.own}/${runner.total}(${pct1(runner.own / runner.total)})` : ""}`,
     short: `1위 자사 도메인 ${top.own}/${top.total}(${pct1(topShare)}) · 외부 ${top.external}/${top.total}(${pct1(externalShare)})${runner ? ` · 2위 자사 ${runner.own}/${runner.total}(${pct1(runner.own / runner.total)})` : ""}`,
+    place: top.name,
     body: `${josa(`1위 ${top.name}`, "을를")} 언급한 답변에서 실제로 인용된 출처 상위 ${topView.sources.length}개의 답변 수 합은 ${top.total}건입니다. ${websiteLine}. 상위 출처는 ${sourceLine}.${runnerLine} 같은 업종에서 1위와 2위의 차이는 콘텐츠 품질이 아니라 "AI가 어느 도메인을 출처로 다는가"에서 갈립니다.`,
     weekStart: week.weekStart,
     weekLabel: week.weekLabel,
@@ -521,6 +525,7 @@ function channelSplit(d: DiagnosisResponse, week: WeekMeta): Anomaly | null {
       kicker: "채널 불일치 역설 · Channel Split",
       title: `같은 질문 “${best.digest.text}”에서 AI 채널 ${best.channelsWithEntity}개가 서로 다른 ${best.distinct}개 브랜드를 1순위로 언급${typeGap ? ` — ${typeGap.label} 인용률은 ${typeGap.max.short} ${Math.round(typeGap.max.share * 100)}% vs ${typeGap.min.short} ${Math.round(typeGap.min.share * 100)}% (${typeGap.gapPp}%p)` : ""}`,
       short: `${best.channelsWithEntity}개 채널이 ${best.distinct}개 브랜드를 1순위로${typeGap ? ` · ${typeGap.label} 인용 ${typeGap.gapPp}%p 격차` : ""}`,
+      place: best.leaders[0]?.brand ?? null,
       body: `같은 질문에 대한 2026-52주 실제 AI 답변에서 채널별 1순위 브랜드는 ${leaderLine}${josaRo(lastLeaderBrand)} 갈렸습니다.${
         typeGap
           ? ` 업종 전체 인용 출처 유형으로 보면 ${josa(typeGap.label, "을를")} 인용한 답변 비율이 ${typeGap.max.short} ${typeGap.max.responses}/${typeGap.max.answers}(${Math.round(typeGap.max.share * 100)}%)와 ${typeGap.min.short} ${typeGap.min.responses}/${typeGap.min.answers}(${Math.round(typeGap.min.share * 100)}%)로 ${typeGap.gapPp}%p 벌어집니다.`
@@ -542,6 +547,7 @@ function channelSplit(d: DiagnosisResponse, week: WeekMeta): Anomaly | null {
     kicker: "채널 불일치 역설 · Channel Split",
     title: `같은 업종 질문에서 ${typeGap.label} 인용률이 채널마다 갈립니다 — ${typeGap.max.short} ${Math.round(typeGap.max.share * 100)}% vs ${typeGap.min.short} ${Math.round(typeGap.min.share * 100)}% (${typeGap.gapPp}%p)`,
     short: `${typeGap.label} 인용 ${typeGap.max.short} ${typeGap.max.responses}/${typeGap.max.answers} vs ${typeGap.min.short} ${typeGap.min.responses}/${typeGap.min.answers} (${typeGap.gapPp}%p)`,
+    place: null,
     body: `${josa(typeGap.label, "을를")} 인용한 답변 비율이 ${typeGap.max.short} ${typeGap.max.responses}/${typeGap.max.answers}(${Math.round(typeGap.max.share * 100)}%)와 ${typeGap.min.short} ${typeGap.min.responses}/${typeGap.min.answers}(${Math.round(typeGap.min.share * 100)}%)로 ${typeGap.gapPp}%p 벌어집니다.`,
     weekStart: week.weekStart,
     weekLabel: week.weekLabel,

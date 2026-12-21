@@ -64,6 +64,15 @@ export function measurementWeek(weekStartRaw: string | null | undefined): Measur
   return { weekStart, isoLabel, basisDate, rangeLabel, short, full };
 }
 
+/** 다음 측정 주차(week_start + 7일) — 재검사 알림(.ics)·새 주차 배지에 쓴다. */
+export function nextMeasurementWeek(weekStartRaw: string | null | undefined): MeasurementWeek | null {
+  const w = measurementWeek(weekStartRaw);
+  if (!w) return null;
+  const start = parseYmd(w.weekStart);
+  if (!start) return null;
+  return measurementWeek(toYmd(addDays(start, 7)));
+}
+
 /** 원본 week_start와 기준일을 함께 보여주는 상세 라벨 */
 export function measurementWeekDetail(weekStartRaw: string | null | undefined): string {
   const w = measurementWeek(weekStartRaw);

@@ -5,7 +5,7 @@ import { EXAMPLE_PRESETS, findExamplePreset } from "./examples";
 import { TTL, genrankGet, GenRankError } from "./genrank";
 import { buildQuizCards, digestFromQuestionResults, type QuizCard } from "./quiz";
 import type { ApiRankingsResponse, QuestionDigest, QuestionResultsResponse } from "./types";
-import { measurementWeek } from "./week";
+import { measurementWeek, nextMeasurementWeek } from "./week";
 
 /**
  * 첫 화면 놀이터(블라인드 퀴즈 + 실측 역설 탐지기) 데이터를 만든다.
@@ -28,12 +28,19 @@ export interface PlayData {
   /** 서버가 가진 전체 카드 수 (첫 SSR에는 HTML 예산 때문에 일부만 싣고 하이드레이션 뒤 채운다) */
   totalQuizCards?: number;
   anomalies: Anomaly[];
+  /** 다음 측정 주차 — 재측정 알림(.ics)과 새 주차 안내에 쓴다 */
+  nextWeek?: { weekStart: string; isoLabel: string; basisDate: string } | null;
   note?: string;
 }
 
 export const PLAY_CATEGORIES: PlayCategory[] = EXAMPLE_PRESETS.map((preset) => ({ key: preset.key, label: preset.label }));
 
 const liveCache = new Map<string, { expires: number; data: PlayData }>();
+
+function nextWeekOf(weekStart: string | null | undefined): PlayData["nextWeek"] {
+  const next = nextMeasurementWeek(weekStart);
+  return next ? { weekStart: next.weekStart, isoLabel: next.isoLabel, basisDate: next.basisDate } : null;
+}
 
 export async function buildPlayData(categoryKey: string): Promise<PlayData> {
   const preset = findExamplePreset(categoryKey);
@@ -58,6 +65,7 @@ export async function buildPlayData(categoryKey: string): Promise<PlayData> {
       source: "snapshot",
       quiz,
       anomalies,
+      nextWeek: nextWeekOf(diagnosis.meta.weekStart),
     };
   }
   return buildLivePlayData(categoryKey);
@@ -114,6 +122,7 @@ async function buildLivePlayData(categoryKey: string): Promise<PlayData> {
     source: "live",
     quiz,
     anomalies,
+    nextWeek: nextWeekOf(diagnosis.meta.weekStart),
     ...(quiz.length === 0 ? { note: "이 업종은 질문별 AI 답변 발췌가 아직 없어 퀴즈 카드가 비어 있습니다. 아래 '내 원고로 실험하기'에서 초안을 채점해 볼 수 있습니다." } : {}),
   };
   liveCache.set(categoryKey, { expires: Date.now() + TTL.categoryData, data });

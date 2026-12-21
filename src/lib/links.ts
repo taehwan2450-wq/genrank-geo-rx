@@ -57,6 +57,34 @@ export function genrankDisplayPath(href: string): string {
   }
 }
 
+/** 링크 텍스트에 실제 목적지가 드러나도록 호스트+경로(genrank.com/ko-kr/…)를 돌려준다. */
+export function genrankDisplayUrl(href: string): string {
+  if (!href.startsWith(GENRANK_SITE)) return href.replace(/^https?:\/\//, "");
+  return `genrank.com${genrankDisplayPath(href)}`;
+}
+
+export interface MapSearchLink {
+  label: string;
+  /** 실제 목적지 호스트 (링크 텍스트에 함께 표기) */
+  host: string;
+  href: string;
+}
+
+/**
+ * 실제 지도 검색 링크 3종(네이버지도 · 카카오맵 · 구글 지도).
+ * 좌표를 지어내지 않고, GenRank 실측 응답에 등장한 장소·브랜드 이름을 검색어로 넘긴다.
+ */
+export function mapSearchLinks(query: string | null | undefined): MapSearchLink[] {
+  const q = (query ?? "").trim();
+  if (!q) return [];
+  const enc = encodeURIComponent(q);
+  return [
+    { label: "네이버지도", host: "map.naver.com", href: `https://map.naver.com/p/search/${enc}` },
+    { label: "카카오맵", host: "map.kakao.com", href: `https://map.kakao.com/?q=${enc}` },
+    { label: "구글 지도", host: "google.com/maps", href: `https://www.google.com/maps/search/?api=1&query=${enc}` },
+  ];
+}
+
 /** GenRank 전체 출처(인용) 페이지 */
 export const GENRANK_SOURCES_URL = `${GENRANK_KO}/sources`;
 export const genrankSourcesUrl = GENRANK_SOURCES_URL;

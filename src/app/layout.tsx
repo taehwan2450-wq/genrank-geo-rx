@@ -13,7 +13,7 @@ const SITE_JSON_LD = {
       alternateName: "AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기",
       inLanguage: "ko-KR",
       description:
-        "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지기를 첫 화면에서 바로 제공하는 스튜디오. 이어서 내 초안·홈페이지 URL을 채점해 JSON-LD·원고 패치와 1문장 쟁탈 실험실을 돌린다.",
+        "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 일일 블라인드 문장 게임·도전장과 무주공산·외부 인용 편중·채널 불일치 역설 탐지기를 첫 화면에서 바로 제공하는 스튜디오. 정답을 고르면 내 감별 점수 카드와 친구에게 보낼 고정 도전장 주소(/play/…)가 열리고, 지도 검색·재측정 .ics 일정으로 이어지며, 내 초안·홈페이지 URL을 채점해 JSON-LD·원고 패치와 1문장 쟁탈 실험실을 돌린다.",
     },
     {
       "@type": "WebApplication",
@@ -79,15 +79,17 @@ const SITE_JSON_LD = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://genrank-geo-rx.vercel.app"),
-  title: "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank",
+  title: "GEO Patch Studio — 일일 AI 인용 블라인드 문장 게임 & 도전장 | GenRank",
   description:
-    "2026-52주 GenRank 실측 데이터로 AI가 실제로 인용한 문장을 맞히는 블라인드 퀴즈와 무주공산·외부 인용 편중·채널 불일치 역설 탐지기. 문장을 켜고 끄며 인용 자리를 바꾸는 1문장 쟁탈전과 JSON-LD·원고 패치. 출처: GenRank.com",
+    "2026-52주 GenRank 실측 AI 답변으로 AI가 실제로 인용한 문장을 맞히는 일일 3지선다 문장 게임. 풀면 내 감별 점수 카드·친구 도전장·지도·재측정 .ics와 실측 역설 3종이 열립니다. 출처: GenRank.com",
   keywords: [
     "GenRank",
     "GEO",
     "Generative Engine Optimization",
     "AI 인용 최적화",
     "AI 인용 블라인드 퀴즈",
+    "일일 AI 인용 문장 게임",
+    "AI 인용 감별 도전장",
     "실측 역설 탐지기",
     "AI 검색 최적화",
     "JSON-LD",
@@ -99,17 +101,17 @@ export const metadata: Metadata = {
   openGraph: {
     title: "AI가 실제로 인용한 문장, 맞혀 보세요 — GEO Patch Studio",
     description:
-      "2026-52주 GenRank 실측 AI 답변 발췌로 바로 푸는 블라인드 퀴즈. 업종을 바꾸면 무주공산·공식 사이트 실종·채널 불일치 역설 3종이 열립니다. 출처: GenRank.com",
+      "2026-52주 GenRank 실측 AI 답변 발췌로 바로 푸는 일일 블라인드 문장 게임. 정답을 고르면 내 점수 카드와 친구에게 보낼 도전장이 열립니다. 출처: GenRank.com",
     type: "website",
     locale: "ko_KR",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 실측 역설 탐지기" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "GEO Patch Studio — 일일 AI 인용 블라인드 문장 게임 & 도전장" }],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
   twitter: {
     card: "summary_large_image",
     title: "AI가 실제로 인용한 문장, 맞혀 보세요 — GEO Patch Studio",
-    description: "AI 인용 블라인드 퀴즈 · 무주공산·외부 인용 편중·채널 불일치 실측 역설 탐지기 · 1문장 쟁탈전 · JSON-LD·원고 패치. 출처: GenRank.com",
+    description: "일일 AI 인용 블라인드 문장 게임 & 도전장 · 무주공산·외부 인용 편중·채널 불일치 실측 역설 탐지기 · 1문장 쟁탈전 · JSON-LD·원고 패치. 출처: GenRank.com",
     images: ["/og.png"],
   },
 };
