@@ -4,9 +4,9 @@
   "finalUrl": "https://genrank-geo-rx.vercel.app/",
   "host": "genrank-geo-rx.vercel.app",
   "status": 200,
-  "fetchedAt": "2026-12-21T22:27:20.100Z",
-  "elapsedMs": 286,
-  "bytes": 394607,
+  "fetchedAt": "2026-12-21T22:41:32.610Z",
+  "elapsedMs": 242,
+  "bytes": 399503,
   "contentType": "text/html; charset=utf-8",
   "error": null,
   "title": "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank",
@@ -42,8 +42,8 @@
   "hasLocalBusiness": false,
   "hasService": true,
   "hasOrganization": true,
-  "textLength": 25681,
-  "textPreview": "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank 불러오는 중… GenRank API 응답과 페이지를 불러오고 있습니다. 응답이 느리면 잠시만 기다려 주세요. GP GEO Patch Studio AI 인용 블라인드 퀴즈 & 실측 역설 탐지기 · GenRank 공모전 개발 트랙 0197 GenRank 측정 주차 2026-52주 (2026-12-21 기준) 전주 대비 ▲ 7 ▼ 3 역설 탐지기 내 초안 실험 작동 방식 GenRank.com 2026-52주 실측 · GenRank API v2 공모전 개발 트랙 0197 출처: GenRank.com ↗ AI가 실제로 인용한 문장 , 맞혀 보세요 2026-52주 GenRank 실측 데이터로 AI 인용 블",
+  "textLength": 26443,
+  "textPreview": "GEO Patch Studio — AI 인용 블라인드 퀴즈 & 2026-52주 실측 역설 탐지기 | GenRank 불러오는 중… GenRank API 응답과 페이지를 불러오고 있습니다. 응답이 느리면 잠시만 기다려 주세요. GP GEO Patch Studio AI 인용 블라인드 퀴즈 & 실측 역설 탐지기 · GenRank 공모전 개발 트랙 0197 GenRank 측정 주차 2026-52주 (2026-12-21 기준) 전주 대비 ▲ 7 ▼ 3 역설 탐지기 내 초안 실험 작동 방식 GenRank.com 2026-52주 실측 · GenRank API v2 공모전 개발 트랙 0197 출처: GenRank.com ↗ AI가 실제로 인용한 문장 , 맞혀 보세요 월요일 아침 AI에 내 가게가 안 보여 답답한 소상공인·마",
   "checks": [
     {
       "key": "title",
@@ -146,7 +146,7 @@
       "label": "본문 분량",
       "passed": true,
       "weight": 5,
-      "detail": "본문 텍스트 25,681자",
+      "detail": "본문 텍스트 26,443자",
       "hint": "질문에 답하는 문단을 600자 이상으로 갖추면 발췌될 재료가 충분해집니다."
     }
   ],

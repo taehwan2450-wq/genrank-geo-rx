@@ -21,7 +21,7 @@
 - 원본: `docs/screenshots/` — v8 신규 `v8-desktop-quiz.png` · `v8-desktop-reveal.png` · `v8-desktop-anomalies.png` · `v8-desktop-challenge-lab.png` · `v8-mobile-quiz.png` · `v8-mobile-reveal.png` · `v8-mobile-anomaly.png` (기존 `home.png`·`mobile-home.png`도 v8 첫 화면으로 교체). 같은 원본을 `public/screenshots/`에 두어 `/design` 페이지에서도 보여 줍니다.
 - **디자인 명세(텍스트)**: 종이 `#f2eee4` · 먹색 `#1c1917` · 주황 한 점 `#c2410c` · 카드 `#fbf9f3`(그림자 없음 · 1px 잉크 테두리) · 제목 세리프(Noto Serif KR·Nanum Myeongjo) · 본문 산세리프(Pretendard 계열) · 수치/코드 모노스페이스 · 모서리 0.75rem(`sm` 640 · `md` 768 · `lg` 1024 · `xl` 1280). 그라데이션·이모지 아이콘·유령 카드 격자 없음. 퀴즈 카드와 역설 카드는 종이 위 **잉크 괘선(괘선 2px)과 여백**으로 나눈 편집 레이아웃입니다.
 - **첫 화면 실측(E2E)**: 데스크톱 1280×900 — H1 한 줄 + 누가·언제 부제 1줄 아래 **퀴즈 카드 top 288px**, 보기 3개 끝 **548px**(스크롤 없이 전체 선택 가능). 모바일 390×844 — 헤더 한 줄, **퀴즈 카드 top 320px**, 보기 3개 끝 **707px**(첫 화면 844px 안). 가로 오버플로 `scrollWidth - innerWidth = 0`(홈·정답 공개·역설·실험실·리포트).
-- **홈 HTML 399,203바이트**(로컬 빌드, < 자사 URL 크롤 400KB 상한) — 초기 SSR에는 퀴즈 카드 1개(발췌 240자)와 치과 역설 3종만 싣고, 하이드레이션 직후·업종 전환 시 `GET /api/genrank/play`가 전체 카드(업종당 8개)로 채웁니다.
+- **홈 HTML 399,503바이트**(< 자사 URL 크롤 400KB 상한, v8.1 배포 실측) — 로컬 빌드 399,203바이트 — 초기 SSR에는 퀴즈 카드 1개(발췌 240자)와 치과 역설 3종만 싣고, 하이드레이션 직후·업종 전환 시 `GET /api/genrank/play`가 전체 카드(업종당 8개)로 채웁니다.
 
 ## 로컬 실행 방법 — git clone → npm install → GENRANK_API_KEY → npm run dev
 ```bash
@@ -103,7 +103,7 @@ node projects/genrank-geo-rx-research/e2e5.mjs         # Playwright 51/51 ✓ ·
 
 ### ⑨ 실제 URL 크롤 검사 × GenRank 교차 (유지 · v8 배포 자가 크롤 재캡처)
 - 입력란 “04 내 홈페이지 URL”에 주소를 넣으면 `POST /api/genrank/patch`(또는 `GET/POST /api/genrank/audit`)가 서버에서 실제 페이지 HTML을 크롤(8초·사설망 SSRF 차단)해 **13항목(배점 합 100)**을 검사하고 GenRank 활성 질문·인용 도메인·최다 인용 유형과 대조합니다(`src/lib/siteaudit.ts`). 홈의 `#url-audit-sample`은 이 사이트 자신을 같은 엔진으로 크롤한 실제 예시입니다.
-- **v8 배포(2026-12-22 07:27 KST) 자가 크롤 실측 — 100/100, 13항목 모두 통과**: title 63자 · meta description **143자** · og:image · canonical · viewport · lang=ko · JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 5문항) · h1 `AI가 실제로 인용한 문장, 맞혀 보세요` · 본문 **25,681자** · 홈 HTML **394,607바이트**(< 400,000 상한). 교차 facts: `GenRank 활성 질문 5개 중 5개 답함` · `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건` · `최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 5문항·스키마 있음`. 이 결과를 `src/data/site-audit-sample.json`(v8 캡처)에 저장해 홈의 예시 섹션에 그대로 보여 줍니다.
+- **v8.1 배포(2026-12-22 07:41 KST) 자가 크롤 실측 — 100/100, 13항목 모두 통과**: title 63자 · meta description **143자** · og:image · canonical · viewport · lang=ko · JSON-LD 1개(WebSite·WebApplication·Offer·Organization·FAQPage 5문항) · h1 `AI가 실제로 인용한 문장, 맞혀 보세요` · 본문 **26,443자** · 홈 HTML **399,503바이트**(< 400,000 상한). 교차 facts: `GenRank 활성 질문 5개 중 5개 답함` · `AI 인용 출처 46건(도메인 20개)에 이 도메인은 0건` · `최다 인용 유형 기타·공식사이트(50%) 대비 FAQ 5문항·스키마 있음`. 이 결과를 `src/data/site-audit-sample.json`(v8.1 캡처)에 저장해 홈의 예시 섹션에 그대로 보여 줍니다.
 
 ## 서버 API 호출 경로 (상세)
 
@@ -392,7 +392,7 @@ src/
   data/
     categories-snapshot.json          # 업종 목록 스냅샷(라이브 실패 시 폴백)
     samples/*.json                    # 예시 4개 업종 실측 응답 스냅샷 (측정 주차 2026-52주) + v7: topBrandOverview·runnerUpOverview·questionDigests
-    site-audit-sample.json            # 실제 URL 크롤 예시(자가 크롤 2026-12-22 v8 배포 캡처, 100/100 · 394,607B · 25,681자)
+    site-audit-sample.json            # 실제 URL 크롤 예시(자가 크롤 2026-12-22 v8.1 배포 캡처, 100/100 · 399,503B · 26,443자)
 public/
   og.png · screenshots/*.png · fonts/noto-{sans,serif}-kr-og.ttf · fonts/OFL.txt
 ```
