@@ -7,7 +7,7 @@
 
 - **배포 URL:** https://genrank-geo-rx.vercel.app
 - **GitHub:** https://github.com/taehwan2450-wq/genrank-geo-rx (Public)
-- **시연 영상:** https://youtu.be/owNc671Sn7E
+- **시연 영상:** https://youtu.be/eWOXFRg4V-Y (새 GEO Patch Studio 시연 · 32초 · 측정 주차 2026-52주 기준)
 
 ![홈 화면](docs/screenshots/home.png)
 
