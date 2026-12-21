@@ -1,7 +1,8 @@
 "use client";
 
+import { genrankCategoryUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse, PatchDimensionScore } from "@/lib/types";
-import { AlertIcon, ArrowRightIcon, CheckIcon, CloseIcon, SparklesIcon, TargetIcon } from "./Icons";
+import { AlertIcon, ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CloseIcon, SparklesIcon, TargetIcon } from "./Icons";
 import { Pill, SectionHeading, cn } from "./ui";
 
 export function gradeStyle(grade: string): {
@@ -24,12 +25,12 @@ export function gradeStyle(grade: string): {
       };
     case "B":
       return {
-        text: "text-indigo-700",
-        bg: "bg-indigo-50",
-        ring: "ring-indigo-200",
+        text: "text-orange-700",
+        bg: "bg-orange-50",
+        ring: "ring-orange-200",
         stroke: "#6366f1",
-        bar: "bg-indigo-500",
-        darkBadge: "bg-indigo-400/20 text-indigo-200 ring-indigo-300/30",
+        bar: "bg-orange-500",
+        darkBadge: "bg-orange-400/20 text-orange-200 ring-orange-300/30",
       };
     case "C":
       return {
@@ -93,7 +94,7 @@ export function ScoreRing({
 
 function DimensionBar({ dimension }: { dimension: PatchDimensionScore }) {
   const pct = Math.round((dimension.score / dimension.max) * 100);
-  const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-indigo-500" : pct >= 25 ? "bg-amber-500" : "bg-rose-500";
+  const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-orange-500" : pct >= 25 ? "bg-amber-500" : "bg-rose-500";
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4">
       <div className="flex items-baseline justify-between gap-2">
@@ -122,6 +123,20 @@ export default function PatchScoreSection({ data }: { data: PatchApiResponse }) 
         title="초안 AI 인용 적합도 채점"
         subtitle="발행 직전 초안을 GenRank의 실제 AI 질문(questions)과 실제 인용 출처 유형(citations)에 대조해 4개 축 100점 만점으로 채점했습니다."
       />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">채점에 쓴 GenRank 데이터</span>
+        <a href={genrankCategoryUrl(data.diagnosis.category.key)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+          {data.diagnosis.category.name} 업종 페이지 <ArrowUpRightIcon className="h-3 w-3" />
+        </a>
+        {genrankWeekUrl(data.diagnosis.meta.weekStart, data.diagnosis.category.key) && (
+          <a href={genrankWeekUrl(data.diagnosis.meta.weekStart, data.diagnosis.category.key) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+            GenRank 측정 주차 {patch.week?.isoLabel ?? ""} 에디션 <ArrowUpRightIcon className="h-3 w-3" />
+          </a>
+        )}
+        <a href={genrankSourcesUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+          AI 인용 출처 순위 <ArrowUpRightIcon className="h-3 w-3" />
+        </a>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,340px)_1fr]">
         {/* 종합 점수 */}
@@ -141,7 +156,7 @@ export default function PatchScoreSection({ data }: { data: PatchApiResponse }) 
           <p className="mt-3 break-keep text-xs leading-relaxed text-slate-600">{patch.score.verdict}</p>
           <a
             href="#section-sim"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-orange-700"
           >
             패치 후 예상 {patch.simulation.after.total}점 ({patch.simulation.after.grade}등급) 보기
             <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -164,7 +179,7 @@ export default function PatchScoreSection({ data }: { data: PatchApiResponse }) 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-              <SparklesIcon className="h-4 w-4 text-indigo-500" /> 초안 구조 신호 체크리스트
+              <SparklesIcon className="h-4 w-4 text-orange-500" /> 초안 구조 신호 체크리스트
             </h3>
             <p className="mt-0.5 text-[11px] text-slate-400">
               AI가 발췌하기 쉬운 형식과 이 업종에서 인용 비중이 큰 출처 유형이 요구하는 구조를 초안이 갖췄는지 봅니다.

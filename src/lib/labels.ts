@@ -27,7 +27,7 @@ export function channelMeta(modelId: string, apiName?: string): ChannelMeta {
       short: "네이버 AI 브리핑",
       detail: apiName ?? "Naver",
       color: "#03c75a",
-      badgeClass: "bg-lime-50 text-lime-700 ring-lime-200",
+      badgeClass: "bg-green-50 text-green-700 ring-green-200",
     };
   }
   if (id.includes("naver-ai-mode")) {
@@ -36,7 +36,7 @@ export function channelMeta(modelId: string, apiName?: string): ChannelMeta {
       short: "네이버 AI탭",
       detail: apiName ?? "Naver",
       color: "#0ea5e9",
-      badgeClass: "bg-sky-50 text-sky-700 ring-sky-200",
+      badgeClass: "bg-teal-50 text-teal-700 ring-teal-200",
     };
   }
   if (id.startsWith("anthropic/")) {
@@ -71,7 +71,7 @@ export function channelMeta(modelId: string, apiName?: string): ChannelMeta {
     short: apiName ?? modelId,
     detail: modelId,
     color: "#6366f1",
-    badgeClass: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+    badgeClass: "bg-orange-50 text-orange-700 ring-orange-200",
   };
 }
 
@@ -164,8 +164,8 @@ export const CHANNEL_STATUS_META: Record<
   },
   contested: {
     label: "경쟁 중",
-    badgeClass: "bg-sky-50 text-sky-700 ring-sky-200",
-    barClass: "bg-sky-500",
+    badgeClass: "bg-teal-50 text-teal-700 ring-teal-200",
+    barClass: "bg-teal-500",
     hint: "1위 대비 점유율이 50% 이상이지만 아직 1위를 넘지 못했습니다.",
   },
   strong: {

@@ -138,15 +138,15 @@ export default function CategoryPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
-          "flex h-12 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
-          open ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200 hover:border-indigo-300",
+          "flex h-12 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400",
+          open ? "border-orange-400 ring-2 ring-orange-100" : "border-slate-200 hover:border-orange-300",
         )}
       >
         {selected ? (
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-bold text-slate-900">{selected.name_ko}</span>
             {selected.level && (
-              <span className="hidden shrink-0 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 sm:inline">
+              <span className="hidden shrink-0 rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-orange-600 sm:inline">
                 {LEVEL_LABELS[selected.level] ?? ""}
               </span>
             )}
@@ -163,7 +163,7 @@ export default function CategoryPicker({
       {open && (
         <div className="absolute left-0 right-0 z-40 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
           <div className="border-b border-slate-100 p-2">
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 focus-within:border-indigo-400 focus-within:bg-white">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 focus-within:border-orange-400 focus-within:bg-white">
               <SearchIcon className="h-4 w-4 shrink-0 text-slate-400" />
               <input
                 ref={inputRef}
@@ -238,7 +238,7 @@ export default function CategoryPicker({
                 }
                 className={cn(
                   "flex w-full flex-col gap-1 rounded-xl px-3 py-2.5 text-left transition",
-                  highlight === index ? "bg-indigo-50" : "hover:bg-slate-50",
+                  highlight === index ? "bg-orange-50" : "hover:bg-slate-50",
                 )}
               >
                 <div className="flex items-center gap-2">
@@ -262,7 +262,7 @@ export default function CategoryPicker({
                       option.name_en
                     )}
                   </span>
-                  <ArrowUpRightIcon className="hidden h-3.5 w-3.5 shrink-0 text-indigo-400 sm:block" />
+                  <ArrowUpRightIcon className="hidden h-3.5 w-3.5 shrink-0 text-orange-400 sm:block" />
                 </div>
               </button>
             ))}

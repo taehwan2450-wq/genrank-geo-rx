@@ -1,5 +1,7 @@
 import DiagnosisApp, { type LatestWeek } from "@/components/DiagnosisApp";
+import LandingExamplePreview from "@/components/LandingExamplePreview";
 import { SAMPLE_BUNDLES } from "@/data/samples";
+import { buildExamplePayload } from "@/lib/exampleData";
 import { measurementWeek } from "@/lib/week";
 
 /** 예시 스냅샷에 기록된 최신 GenRank 측정 주차(week_start)를 화면 상단 표기에 사용한다. */
@@ -21,6 +23,13 @@ function latestKnownWeek(): LatestWeek | null {
   };
 }
 
-export default function Home() {
-  return <DiagnosisApp latestWeek={latestKnownWeek()} />;
+export default async function Home() {
+  // 첫 화면(서버 렌더 HTML)에 실제 채점·패치 결과가 바로 보이도록 예시 하나를 계산한다.
+  const examplePayload = await buildExamplePayload("services-health-dental");
+  return (
+    <DiagnosisApp
+      latestWeek={latestKnownWeek()}
+      exampleSlot={examplePayload ? <LandingExamplePreview payload={examplePayload} /> : null}
+    />
+  );
 }

@@ -16,16 +16,16 @@ const PRIORITY_STYLES: Record<
     soft: "bg-amber-50 text-amber-800 ring-amber-200",
   },
   2: {
-    ring: "border-indigo-200",
-    badge: "bg-indigo-600 text-white",
-    bar: "bg-indigo-500",
-    soft: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+    ring: "border-orange-200",
+    badge: "bg-orange-600 text-white",
+    bar: "bg-orange-500",
+    soft: "bg-orange-50 text-orange-700 ring-orange-200",
   },
   3: {
-    ring: "border-violet-200",
-    badge: "bg-violet-600 text-white",
-    bar: "bg-violet-500",
-    soft: "bg-violet-50 text-violet-700 ring-violet-200",
+    ring: "border-stone-200",
+    badge: "bg-stone-600 text-white",
+    bar: "bg-stone-500",
+    soft: "bg-stone-50 text-stone-700 ring-stone-200",
   },
 };
 
@@ -120,7 +120,7 @@ export default function PrescriptionSection({ data }: { data: DiagnosisResponse 
                 key={question.slug}
                 className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700"
               >
-                <span className="shrink-0 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600">
+                <span className="shrink-0 rounded-full bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">
                   {question.intentLabel}
                 </span>
                 <span className="truncate">“{question.text}”</span>
@@ -143,7 +143,7 @@ export default function PrescriptionSection({ data }: { data: DiagnosisResponse 
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
-              <FileTextIcon className="h-5 w-5 text-indigo-500" /> 복붙 템플릿
+              <FileTextIcon className="h-5 w-5 text-orange-500" /> 복붙 템플릿
             </h3>
             <p className="mt-0.5 text-sm text-slate-500">
               [대괄호]를 실제 정보로 바꿔 공식 페이지·블로그·플레이스에 올리세요. 오른쪽 위 버튼으로 한 번에 복사됩니다.

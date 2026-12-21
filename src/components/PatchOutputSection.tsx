@@ -1,12 +1,15 @@
 "use client";
 
+import { genrankQuestionUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse } from "@/lib/types";
-import { CheckIcon, FileTextIcon, LayersIcon, SparklesIcon } from "./Icons";
+import { ArrowUpRightIcon, CheckIcon, FileTextIcon, LayersIcon, SparklesIcon } from "./Icons";
 import { CopyButton, Pill, SectionHeading, cn } from "./ui";
 
 export default function PatchOutputSection({ data }: { data: PatchApiResponse }) {
-  const { patch } = data;
+  const { patch, diagnosis } = data;
   const { jsonLd, manuscript } = patch;
+  const realQuestions = patch.questionCoverage.items.filter((item) => !item.synthetic);
+  const weekUrl = genrankWeekUrl(diagnosis.meta.weekStart, diagnosis.category.key);
   const fullPatchText = [
     `# ${manuscript.titleSuggestion}`,
     "",
@@ -28,7 +31,7 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Pill className="bg-indigo-50 text-indigo-700 ring-indigo-200">
+        <Pill className="bg-orange-50 text-orange-700 ring-orange-200">
           <LayersIcon className="h-3.5 w-3.5" /> JSON-LD {jsonLd.schemaType} + FAQPage
         </Pill>
         <Pill className="bg-emerald-50 text-emerald-700 ring-emerald-200">
@@ -66,14 +69,41 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
           <pre className="max-h-[30rem] overflow-auto whitespace-pre-wrap break-words bg-slate-950 px-4 py-4 font-mono text-[11.5px] leading-relaxed text-emerald-100">
             {jsonLd.code}
           </pre>
-          <ul className="space-y-2 border-t border-slate-100 bg-slate-50/60 p-4 lg:border-l lg:border-t-0">
-            {jsonLd.notes.map((note) => (
-              <li key={note} className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-600">
-                <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                <span>{note}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="border-t border-slate-100 bg-slate-50/60 p-4 lg:border-l lg:border-t-0">
+            <ul className="space-y-2">
+              {jsonLd.notes.map((note) => (
+                <li key={note} className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-600">
+                  <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 border-t border-stone-200 pt-3">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">FAQ 질문의 GenRank 원문</p>
+              <ul className="mt-1.5 space-y-1">
+                {realQuestions.slice(0, 6).map((item) => (
+                  <li key={item.slug} className="text-[11px]">
+                    <a
+                      href={genrankQuestionUrl(item.slug)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-start gap-0.5 font-semibold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900"
+                    >
+                      <span>“{item.text}”</span>
+                      <ArrowUpRightIcon className="mt-0.5 h-3 w-3 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+                {weekUrl && (
+                  <li className="pt-1 text-[11px]">
+                    <a href={weekUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+                      GenRank {patch.week?.isoLabel ?? ""} × {diagnosis.category.name} 에디션에서 측정값 보기 <ArrowUpRightIcon className="h-3 w-3" />
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
         </div>
       </article>
 
@@ -98,9 +128,9 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-b border-slate-100 bg-indigo-50/40 px-5 py-3">
+        <div className="flex flex-wrap gap-2 border-b border-slate-100 bg-orange-50/40 px-5 py-3">
           {manuscript.addedBlocks.map((block) => (
-            <span key={block.title} title={block.detail} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-100">
+            <span key={block.title} title={block.detail} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-orange-700 ring-1 ring-inset ring-orange-100">
               + {block.title}
             </span>
           ))}
@@ -120,12 +150,12 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
           </div>
           <div>
             <div className="flex items-center justify-between px-5 py-3">
-              <p className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-700">
-                <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[10px] font-black text-white">AFTER</span> 구조화 패치본
+              <p className="flex items-center gap-1.5 text-xs font-extrabold text-orange-700">
+                <span className="rounded-md bg-orange-600 px-1.5 py-0.5 text-[10px] font-black text-white">AFTER</span> 구조화 패치본
               </p>
-              <span className="text-[10px] font-semibold text-indigo-400">{manuscript.after.length.toLocaleString("ko-KR")}자</span>
+              <span className="text-[10px] font-semibold text-orange-400">{manuscript.after.length.toLocaleString("ko-KR")}자</span>
             </div>
-            <pre className="max-h-[34rem] overflow-y-auto whitespace-pre-wrap break-words bg-indigo-50/30 px-5 pb-5 font-sans text-[12.5px] leading-relaxed text-slate-800">
+            <pre className="max-h-[34rem] overflow-y-auto whitespace-pre-wrap break-words bg-orange-50/30 px-5 pb-5 font-sans text-[12.5px] leading-relaxed text-slate-800">
               {manuscript.after}
             </pre>
           </div>
@@ -135,7 +165,7 @@ export default function PatchOutputSection({ data }: { data: PatchApiResponse })
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {manuscript.addedBlocks.map((block, index) => (
           <div key={block.title} className={cn("card p-4")}>
-            <p className="text-[10px] font-extrabold tracking-[0.14em] text-indigo-400">PATCH {index + 1}</p>
+            <p className="text-[10px] font-extrabold tracking-[0.14em] text-orange-400">PATCH {index + 1}</p>
             <p className="mt-1 text-xs font-extrabold text-slate-900">{block.title}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{block.detail}</p>
           </div>

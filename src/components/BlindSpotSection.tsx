@@ -10,6 +10,7 @@ import {
   recommendationLabels,
   withAlpha,
 } from "@/lib/labels";
+import { genrankCategoryUrl, genrankEntityUrl, genrankWeekUrl } from "@/lib/links";
 import type { DiagnosisResponse } from "@/lib/types";
 import { SparklesIcon, TargetIcon } from "./Icons";
 import { Pill, SectionHeading, cn } from "./ui";
@@ -55,6 +56,22 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
         title="경쟁 환경 참고 — 6개 AI 사각지대 진단"
         subtitle="ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭에서 1위 브랜드와 내 브랜드의 점유율을 나란히 비교하고, 가장 먼저 뚫을 '빈틈 AI 채널'을 찾습니다. (경쟁 환경 참고 근거)"
       />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">이 데이터의 GenRank 출처</span>
+        <a href={genrankCategoryUrl(data.category.key)} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+          {data.category.name} 업종 순위 페이지 ↗
+        </a>
+        {genrankWeekUrl(meta.weekStart, data.category.key) && (
+          <a href={genrankWeekUrl(meta.weekStart, data.category.key) ?? "#"} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+            {fmtDateKo(meta.weekStart)} 측정 주차 에디션 ↗
+          </a>
+        )}
+        {brand.slug && (
+          <a href={genrankEntityUrl(brand.slug)} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+            {brand.name} 브랜드 페이지 ↗
+          </a>
+        )}
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* 업종 순위 Top 10 */}
@@ -64,7 +81,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
               <h3 className="text-sm font-extrabold text-slate-900">업종 순위 Top 10</h3>
               <p className="mt-0.5 text-[11px] text-slate-400">1위 대비 점수 격차 · 전체 {fmtInt(rankings.total)}개 브랜드</p>
             </div>
-            <Pill className="bg-indigo-50 text-indigo-700 ring-indigo-200">{fmtDateKo(meta.weekStart)} 기준</Pill>
+            <Pill className="bg-orange-50 text-orange-700 ring-orange-200">{fmtDateKo(meta.weekStart)} 기준</Pill>
           </div>
           <ol className="divide-y divide-slate-50 px-2 py-1.5">
             {rankings.rows.slice(0, 10).map((row) => {
@@ -74,7 +91,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
                   key={row.id}
                   className={cn(
                     "flex items-center gap-2.5 rounded-lg px-2.5 py-2",
-                    row.isMe && "bg-violet-50 ring-1 ring-inset ring-violet-200",
+                    row.isMe && "bg-stone-50 ring-1 ring-inset ring-stone-200",
                   )}
                 >
                   <span
@@ -94,7 +111,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-slate-800">
                       {row.name}
-                      {row.isMe && <span className="ml-1 text-[10px] font-extrabold text-violet-600">내 브랜드</span>}
+                      {row.isMe && <span className="ml-1 text-[10px] font-extrabold text-stone-600">내 브랜드</span>}
                     </p>
                     <p className="text-[10px] text-slate-400 tnum">
                       {fmtScore(row.score)}점
@@ -117,7 +134,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
             })}
           </ol>
           {brand.rank !== null && brand.rank > 10 && (
-            <div className="border-t border-slate-100 bg-violet-50/60 px-5 py-3 text-[11px] font-semibold text-violet-700">
+            <div className="border-t border-slate-100 bg-stone-50/60 px-5 py-3 text-[11px] font-semibold text-stone-700">
               내 브랜드: {brand.rank}위{brand.score !== null ? ` · ${fmtScore(brand.score)}점` : ""}
             </div>
           )}
@@ -127,7 +144,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
         </div>
 
         {/* 빈틈 AI 채널 추천 */}
-        <div className="relative overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-indigo-50 p-5 lg:col-span-2">
+        <div className="relative overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 lg:col-span-2">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-200/40 blur-2xl" />
           {blankChannel ? (
             <>
@@ -170,7 +187,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
                       </span>
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-white ring-1 ring-inset ring-slate-200/70">
                         <div
-                          className={cn("h-full rounded-full", row.channel.isBlank ? "bg-amber-500" : "bg-indigo-400")}
+                          className={cn("h-full rounded-full", row.channel.isBlank ? "bg-amber-500" : "bg-orange-400")}
                           style={{ width: `${clamp(row.score, 3, 100)}%` }}
                         />
                       </div>
@@ -296,7 +313,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-violet-200 ring-1 ring-violet-300" /> 내 브랜드
+              <span className="h-2.5 w-2.5 rounded-sm bg-stone-200 ring-1 ring-stone-300" /> 내 브랜드
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-sm bg-amber-200 ring-1 ring-amber-300" /> 핀 고정(10위 밖)
@@ -328,7 +345,7 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
                   key={`${row.id ?? row.name}-${row.rank ?? "unranked"}`}
                   className={cn(
                     row.isMe
-                      ? "bg-violet-50/60"
+                      ? "bg-stone-50/60"
                       : row.pinned
                         ? "bg-amber-50/50"
                         : "transition hover:bg-slate-50/60",
@@ -337,21 +354,21 @@ export default function BlindSpotSection({ data }: { data: DiagnosisResponse }) 
                   <td
                     className={cn(
                       "sticky left-0 z-10 border-b border-slate-50 px-4 py-2.5",
-                      row.isMe ? "bg-violet-50" : row.pinned ? "bg-amber-50" : "bg-white",
+                      row.isMe ? "bg-stone-50" : row.pinned ? "bg-amber-50" : "bg-white",
                     )}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
                           "flex h-5 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-extrabold tnum",
-                          row.isMe ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-500",
+                          row.isMe ? "bg-stone-600 text-white" : "bg-slate-100 text-slate-500",
                         )}
                       >
                         {row.rank ?? "—"}
                       </span>
                       <span className="max-w-[170px] truncate text-[12px] font-bold text-slate-800">{row.name}</span>
                       {row.isMe && (
-                        <span className="shrink-0 rounded-full bg-violet-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                        <span className="shrink-0 rounded-full bg-stone-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
                           내 브랜드{row.synthetic ? " · 미순위" : ""}
                         </span>
                       )}

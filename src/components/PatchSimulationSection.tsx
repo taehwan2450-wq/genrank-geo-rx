@@ -1,7 +1,8 @@
 "use client";
 
+import { genrankCategoryUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse, PatchScoreSnapshot } from "@/lib/types";
-import { ArrowRightIcon, CheckIcon, SparklesIcon } from "./Icons";
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, SparklesIcon } from "./Icons";
 import { Pill, SectionHeading, cn } from "./ui";
 import { gradeStyle } from "./PatchScoreSection";
 
@@ -27,11 +28,11 @@ function ScoreColumn({
     <div
       className={cn(
         "rounded-3xl border p-5",
-        variant === "after" ? "border-indigo-300 bg-indigo-50/60 shadow-lg shadow-indigo-500/10" : "border-slate-200 bg-white",
+        variant === "after" ? "border-orange-300 bg-orange-50/60 shadow-lg shadow-orange-500/10" : "border-slate-200 bg-white",
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className={cn("text-[11px] font-extrabold uppercase tracking-wider", variant === "after" ? "text-indigo-600" : "text-slate-400")}>{label}</p>
+        <p className={cn("text-[11px] font-extrabold uppercase tracking-wider", variant === "after" ? "text-orange-600" : "text-slate-400")}>{label}</p>
         <span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black", style.bg, style.text)}>{snapshot.grade}</span>
       </div>
       <p className="mt-2 text-4xl font-black tracking-tight text-slate-900 tnum">
@@ -71,11 +72,22 @@ export default function PatchSimulationSection({ data }: { data: PatchApiRespons
         title="패치 전 → 후 예상 AI 인용 커버리지 시뮬레이션"
         subtitle="같은 채점 기준으로 패치본 원고와 JSON-LD를 다시 채점했습니다. 패치를 적용했을 때 AI 질문 커버리지와 인용 적합도가 얼마나 오르는지 비교합니다."
       />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">비교 기준 데이터</span>
+        <a href={genrankCategoryUrl(data.diagnosis.category.key)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+          GenRank {data.diagnosis.category.name} 업종 페이지 <ArrowUpRightIcon className="h-3 w-3" />
+        </a>
+        {genrankWeekUrl(data.diagnosis.meta.weekStart, data.diagnosis.category.key) && (
+          <a href={genrankWeekUrl(data.diagnosis.meta.weekStart, data.diagnosis.category.key) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+            측정 주차 {patch.week?.isoLabel ?? ""} ({patch.week?.basisDate ?? ""} 기준) 에디션 <ArrowUpRightIcon className="h-3 w-3" />
+          </a>
+        )}
+      </div>
 
       <div className="grid items-stretch gap-3 lg:grid-cols-[1fr_auto_1fr]">
         <ScoreColumn label="패치 전 · 지금 초안" snapshot={before} variant="before" />
         <div className="flex items-center justify-center lg:flex-col lg:gap-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-stone-900 text-white shadow-lg shadow-orange-500/25">
             <ArrowRightIcon className="h-5 w-5 rotate-90 lg:rotate-0" />
           </span>
           <Pill className="bg-emerald-50 text-emerald-700 ring-emerald-200">
@@ -134,7 +146,7 @@ export default function PatchSimulationSection({ data }: { data: PatchApiRespons
                         <div className="h-full rounded-full bg-slate-300" style={{ width: `${Math.max(2, beforePct)}%` }} />
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500" style={{ width: `${Math.max(2, afterPct)}%` }} />
+                        <div className="h-full rounded-full bg-orange-600" style={{ width: `${Math.max(2, afterPct)}%` }} />
                       </div>
                     </div>
                   </div>

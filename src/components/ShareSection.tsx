@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { genrankCategoryUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/links";
 import type { DiagnosisResponse } from "@/lib/types";
 import { ArrowUpRightIcon, CheckIcon, LinkIcon, PrintIcon, ShareIcon } from "./Icons";
 import { CopyButton, SectionHeading, cn } from "./ui";
@@ -26,7 +27,7 @@ export default function ShareSection({
   const shareUrl = useSyncExternalStore(
     noopSubscribe,
     () => {
-      const url = new URL(window.location.pathname, window.location.origin);
+      const url = new URL("/", window.location.origin);
       url.searchParams.set("category", data.category.key);
       url.searchParams.set("brand", data.brand.input);
       if (draft && draft.trim().length > 0 && draft.length <= 1200) {
@@ -119,7 +120,7 @@ export default function ShareSection({
                 <button
                   type="button"
                   onClick={() => void handleWebShare()}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-sm font-extrabold text-white shadow-lg shadow-indigo-500/20 transition hover:from-indigo-500 hover:to-violet-500"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-orange-700 px-4 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-800"
                 >
                   <ShareIcon className="h-4 w-4" /> 공유하기
                 </button>
@@ -127,14 +128,14 @@ export default function ShareSection({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
               >
                 <PrintIcon className="h-4 w-4" /> 인쇄 · PDF로 저장
               </button>
             </div>
 
-            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
-              <p className="text-[11px] font-extrabold text-indigo-700">공유 링크 안내</p>
+            <div className="rounded-2xl border border-orange-100 bg-orange-50/60 p-4">
+              <p className="text-[11px] font-extrabold text-orange-700">공유 링크 안내</p>
               <p className="mt-1 break-all text-[11px] leading-relaxed text-slate-500">
                 {shareUrl || "링크를 준비하는 중…"}
               </p>
@@ -144,12 +145,30 @@ export default function ShareSection({
             </div>
 
             <a
-              href={data.category.url}
+              href={genrankCategoryUrl(data.category.key)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:border-orange-300 hover:text-orange-700"
             >
-              GenRank.com에서 “{data.category.name}” 전체 순위 보기 <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              GenRank.com “{data.category.name}” 업종 페이지 보기 <ArrowUpRightIcon className="h-3.5 w-3.5" />
+            </a>
+            {genrankWeekUrl(data.meta.weekStart, data.category.key) && (
+              <a
+                href={genrankWeekUrl(data.meta.weekStart, data.category.key) ?? "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:border-orange-300 hover:text-orange-700"
+              >
+                이 측정 주차({weekLabel ?? data.meta.weekStart}) 에디션 보기 <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <a
+              href={genrankSourcesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:border-orange-300 hover:text-orange-700"
+            >
+              GenRank.com 전체 AI 인용 출처 순위 <ArrowUpRightIcon className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
@@ -162,7 +181,7 @@ export default function ShareSection({
               href={data.source.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-extrabold text-slate-800 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-700"
+              className="font-extrabold text-slate-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-700"
             >
               출처: GenRank.com
             </a>
@@ -173,7 +192,7 @@ export default function ShareSection({
             href={data.source.apiDocUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold underline-offset-2 hover:text-indigo-700 hover:underline"
+            className="font-semibold underline-offset-2 hover:text-orange-700 hover:underline"
           >
             GenRank API v2 문서 ↗
           </a>

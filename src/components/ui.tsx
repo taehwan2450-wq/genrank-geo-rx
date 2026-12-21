@@ -79,12 +79,12 @@ export function CopyButton({
       onClick={handleClick}
       aria-label={copied ? copiedLabel : label}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-1",
+        "inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-1",
         copied
           ? "border-emerald-300 bg-emerald-50 text-emerald-700"
           : variant === "dark"
-            ? "border-slate-900 bg-slate-900 text-white hover:border-indigo-700 hover:bg-indigo-700 hover:text-white"
-            : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700",
+            ? "border-slate-900 bg-slate-900 text-white hover:border-orange-700 hover:bg-orange-700 hover:text-white"
+            : "border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700",
         className,
       )}
       {...rest}
@@ -127,7 +127,7 @@ export function SectionHeading({
 }) {
   return (
     <div id={id} className="flex scroll-mt-24 items-start gap-3.5 sm:gap-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-base font-extrabold text-white shadow-lg shadow-indigo-500/25">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-stone-900 text-base font-extrabold text-white shadow-lg shadow-orange-500/25">
         {number}
       </div>
       <div className="min-w-0 pt-0.5">
@@ -145,7 +145,7 @@ export function SourceLink({ className }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700",
+        "inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-orange-300 hover:text-orange-700",
         className,
       )}
     >

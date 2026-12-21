@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { clamp, fmtDateKo, fmtInt, fmtPct } from "@/lib/labels";
+import { genrankCategoryUrl, genrankSourcesUrl, genrankWeekUrl } from "@/lib/links";
 import type { DiagnosisResponse } from "@/lib/types";
 import { ArrowRightIcon, ArrowUpRightIcon, ChartIcon, FlowIcon, GlobeIcon, LinkIcon, RadarIcon } from "./Icons";
 import { Pill, SectionHeading } from "./ui";
@@ -29,6 +30,20 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
         title="경쟁 환경 참고 — 실제 AI 인용 출처 X-Ray"
         subtitle="AI가 이 업종 질문에 답할 때 실제로 어떤 채널의 글을 긁어가는지, 9개 도메인 유형 비중과 인용된 실제 페이지 URL까지 전부 보여줍니다. (02단계 출처 유형 구조 갭의 원본 데이터)"
       />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">이 데이터의 GenRank 출처</span>
+        <a href={genrankCategoryUrl(data.category.key)} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+          {data.category.name} 업종 페이지 ↗
+        </a>
+        {genrankWeekUrl(meta.weekStart, data.category.key) && (
+          <a href={genrankWeekUrl(meta.weekStart, data.category.key) ?? "#"} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+            이 측정 주차 에디션 ↗
+          </a>
+        )}
+        <a href={genrankSourcesUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-800 underline decoration-orange-300 underline-offset-2 hover:text-orange-900">
+          전체 출처(인용) 순위 ↗
+        </a>
+      </div>
 
       {/* 핵심 지표 4개 */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -143,7 +158,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
               <h3 className="text-sm font-extrabold text-slate-900">AI가 실제로 인용한 도메인</h3>
               <p className="mt-0.5 text-[11px] text-slate-400">인용 응답 수 순 · 각 도메인에서 가장 많이 인용된 페이지 포함</p>
             </div>
-            <Pill className="bg-indigo-50 text-indigo-700 ring-indigo-200">총 {citations.domains.length}개 도메인</Pill>
+            <Pill className="bg-orange-50 text-orange-700 ring-orange-200">총 {citations.domains.length}개 도메인</Pill>
           </div>
 
           {citations.domains.length === 0 ? (
@@ -164,7 +179,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
                           href={`https://${domain.domain}`}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          className="inline-flex items-center gap-1 text-[13px] font-extrabold text-slate-900 underline-offset-2 hover:text-indigo-700 hover:underline"
+                          className="inline-flex items-center gap-1 text-[13px] font-extrabold text-slate-900 underline-offset-2 hover:text-orange-700 hover:underline"
                         >
                           {domain.domain}
                           <ArrowUpRightIcon className="h-3 w-3 text-slate-400" />
@@ -197,7 +212,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
                                 href={url.url}
                                 target="_blank"
                                 rel="noopener noreferrer nofollow"
-                                className="min-w-0 flex-1 text-slate-500 underline-offset-2 hover:text-indigo-700 hover:underline"
+                                className="min-w-0 flex-1 text-slate-500 underline-offset-2 hover:text-orange-700 hover:underline"
                               >
                                 <span className="line-clamp-1 font-medium text-slate-600">{url.title}</span>
                                 <span className="line-clamp-1 text-[10px] text-slate-400">{truncateMiddle(url.url, 72)}</span>
@@ -220,7 +235,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
             <button
               type="button"
               onClick={() => setShowAllDomains((prev) => !prev)}
-              className="mt-3 w-full rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+              className="mt-3 w-full rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-600 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
             >
               {showAllDomains ? "접기" : `도메인 더 보기 (${citations.domains.length - 8}개)`}
             </button>
@@ -244,7 +259,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                      className="h-full rounded-full bg-orange-700"
                       style={{ width: `${clamp(rate * 100, answer.citedAnswers > 0 ? 4 : 0, 100)}%` }}
                     />
                   </div>
@@ -275,13 +290,13 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
                     href={url.url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="group flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5 transition hover:border-indigo-200 hover:bg-indigo-50/50"
+                    className="group flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5 transition hover:border-orange-200 hover:bg-orange-50/50"
                   >
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white text-[10px] font-extrabold text-slate-500 ring-1 ring-slate-200 tnum">
                       {index + 1}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-1 text-xs font-bold text-slate-800 group-hover:text-indigo-700">
+                      <p className="line-clamp-1 text-xs font-bold text-slate-800 group-hover:text-orange-700">
                         {url.title}
                       </p>
                       <p className="mt-0.5 flex items-center gap-1.5 line-clamp-1 text-[10px] text-slate-400">
@@ -292,7 +307,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
                         <span className="truncate">· {truncateMiddle(url.url, 56)}</span>
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-indigo-700 ring-1 ring-indigo-100 tnum">
+                    <span className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-orange-700 ring-1 ring-orange-100 tnum">
                       인용 {url.responses}건
                     </span>
                   </a>
@@ -324,7 +339,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
               >
                 {competitor.rank !== null && <span className="text-slate-400 tnum">{competitor.rank}위</span>}
                 {competitor.name}
-                <span className="text-[10px] font-bold text-indigo-600 tnum">{competitor.answers}회</span>
+                <span className="text-[10px] font-bold text-orange-600 tnum">{competitor.answers}회</span>
               </span>
             ))}
           </div>
@@ -351,7 +366,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-                <FlowIcon className="h-4 w-4 text-indigo-500" /> 도메인 → 브랜드 인용 흐름
+                <FlowIcon className="h-4 w-4 text-orange-500" /> 도메인 → 브랜드 인용 흐름
               </h3>
               <p className="mt-0.5 text-[11px] text-slate-400">
                 어떤 도메인의 글이 특정 브랜드를 AI 답변으로 밀어주는지 보여줍니다 (최근 4주)
@@ -381,7 +396,7 @@ export default function CitationsSection({ data }: { data: DiagnosisResponse }) 
                   {flow.entityName}
                   {flow.entityRank !== null && <span className="ml-1 text-[10px] font-semibold text-slate-400 tnum">{flow.entityRank}위</span>}
                 </span>
-                <span className="shrink-0 text-[11px] font-bold text-indigo-600 tnum">{flow.answers}건</span>
+                <span className="shrink-0 text-[11px] font-bold text-orange-600 tnum">{flow.answers}건</span>
               </li>
             ))}
           </ul>

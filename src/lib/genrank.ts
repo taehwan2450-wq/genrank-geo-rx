@@ -20,11 +20,32 @@ export class GenRankError extends Error {
 
 type QueryValue = string | number | boolean | undefined | null;
 
-type CacheEntry = { expires: number; data: unknown };
+type CacheEntry = { expires: number; data: unknown; weekStart: string | null };
 
 const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<unknown>>();
 const MAX_CACHE_ENTRIES = 250;
+
+/** 지금까지 응답에서 본 가장 최신 GenRank 측정 주차(week_start). 더 새 주차가 보이면 이전 주차 캐시를 버린다. */
+let latestWeekSeen: string | null = null;
+
+function extractWeekStart(data: unknown): string | null {
+  if (!data || typeof data !== "object") return null;
+  const obj = data as { week_start?: unknown; meta?: { week_start?: unknown }; window?: { to_week?: unknown } };
+  const candidates = [obj.week_start, obj.meta?.week_start, obj.window?.to_week];
+  for (const value of candidates) {
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  }
+  return null;
+}
+
+export function getCacheFreshness(): { latestWeekSeen: string | null; cachedEntries: number; policy: string } {
+  return {
+    latestWeekSeen,
+    cachedEntries: cache.size,
+    policy: "응답은 TTL 동안 메모리에 저장하고, 더 새로운 week_start가 응답에서 관측되면 이전 측정 주차 캐시를 즉시 버리고 다시 조회합니다.",
+  };
+}
 
 export const TTL = {
   categories: 30 * 60 * 1000,
@@ -38,11 +59,19 @@ export function hasApiKey(): boolean {
 }
 
 function remember(key: string, data: unknown, expires: number) {
+  const weekStart = extractWeekStart(data);
+  if (weekStart && (!latestWeekSeen || weekStart > latestWeekSeen)) {
+    // 새 측정 주차가 응답에서 관측되면 이전 주차로 저장된 캐시 항목들을 버린다.
+    latestWeekSeen = weekStart;
+    for (const [cachedKey, entry] of cache) {
+      if (entry.weekStart && entry.weekStart < weekStart) cache.delete(cachedKey);
+    }
+  }
   if (cache.size >= MAX_CACHE_ENTRIES) {
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
-  cache.set(key, { expires, data });
+  cache.set(key, { expires, data, weekStart });
 }
 
 function friendlyError(status: number, code: string, upstreamMessage: string): GenRankError {
@@ -92,8 +121,12 @@ export async function genrankGet<T>(
   const cacheKey = url.toString();
   const now = Date.now();
   const hit = cache.get(cacheKey);
-  if (hit && hit.expires > now) {
+  const staleByNewWeek = Boolean(hit?.weekStart && latestWeekSeen && hit.weekStart < latestWeekSeen);
+  if (hit && hit.expires > now && !staleByNewWeek) {
     return hit.data as T;
+  }
+  if (hit && staleByNewWeek) {
+    cache.delete(cacheKey);
   }
 
   const pending = inflight.get(cacheKey);

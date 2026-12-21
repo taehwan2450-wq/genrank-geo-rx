@@ -550,7 +550,9 @@ export async function runDiagnosis(categoryKey: string, brandInputRaw: string): 
 
   const weekStart = rankings.week_start ?? bundle.raw.matrix.meta.week_start ?? "";
   const methodologyVersion = rankings.methodology_version ?? bundle.raw.matrix.meta.methodology_version ?? "";
-  const generatedAt = new Date().toISOString();
+  // 정적 프리렌더에서도 같은 값이 나오도록 현재 시각 대신 응답의 generated_at·스냅샷 캡처 시각을 쓴다.
+  const generatedAt =
+    rankings.meta?.generated_at ?? citations.meta?.generated_at ?? bundle.capturedAt ?? `${weekStart}T00:00:00.000Z`;
 
   /* 9) 처방전 */
   const { actions, templates } = buildActionPlan({
