@@ -3,6 +3,7 @@ import { fmtPct } from "@/lib/labels";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankWeekUrl } from "@/lib/links";
 import type { PatchApiResponse } from "@/lib/types";
 import { summarizeWeeklyChange } from "@/lib/weekly";
+import { slimDiagnosisForLab } from "@/lib/lab";
 import { ArrowUpRightIcon } from "./Icons";
 import CitationLab from "./CitationLab";
 import CompetitorReverse from "./CompetitorReverse";
@@ -31,7 +32,7 @@ export default function LandingExamplePreview({ payload }: { payload: PatchApiRe
     {/* v7 첫 화면: 입력란 바로 아래에서 만져 보는 AI 인용 쟁탈 실험실(서버 렌더 + 클라이언트 토글) */}
     <div className="mt-10 sm:mt-14">
       <CitationLab
-        diagnosis={diagnosis}
+        diagnosis={slimDiagnosisForLab(diagnosis)}
         initialDraft={patch.manuscript.before}
         facts={payload.exampleFacts}
         weekLabel={patch.week?.isoLabel}

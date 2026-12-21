@@ -306,3 +306,39 @@ export function buildLabState(
 export function countCovered(diagnosis: DiagnosisResponse, draft: string): number {
   return matchQuestionsForText(diagnosis, draft).filter((q) => q.covered && !q.synthetic).length;
 }
+
+/**
+ * 실험실 클라이언트 컴포넌트에 넘기는 경량 진단 객체.
+ * buildPatchStudio·주간 요약·실험실 프리뷰가 실제로 읽는 필드만 남겨,
+ * 홈 첫 HTML(RSC payload)이 불필요한 reportText·plan·graph·runnerUp 등으로 커지지 않게 한다.
+ * (서버에서 계산한 값은 그대로 유지: citations.types·domains[0]·topUrls, rankings, channels 등)
+ */
+export function slimDiagnosisForLab(d: DiagnosisResponse): DiagnosisResponse {
+  return {
+    ok: true,
+    category: d.category,
+    brand: d.brand,
+    meta: d.meta,
+    rankings: { total: d.rankings.total, leader: d.rankings.leader, rows: d.rankings.rows, myRank: d.rankings.myRank, myScore: d.rankings.myScore },
+    channels: d.channels,
+    blankChannel: d.blankChannel,
+    matrix: { window: d.matrix.window, surfaces: d.matrix.surfaces, rows: [] },
+    citations: {
+      weekStart: d.citations.weekStart,
+      answers: d.citations.answers,
+      totals: d.citations.totals,
+      types: d.citations.types,
+      domains: d.citations.domains.slice(0, 1),
+      topUrls: d.citations.topUrls.slice(0, 5),
+    },
+    graph: { window: null, competitors: [], edges: [], domainFlow: [], sourceDomains: [] },
+    questions: d.questions,
+    competitor: d.competitor ?? null,
+    runnerUp: null,
+    questionDigests: d.questionDigests ?? [],
+    channelCitationMix: [],
+    plan: { actions: [], templates: [] },
+    reportText: "",
+    source: d.source,
+  };
+}

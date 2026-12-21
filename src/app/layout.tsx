@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://genrank-geo-rx.vercel.app"),
   title: "GEO Patch Studio — 내 글·홈페이지 AI 인용 패치 스튜디오 | GenRank",
   description:
-    "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 1위 경쟁사 인용 출처·비어 있는 질문을 1:1로 대조하는 AI 인용 쟁탈 실험실. 출처: GenRank.com",
+    "매주 일요일 GenRank 측정 직후, 내 매장·글이 AI 추천에서 빠진 이유를 월요일 아침 3분 만에 진단하고 JSON-LD·원고 패치를 바로 적용하는 소상공인·에디터용 스튜디오. 1위 경쟁사 인용 출처를 1:1 대조하는 AI 인용 쟁탈 실험실. 출처: GenRank.com",
   keywords: [
     "GenRank",
     "GEO",
