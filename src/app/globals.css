@@ -147,3 +147,57 @@ body {
     text-decoration: none;
   }
 }
+
+/* ── v11 「발행 전 판정 영수증」 판정 도장 ── */
+.stamp {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 5px 8px 4px;
+  border: 3px solid currentColor;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #fbf9f3, inset 0 0 0 3.5px currentColor;
+  transform: rotate(-6deg);
+  opacity: 0.95;
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.stamp-glyph {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 1px;
+}
+.stamp-main {
+  display: block;
+  font-family: "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, serif;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.stamp-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+@media (min-width: 640px) {
+  .stamp {
+    min-width: 104px;
+    padding: 7px 12px 5px;
+  }
+  .stamp-main {
+    font-size: 20px;
+  }
+  .stamp-sub {
+    font-size: 9px;
+  }
+}

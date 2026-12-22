@@ -7,9 +7,13 @@ import { displayUrl, formatPct, formatViews, gapTone } from "@/lib/bubble-format
 import type { RowActionData } from "@/lib/watch";
 import { Sparkline } from "./Sparkline";
 import { CopyLinkButton } from "./CopyLinkButton";
-import { RowActions } from "./RowActions";
+import { DetailActions } from "./DetailActions";
 
-/** 확장 상세(클라이언트) — 행을 펼칠 때만 렌더해 첫 HTML/RSC 페이로드를 가볍게 유지한다. */
+/**
+ * 확장 상세(클라이언트) — v11: `<details>`가 실제로 펼쳐졌을 때만 내용을 렌더한다.
+ * 첫 HTML/RSC 페이로드에서 14행 × 상세(스파크라인·채널 언급·질문 요약)를 덜어내
+ * 홈 HTML을 400KB 아래로 가볍게 유지한다. (행 요약의 GenRank 원문 링크 14개는 SSR 그대로.)
+ */
 
 function ChannelBreakdown({ overview, models }: { overview: EntityOverview | null; models: { key: string; name: string; provider: string; weight: number }[] }) {
   if (!overview) {
@@ -51,7 +55,7 @@ function QuestionList({ overview }: { overview: EntityOverview | null }) {
   return (
     <ol className="mt-2 space-y-1.5">
       {overview.questions.slice(0, 4).map((q, i) => (
-        <li key={q.slug} className="flex gap-2 text-[11px] leading-snug">
+        <li key={q.slug || i} className="flex gap-2 text-[11px] leading-snug">
           <span className="mt-px shrink-0 font-mono text-[10px] font-bold text-stone-400">{i + 1}</span>
           <div className="min-w-0">
             <p className="break-keep font-medium text-stone-800" title={q.text}>
@@ -91,19 +95,21 @@ export function RowDetail({
   const avg = days.length > 0 ? Math.round(total / days.length) : 0;
   const from = days[0]?.date ?? wikiFrom;
   const to = days[days.length - 1]?.date ?? wikiTo;
-  // 행이 실제로 펼쳐졌을 때만「바로 할 일」을 마운트해 첫 HTML·RSC 페이로드를 가볍게 유지한다.
+
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const details = rootRef.current?.closest("details");
     if (!details) return;
-    const sync = () => {
-      setOpen(details.hasAttribute("open"));
-    };
+    const sync = () => setOpen(details.hasAttribute("open"));
     sync();
     details.addEventListener("toggle", sync);
     return () => details.removeEventListener("toggle", sync);
   }, []);
+
+  if (!open) {
+    return <div ref={rootRef} hidden />;
+  }
 
   return (
     <div ref={rootRef} className="ml-1 mb-3 grid gap-4 border-l-2 border-stone-900 pb-1 pl-3 pt-1 sm:ml-8 sm:grid-cols-2 sm:gap-x-6 sm:pl-4">
@@ -159,7 +165,7 @@ export function RowDetail({
 
         <div className="mt-3 border-t border-stone-900/10 pt-2.5">
           <h4 className="font-mono text-[10px] font-black uppercase tracking-[0.12em] text-stone-500">바로 할 일</h4>
-          {open && <RowActions data={actionData} variant="detail" nextBasisDate={nextBasisDate} />}
+          <DetailActions data={actionData} nextBasisDate={nextBasisDate} />
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-900/10 pt-2.5">

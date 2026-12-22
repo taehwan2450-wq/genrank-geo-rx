@@ -38,6 +38,11 @@ export function formatPct(x: number): string {
   return `${Math.round(x * 100)}%`;
 }
 
+/** 배수 표기: 5.12 → "5.1", 4.76 → "4.8" (v11 뉴스 환산용) */
+export function ratioKo(r: number): string {
+  return (Math.round(r * 10) / 10).toFixed(1);
+}
+
 export function formatDateKo(ymd: string): string {
   // 2026-12-21 → 12.21
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd);

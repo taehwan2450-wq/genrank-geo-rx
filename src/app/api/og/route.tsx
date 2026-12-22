@@ -136,6 +136,91 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  /* v11: 업종별 동적 OG — AI 1위 vs 사람들(위키 30일 조회수) 1위 */
+  if (layout === "category") {
+    const cat = clean(sp.get("cat"), "업종", 24);
+    const aiName = clean(sp.get("aiName"), "AI 1위", 30);
+    const topName = clean(sp.get("topName"), "조회수 1위", 30);
+    const aiViews = clean(sp.get("aiViews"), "–", 12);
+    const topViews = clean(sp.get("topViews"), "–", 12);
+    const ratio = clean(sp.get("ratio"), "–", 8);
+    const topAiRank = clean(sp.get("topAiRank"), "–", 4);
+    const gapRaw = sp.get("gap");
+    const gap = gapRaw !== null && gapRaw !== "" && !Number.isNaN(Number(gapRaw)) ? Number(gapRaw) : null;
+    const week = clean(sp.get("week"), "측정 주차", 16);
+    const from = clean(sp.get("from"), "–", 12);
+    const to = clean(sp.get("to"), "–", 12);
+    const accent = gap !== null && gap < 0 ? "#1d4ed8" : "#b3261e";
+    const accentSoft = gap !== null && gap < 0 ? "#dbe4fb" : "#f6dcd8";
+
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            width: "1200px",
+            height: "630px",
+            display: "flex",
+            flexDirection: "column",
+            backgroundColor: "#f2eee4",
+            color: "#1c1917",
+            fontFamily: "NotoSansKR",
+            position: "relative",
+          }}
+        >
+          <div style={{ height: "62px", backgroundColor: "#1c1917", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 48px" }}>
+            <div style={{ display: "flex", alignItems: "center", fontSize: "21px", color: "#f5f5f4", fontWeight: 700 }}>
+              <div style={{ width: "32px", height: "32px", border: "1.5px solid #e7e5e4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", marginRight: "12px" }}>
+                BD
+              </div>
+              AI 거품 판독기 · 발행 전 10초 팩트 영수증
+            </div>
+            <div style={{ display: "flex", fontSize: "15px", color: "#d6d3d1" }}>GenRank 2027 · 0197</div>
+          </div>
+
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "30px 48px 28px" }}>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", alignItems: "center", marginBottom: "14px" }}>
+                <div style={{ display: "flex", backgroundColor: accent, color: "#ffffff", fontSize: "19px", fontWeight: 700, padding: "7px 16px", marginRight: "12px" }}>오늘의 뉴스감 · 업종 1위 대조</div>
+                <div style={{ display: "flex", border: "1.5px solid #1c1917", fontSize: "18px", fontWeight: 700, padding: "7px 14px" }}>{cat}</div>
+                <div style={{ display: "flex", fontSize: "15px", color: "#57534e", marginLeft: "14px" }}>측정 {week}</div>
+              </div>
+              <div style={{ display: "flex", alignItems: "stretch", marginTop: "4px" }}>
+                <div style={{ display: "flex", flexDirection: "column", backgroundColor: "#fbf9f3", border: "1.5px solid #1c1917", padding: "16px 22px", width: "480px" }}>
+                  <div style={{ display: "flex", fontSize: "16px", color: "#57534e", fontWeight: 700 }}>AI 6곳 1위 · GenRank</div>
+                  <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: "44px", fontWeight: 700, lineHeight: 1.1, marginTop: "6px" }}>{aiName}</div>
+                  <div style={{ display: "flex", fontSize: "24px", fontWeight: 700, marginTop: "8px" }}>위키 30일 {aiViews}회</div>
+                </div>
+                <div style={{ display: "flex", fontSize: "30px", color: "#78716c", alignItems: "center", padding: "0 18px" }}>vs</div>
+                <div style={{ display: "flex", flexDirection: "column", backgroundColor: accentSoft, border: `1.5px solid ${accent}`, padding: "16px 22px", width: "520px" }}>
+                  <div style={{ display: "flex", fontSize: "16px", color: "#44403c", fontWeight: 700 }}>사람들 1위 · 한국어 위키백과 30일 조회수 (AI {topAiRank}위)</div>
+                  <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: "44px", fontWeight: 700, lineHeight: 1.1, marginTop: "6px", color: accent }}>{topName}</div>
+                  <div style={{ display: "flex", fontSize: "24px", fontWeight: 700, marginTop: "8px", color: accent }}>{topViews}회 · {ratio}배</div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2.5px solid #1c1917", paddingTop: "14px" }}>
+              <div style={{ display: "flex", fontSize: "22px", fontWeight: 700, color: accent }}>{gapText(gap)}</div>
+              <div style={{ display: "flex", fontSize: "15px", color: "#57534e" }}>
+                위키 {from} ~ {to} · 출처 GenRank.com × Wikimedia Pageviews
+              </div>
+            </div>
+          </div>
+          <div style={{ position: "absolute", right: "48px", top: "98px", width: "14px", height: "14px", backgroundColor: accent }} />
+        </div>
+      ),
+      {
+        width: 1200,
+        height: 630,
+        fonts: [
+          { name: "NotoSansKR", data: sans, weight: 500, style: "normal" },
+          { name: "NotoSerifKR", data: serif, weight: 700, style: "normal" },
+        ],
+        headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, immutable" },
+      },
+    );
+  }
+
   /* 기본 범용 레이아웃 */
   const title = clean(sp.get("title"), "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳", 96);
   const sub = clean(sp.get("sub"), "한국어 위키백과 최근 30일 실제 조회수와 GenRank AI 6곳 추천 순위를 정면 대조", 120);
