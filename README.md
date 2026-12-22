@@ -19,6 +19,10 @@ npm run build                                  # 프로덕션 빌드(정적 120�
 | 동적 OG (`/api/og`) | 항목 카드 `layout=bubble`(103장) · 업종 카드 `layout=category`(8개) · 홈 `og-v12.png` | `GET /api/og?layout=bubble|category&…` (1200×630 PNG) |
 
 ## 실제 화면 — 데스크톱 1440×900 · 모바일 390×844 실캡처 (`docs/screenshots/` = `public/screenshots/`, 공개 URL `https://genrank-geo-rx.vercel.app/screenshots/v12-*.png`)
+| **실배포 라이브 — 데스크톱 1440×900** (`v12-live-desktop.png`) | **실배포 라이브 — 모바일 390×844** (`v12-live-mobile.png` · `downloads/genrank-v12-live-mobile.png`) |
+| --- | --- |
+| ![v12 라이브 데스크톱](docs/screenshots/v12-live-desktop.png) | ![v12 라이브 모바일](docs/screenshots/v12-live-mobile.png) |
+
 | 데스크톱 첫 화면 — 오늘의 뉴스감 1위 한 줄 + 대조 카드 2장(거품 1위 vs 보석 1위) + 바로 할 일 4버튼 | 모바일 첫 화면 390×844 — 뉴스감 1위 + 대조 카드 2장 + 바로 할 일 버튼이 한 화면에 |
 | --- | --- |
 | ![v12 데스크톱 첫 화면](docs/screenshots/v12-desktop-first.png) | ![v12 모바일 첫 화면](docs/screenshots/v12-mobile-first.png) |
