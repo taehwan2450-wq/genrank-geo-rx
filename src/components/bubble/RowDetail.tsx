@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { BubbleRow, EntityOverview } from "@/lib/bubble";
 import { displayUrl, formatPct, formatViews, gapTone } from "@/lib/bubble-format";
+import type { RowActionData } from "@/lib/watch";
 import { Sparkline } from "./Sparkline";
 import { CopyLinkButton } from "./CopyLinkButton";
+import { RowActions } from "./RowActions";
 
 /** 확장 상세(클라이언트) — 행을 펼칠 때만 렌더해 첫 HTML/RSC 페이로드를 가볍게 유지한다. */
 
@@ -71,11 +74,15 @@ export function RowDetail({
   models,
   wikiFrom,
   wikiTo,
+  actionData,
+  nextBasisDate,
 }: {
   row: BubbleRow;
   models: { key: string; name: string; provider: string; weight: number }[];
   wikiFrom: string;
   wikiTo: string;
+  actionData: RowActionData;
+  nextBasisDate: string;
 }) {
   const tone = gapTone(row.gap);
   const color = tone === "gem" ? "var(--gem)" : "var(--bubble)";
@@ -84,9 +91,22 @@ export function RowDetail({
   const avg = days.length > 0 ? Math.round(total / days.length) : 0;
   const from = days[0]?.date ?? wikiFrom;
   const to = days[days.length - 1]?.date ?? wikiTo;
+  // 행이 실제로 펼쳐졌을 때만「바로 할 일」을 마운트해 첫 HTML·RSC 페이로드를 가볍게 유지한다.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const details = rootRef.current?.closest("details");
+    if (!details) return;
+    const sync = () => {
+      setOpen(details.hasAttribute("open"));
+    };
+    sync();
+    details.addEventListener("toggle", sync);
+    return () => details.removeEventListener("toggle", sync);
+  }, []);
 
   return (
-    <div className="ml-1 mb-3 grid gap-4 border-l-2 border-stone-900 pb-1 pl-3 pt-1 sm:ml-8 sm:grid-cols-2 sm:gap-x-6 sm:pl-4">
+    <div ref={rootRef} className="ml-1 mb-3 grid gap-4 border-l-2 border-stone-900 pb-1 pl-3 pt-1 sm:ml-8 sm:grid-cols-2 sm:gap-x-6 sm:pl-4">
       <div>
         <h4 className="font-mono text-[10px] font-black uppercase tracking-[0.12em] text-stone-500">
           최근 30일 위키 조회 추이 <span className="font-sans tracking-normal text-stone-400">· {row.wiki?.title}</span>
@@ -135,6 +155,11 @@ export function RowDetail({
               </a>
             )}
           </div>
+        </div>
+
+        <div className="mt-3 border-t border-stone-900/10 pt-2.5">
+          <h4 className="font-mono text-[10px] font-black uppercase tracking-[0.12em] text-stone-500">바로 할 일</h4>
+          {open && <RowActions data={actionData} variant="detail" nextBasisDate={nextBasisDate} />}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-900/10 pt-2.5">

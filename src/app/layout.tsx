@@ -94,14 +94,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ko_KR",
     url: "/",
-    images: [{ url: "/og-v10.png", width: 1200, height: 630, alt: "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳" }],
+    siteName: "AI 거품 판독기",
+    images: [{ url: `${SITE_URL}/og-v10.png`, width: 1200, height: 630, alt: "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳" }],
   },
   robots: { index: true, follow: true },
   twitter: {
     card: "summary_large_image",
     title: "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳",
     description: "한국어 위키 30일 실제 조회수 vs GenRank AI 6곳 추천 순위 — AI 거품과 놓친 보석을 찾는 판독기.",
-    images: ["/og-v10.png"],
+    images: [`${SITE_URL}/og-v10.png`],
   },
 };
 

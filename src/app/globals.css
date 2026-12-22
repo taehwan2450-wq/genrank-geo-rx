@@ -65,6 +65,27 @@ body {
   background: rgb(194 65 12 / 0.22);
 }
 
+/* v10.1 — 순위표 행마다 붙는 작은 GenRank 원문 링크(첫 HTML에 14개) */
+.genrank-mini {
+  color: #78716c;
+  text-decoration-line: underline;
+  text-decoration-color: rgb(28 25 23 / 0.25);
+  text-underline-offset: 2px;
+}
+.genrank-mini:hover {
+  color: #1c1917;
+  text-decoration-color: #1c1917;
+}
+.genrank-cat {
+  color: #57534e;
+  text-decoration-line: underline;
+  text-decoration-color: rgb(28 25 23 / 0.3);
+  text-underline-offset: 2px;
+}
+.genrank-cat:hover {
+  color: #1c1917;
+}
+
 /* 스크롤바 (데스크톱) */
 @media (min-width: 640px) {
   * {

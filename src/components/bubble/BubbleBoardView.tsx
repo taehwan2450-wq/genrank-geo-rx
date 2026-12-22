@@ -1,7 +1,28 @@
 import Link from "next/link";
 import type { BubbleBoard, BubbleRow, CrossItem } from "@/lib/bubble";
 import { displayUrl, formatGap, formatViews, gapTone, gapWord } from "@/lib/bubble-format";
+import { dDayLabel, kstTodayYmd, nextMeasurementWeek } from "@/lib/week";
+import type { RowActionData } from "@/lib/watch";
 import { RowDetail } from "./RowDetail";
+import { RowActions } from "./RowActions";
+import { RevisitBar } from "./RevisitBar";
+
+function actionDataFor(row: BubbleRow, board: BubbleBoard, counterName: string | null): RowActionData {
+  return {
+    categoryKey: board.category.key,
+    categoryName: board.category.name,
+    slug: row.slug,
+    name: row.name,
+    aiRank: row.aiRank,
+    publicRank: row.publicRank,
+    gap: row.gap,
+    totalViews: row.wiki?.totalViews ?? null,
+    weekIso: board.week?.isoLabel ?? "측정 주차",
+    weekStart: board.weekStart,
+    sharePath: row.shareUrl,
+    counterName,
+  };
+}
 
 /* ─────────────────────────── 작은 그래픽(인라인 SVG) ─────────────────────────── */
 
@@ -101,7 +122,18 @@ function SourceLinks({ row }: { row: BubbleRow }) {
   );
 }
 
-function ContrastCard({ row, board, tone }: { row: BubbleRow; board: BubbleBoard; tone: "bubble" | "gem" }) {
+function ContrastCard({
+  row,
+  board,
+  tone,
+  nextBasisDate,
+}: {
+  row: BubbleRow;
+  board: BubbleBoard;
+  tone: "bubble" | "gem";
+  nextBasisDate: string;
+}) {
+  const counterName = tone === "bubble" ? board.gem?.name ?? null : board.bubble?.name ?? null;
   const isBubble = tone === "bubble";
   const color = isBubble ? "var(--bubble)" : "var(--gem)";
   const gapAbs = Math.abs(row.gap ?? 0);
@@ -155,7 +187,7 @@ function ContrastCard({ row, board, tone }: { row: BubbleRow; board: BubbleBoard
         )}
       </p>
 
-      <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[9.5px] leading-snug text-stone-500 sm:mt-2.5 sm:text-[10px]">
+      <dl className="mt-2 hidden flex-wrap gap-x-3 gap-y-0.5 font-mono text-[9.5px] leading-snug text-stone-500 sm:mt-2.5 sm:flex sm:text-[10px]">
         <div>
           <dt className="inline">측정 주차 </dt>
           <dd className="inline font-bold text-stone-700">{weekLabel}</dd>
@@ -172,14 +204,16 @@ function ContrastCard({ row, board, tone }: { row: BubbleRow; board: BubbleBoard
         <SourceLinks row={row} />
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2 sm:mt-2.5">
+      <RowActions data={actionDataFor(row, board, counterName)} variant="card" nextBasisDate={nextBasisDate} />
+
+      <div className="mt-1 flex items-center justify-between gap-2 sm:mt-1.5">
         <Link
           href={row.shareUrl}
-          className="inline-flex min-h-[36px] items-center text-[12px] font-bold text-stone-900 underline decoration-stone-900/40 underline-offset-2 hover:decoration-stone-900"
+          className="inline-flex min-h-[32px] items-center text-[12px] font-bold text-stone-900 underline decoration-stone-900/40 underline-offset-2 hover:decoration-stone-900"
         >
           이 결과 카드로 공유하기 →
         </Link>
-        <span className="font-mono text-[9px] text-stone-400">GenRank AI 6곳 가중 순위 · 위키 30일 합계</span>
+        <span className="hidden font-mono text-[9px] text-stone-400 sm:inline">GenRank AI 6곳 가중 순위 · 위키 30일 합계</span>
       </div>
     </article>
   );
@@ -233,11 +267,12 @@ function VerdictTag({ row }: { row: BubbleRow }) {
 
 /* ─────────────────────────── 순위표 ─────────────────────────── */
 
-function BoardRow({ row, board }: { row: BubbleRow; board: BubbleBoard }) {
+function BoardRow({ row, board, nextBasisDate }: { row: BubbleRow; board: BubbleBoard; nextBasisDate: string }) {
   const tone = gapTone(row.gap);
   const gapColor = tone === "bubble" ? "var(--bubble)" : tone === "gem" ? "var(--gem)" : "var(--stone-muted)";
   const prev = row.previousRank;
   const prevNote = prev !== null && prev !== undefined && prev !== row.aiRank ? (prev > row.aiRank ? ` (전주 ${prev}위↑)` : ` (전주 ${prev}위↓)`) : "";
+  const counterName = tone === "bubble" ? board.gem?.name ?? null : tone === "gem" ? board.bubble?.name ?? null : null;
 
   return (
     <li data-testid={`row-${row.slug}`} data-verdict={tone} className="group">
@@ -264,6 +299,15 @@ function BoardRow({ row, board }: { row: BubbleRow; board: BubbleBoard }) {
               ) : (
                 <span>한국어 위키 문서 미연결 · 집계 제외</span>
               )}
+              <a
+                href={row.genrankUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${row.name} GenRank 원문`}
+                className="genrank-mini"
+              >
+                genrank.com ↗
+              </a>
             </div>
             <div className="mt-1 sm:hidden">
               <GapBar row={row} maxAbsGap={board.maxAbsGap} />
@@ -295,6 +339,8 @@ function BoardRow({ row, board }: { row: BubbleRow; board: BubbleBoard }) {
             models={board.models}
             wikiFrom={board.wikiFrom}
             wikiTo={board.wikiTo}
+            actionData={actionDataFor(row, board, counterName)}
+            nextBasisDate={nextBasisDate}
           />
         ) : (
           <div className="ml-1 mb-3 border-l-2 border-stone-300 pb-1 pl-3 pt-1 text-[11px] leading-relaxed text-stone-600 sm:ml-8 sm:pl-4">
@@ -395,11 +441,22 @@ export function BubbleBoardView({
 }) {
   const week = board.week;
   const fallbackNote = board.wikiFallbackCount > 0;
+  const nextWeek = nextMeasurementWeek(board.weekStart);
+  const nextBasisDate = nextWeek?.basisDate ?? "";
+  const dDay = nextBasisDate ? dDayLabel(nextBasisDate, kstTodayYmd()) : "";
+  const wikiShort = `${board.wikiFrom.slice(5).replace("-", ".")}~${board.wikiTo.slice(5).replace("-", ".")}`;
   return (
     <div className="min-h-screen text-stone-900">
       <SiteHeader />
+      <RevisitBar
+        weekIso={week?.isoLabel ?? "측정 주차"}
+        weekStart={board.weekStart}
+        wikiShort={wikiShort}
+        nextBasisDate={nextBasisDate}
+        dDay={dDay}
+      />
 
-      <main className="mx-auto max-w-6xl px-4 pb-14 pt-3 sm:px-6 sm:pt-6">
+      <main className="mx-auto max-w-6xl px-4 pb-14 pt-2 sm:px-6 sm:pt-5">
         {/* 제목 */}
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-stone-900/25 pb-2.5 sm:pb-3">
           <div className="min-w-0">
@@ -407,12 +464,10 @@ export function BubbleBoardView({
               AI가 1위라던 것, 사람들은 얼마나 찾았을까?
             </h1>
             <p className="mt-1 max-w-3xl break-keep text-[12px] leading-[1.4] text-stone-600 sm:mt-1.5 sm:text-[14.5px] sm:leading-snug">
-              한국어 위키백과 최근 30일 실제 조회수(사람들)와 GenRank AI 6곳 추천 순위를 정면 대조해{" "}
-              <strong className="font-bold text-[color:var(--bubble)]">AI만 미는 거품</strong>과{" "}
-              <strong className="font-bold text-[color:var(--gem)]">AI가 놓친 보석</strong>을 찾아냅니다.
+              월요일 오전 콘텐츠 기획 전, AI가 미는 1위를 한국어 위키 30일 조회수로 10초 검증합니다.
             </p>
           </div>
-          <p className="min-w-0 max-w-full font-mono text-[10px] leading-relaxed text-stone-500 sm:shrink-0 sm:text-right">
+          <p className="hidden min-w-0 max-w-full font-mono text-[10px] leading-relaxed text-stone-500 sm:block sm:shrink-0 sm:text-right">
             <span className="block sm:inline">
               측정 주차 <strong className="text-stone-800">{week?.isoLabel ?? "–"}</strong>
               {week ? ` (${week.basisDate} 기준)` : ""}
@@ -428,8 +483,8 @@ export function BubbleBoardView({
         {/* 대조 카드 2장 */}
         {board.bubble && board.gem && (
           <section aria-label="핵심 대조 카드" className="mt-2 grid gap-2 md:mt-3 md:grid-cols-2 md:gap-4">
-            <ContrastCard row={board.bubble} board={board} tone="bubble" />
-            <ContrastCard row={board.gem} board={board} tone="gem" />
+            <ContrastCard row={board.bubble} board={board} tone="bubble" nextBasisDate={nextBasisDate} />
+            <ContrastCard row={board.gem} board={board} tone="gem" nextBasisDate={nextBasisDate} />
           </section>
         )}
         {(!board.bubble || !board.gem) && (
@@ -450,7 +505,17 @@ export function BubbleBoardView({
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="display-serif text-[19px] font-black leading-tight sm:text-[24px]">
               1:1 괴리 순위표
-              <span className="ml-2 font-sans text-[12px] font-bold text-stone-500 sm:text-[14px]">{board.category.name}</span>
+              <span className="ml-2 font-sans text-[12px] font-bold text-stone-500 sm:text-[14px]">{board.category.name}</span>{" "}
+              <a
+                href={board.category.genrankUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="category-genrank-link"
+                aria-label={`GenRank ${board.category.name} 카테고리 원문`}
+                className="genrank-cat ml-1 inline-flex min-h-[26px] items-center whitespace-nowrap font-mono text-[10px] font-bold"
+              >
+                GenRank 카테고리 원문 ↗
+              </a>
             </h2>
             <p className="font-mono text-[10px] leading-snug text-stone-500">
               AI 순위 {board.weekStart} 주간 GenRank · 위키 30일 {board.wikiFrom.slice(5)}~{board.wikiTo.slice(5)} · 매핑{" "}
@@ -473,7 +538,7 @@ export function BubbleBoardView({
 
           <ol className="mt-1.5 divide-y divide-stone-900/15 border-y-2 border-stone-900">
             {board.rows.map((row) => (
-              <BoardRow key={`${board.category.key}-${row.slug}`} row={row} board={board} />
+              <BoardRow key={`${board.category.key}-${row.slug}`} row={row} board={board} nextBasisDate={nextBasisDate} />
             ))}
           </ol>
           <p className="mt-2 break-keep text-[10.5px] leading-relaxed text-stone-500">

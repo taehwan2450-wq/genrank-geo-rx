@@ -73,6 +73,28 @@ export function nextMeasurementWeek(weekStartRaw: string | null | undefined): Me
   return measurementWeek(toYmd(addDays(start, 7)));
 }
 
+/** 서울(KST) 기준 오늘 날짜 YYYY-MM-DD — 상태 바의 '다음 측정 D-6' 계산용. */
+export function kstTodayYmd(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+/** 다음 측정 기준일까지 남은 날 수 표기: D-6 · D-day · D+1 */
+export function dDayLabel(targetYmd: string, todayYmd: string): string {
+  const t = parseYmd(targetYmd);
+  const n = parseYmd(todayYmd);
+  if (!t || !n) return "";
+  const diff = Math.round((t.getTime() - n.getTime()) / 86400000);
+  if (diff === 0) return "D-day";
+  return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+}
+
 /** 원본 week_start와 기준일을 함께 보여주는 상세 라벨 */
 export function measurementWeekDetail(weekStartRaw: string | null | undefined): string {
   const w = measurementWeek(weekStartRaw);

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BubbleBoardView, EmptyBoard } from "@/components/bubble/BubbleBoardView";
-import { CATEGORY_TABS, DEFAULT_CATEGORY, getBubbleBoard, getCrossCategory } from "@/lib/bubble";
+import { BUBBLE_SITE, CATEGORY_TABS, DEFAULT_CATEGORY, getBubbleBoard, getCrossCategory } from "@/lib/bubble";
 
 const TITLE = "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳 | GenRank 2027";
+const OG_IMAGE = `${BUBBLE_SITE}/og-v10.png`;
+const OG_ALT = "AI 거품 판독기 — 사람들(한국어 위키 30일 실제 조회수) vs AI 6곳";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(BUBBLE_SITE),
   title: TITLE,
   description:
     "GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조해 AI만 미는 거품과 AI가 놓친 진짜 인기(보석)를 찾는 판독기. 트로트·K-Pop·K-드라마·한국 영화·산·암호화폐·기업·순문학 8개 업종. 출처: GenRank.com × Wikimedia Pageviews API",
@@ -17,11 +20,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ko_KR",
     url: "/",
+    siteName: "AI 거품 판독기",
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: OG_ALT }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: "한국어 위키 30일 실제 조회수 vs GenRank AI 6곳 추천 순위 — AI 거품과 놓친 보석을 찾는 판독기.",
+    images: [OG_IMAGE],
   },
 };
 
