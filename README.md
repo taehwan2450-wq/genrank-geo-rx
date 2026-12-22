@@ -39,7 +39,8 @@ npm run build                                  # 프로덕션 빌드(정적 120�
 | --- | --- |
 | ![v12 항목 전용 페이지](docs/screenshots/v12-desktop-share.png) | ![v12 모바일 행 상세](docs/screenshots/v12-mobile-expanded.png) · ![v12 모바일 전 업종](docs/screenshots/v12-mobile-cross.png) · ![v12 모바일 K-Pop](docs/screenshots/v12-mobile-kpop.png) |
 
-- 저장소 전체 캡처: `v12-desktop-{first,lead,titles,detail,cross,kpop,share}.png` · `v12-mobile-{first,lead,expanded,cross,kpop,share,empty,notfound}.png` · **실배포 라이브 캡처** `v12-live-desktop.png` · `v12-live-mobile.png` (`downloads/genrank-v12-live-desktop.png` · `downloads/genrank-v12-live-mobile.png`와 동일).
+- 저장소 전체 캡처: `v12-desktop-{first,lead,titles,detail,cross,kpop,share}.png` · `v12-mobile-{first,lead,expanded,cross,kpop,share,empty,notfound}.png` · **실배포 라이브 캡처** `v12-live-desktop.png` · `v12-live-desktop-lead.png` · `v12-live-mobile.png` (`downloads/genrank-v12-live-desktop.png` · `downloads/genrank-v12-live-mobile.png`와 동일).
+- 실배포 라이브 실측(실시간 Wikimedia 창 11.22~12.21): 송가인 **1,490회**(대중 13위·+12계단) · 이찬원 **7,110회**(1/4.8) · 이미자 **6,836회**(AI 14위·−12계단·4.6배) · 위키 실시간 14/14 · GenRank 실시간. (아래 실측 수치표는 스냅샷 2026-12-21 기준으로 1,483회·6,919회.)
 - 디자인: 종이 `#f2eee4` · 잉크 `#1c1917` · 카드 `#fbf9f3` · **적/청 한 쌍만**(거품 `#b3261e`, 보석 `#1d4ed8`) · 제목 세리프 · 수치 모노스페이스 · 그라데이션·이모지 장식 없음. v12의 주인공은 **2장짜리 대조 카드(거품 1위 빨간 상단 띠 · 보석 1위 파란 상단 띠)와 그 안의 바로 할 일 4버튼**입니다.
 
 ## v12에서 바뀐 것 (2026-12-23) — v10.1 만점 구조 복구 + v11 검증 이득만 결합
@@ -153,7 +154,7 @@ v11(56.1점, 51위)은 첫 화면을 저울 SVG·판정 영수증이 차지해 *
   - 데스크톱 1440×900: 대조 카드 좌우 2장 · 바로 할 일 버튼 첫 화면 안(끝 y≤900) · **리드문 클릭 → 클립보드 일치·패널** · 제목 3안 생성·복사·3안 모두 복사 · 주목 저장 → 상태 바 1건·새로고침 유지·새 주차 배지 · `.ics` 다운로드(2026-12-28 09:00 KST·−PT30M) · 순위표 14행·행 확장 지연 마운트·상세 내용 · 총결산 0/8 · K-Pop 탭 전환·동적 meta · 항목 페이지 고유 meta.
   - 모바일 390×844: **가로 오버플로 0**(모든 단계) · **첫 화면 안에 대조 카드 2장(둘째 카드 y=588)과 버튼 4개(둘째 카드 버튼 끝 y=837 ≤ 844)** · 4버튼 한 줄(높이 34px) · 탭 44px · 리드문 복사·패널 · 행 확장 · 총결산 · K-Pop · 항목 페이지 · 빈 결과/404 캡처.
 - 저장소 전체 `GENRANK_API_KEY`/`grk_` 미노출 grep 확인 · 홈 HTML에 키 없음 · 스냅샷 JSON은 서버에서만 읽음.
-- 배포 후 라이브 검증(`livecheck12.mjs`)과 실배포 캡처(`v12-live-desktop.png`·`v12-live-mobile.png`)는 배포 직후 실행해 `docs/screenshots/`·`public/screenshots/`·`downloads/`에 커밋합니다.
+- 배포 후 라이브 검증 `node projects/genrank-geo-rx-research/livecheck12.mjs` — **41/41 ✓** (Vercel `success`, 홈 HTML 250,315바이트 · `og-v12.png` 절대 URL · SSR GenRank 링크 14+ · 항목 페이지 링크 14 · 뉴스감 1위 · 대조 카드 2장 · 뉴스 환산 · 바로 할 일 4버튼 · 위키 실시간 14/14 · 업종 동적 OG · 항목 고유 title/description/og:image · 스크린샷 15장 200). 실배포 캡처 `v12-live-desktop.png`·`v12-live-desktop-lead.png`·`v12-live-mobile.png`를 `docs/screenshots/`·`public/screenshots/`·`downloads/`에 저장했습니다.
 
 ## v12에서 새로 만들거나 바꾼 파일
 - **바꾼 파일**: `src/components/bubble/BubbleBoardView.tsx`(v10.1 대조 카드 2장 + 뉴스감 한 줄 스트립 + 뉴스 환산 + 항목 페이지 링크 + 순위표 노출) · `src/components/bubble/RowActions.tsx`(리드문 복사 버튼·패널 추가, 모바일 짧은 라벨) · `src/lib/bubble.ts`(`newsConversionLine()`) · `src/app/page.tsx`(작품명·`og-v12.png`·동적 업종 metadata 문구) · `src/app/layout.tsx`(v12 명칭·JSON-LD) · `src/app/bubble/[category]/[entity]/page.tsx`(절대 og:image·조사 처리·metadataBase) · `public/og-v12.png`(신규 1200×630).
