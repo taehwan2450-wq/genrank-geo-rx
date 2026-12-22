@@ -43,7 +43,7 @@ npm run build                                  # 프로덕션 빌드(정적 120�
 | --- | --- |
 | ![v11 공유 카드](docs/screenshots/v11-desktop-share.png) | ![v11 모바일 행 상세](docs/screenshots/v11-mobile-expanded.png) · ![v11 모바일 K-Pop](docs/screenshots/v11-mobile-kpop.png) · ![v11 모바일 전 업종](docs/screenshots/v11-mobile-cross.png) |
 
-- 저장소 전체 캡처 17장: `v11-desktop-{first,gem,lead,titles,drawer,cross,kpop,share}.png` · `v11-mobile-{first,receipt,chip,expanded,cross,kpop,share,empty,notfound}.png`.
+- 저장소 전체 캡처 20장: `v11-desktop-{first,gem,lead,titles,drawer,cross,kpop,share}.png` · `v11-mobile-{first,receipt,chip,expanded,cross,kpop,share,empty,notfound}.png` · **실배포 라이브 캡처** `v11-live-desktop.png` · `v11-live-desktop-gem.png` · `v11-live-mobile.png` (`downloads/genrank-v11-live-desktop.png` · `downloads/genrank-v11-live-mobile.png`와 동일).
 - 디자인: 종이 `#f2eee4` · 잉크 `#1c1917` · 카드 `#fbf9f3` · **적/청 한 쌍만**(거품 `#b3261e`, 보석 `#1d4ed8`) · 제목 세리프 · 수치 모노스페이스 · 그라데이션·이모지 장식 없음. v11의 주인공은 **저울 SVG(스프링 이징으로 기울어짐) + 영수증(판정 도장 `.stamp`)**.
 
 ## v11에서 바뀐 것 (2026-12-23) — 독창성 2.8 → 전면 개편
