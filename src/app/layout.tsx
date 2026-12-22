@@ -11,11 +11,11 @@ const SITE_JSON_LD = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
-      name: "AI 거품 판독기 — 발행 전 10초 팩트 영수증",
-      alternateName: "AI 거품 판독기 — AI 6곳 추천 무게 vs 사람들(한국어 위키 30일 조회수) 무게 실측 저울",
+      name: "AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳",
+      alternateName: "AI 거품 판독기 — AI 6곳 추천 순위와 한국어 위키 30일 실제 조회수 대조",
       inLanguage: "ko-KR",
       description:
-        "AI 6곳 추천 순위(GenRank.com)를 한국어 위키백과 최근 30일 실제 조회수와 실측 저울에 달아 '거품 경보'와 '과소평가 보석'을 판정하는 발행 전 10초 팩트 영수증. 트로트·K-Pop·K-드라마·한국 영화·산·암호화폐·기업·순문학 8개 업종 112개 항목을 매주 실측한다.",
+        "GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조해 AI만 미는 거품과 AI가 놓친 진짜 인기(보석)를 찾는 판독기. 8개 업종 112개 항목을 매주 실측한다.",
     },
     {
       "@type": "WebApplication",
@@ -28,7 +28,7 @@ const SITE_JSON_LD = {
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
       author: { "@type": "Organization", name: "TP스튜디오 (GenRank 공모전 개발 트랙 0197)" },
-      about: ["GenRank API v2", "Wikimedia Pageviews API", "AI 추천 거품", "AI 인용 최적화", "GEO", "팩트체크 영수증"],
+      about: ["GenRank API v2", "Wikimedia Pageviews API", "AI 추천 거품", "AI 인용 최적화", "GEO", "팩트체크"],
     },
     {
       "@type": "FAQPage",
@@ -39,7 +39,7 @@ const SITE_JSON_LD = {
           name: "AI 거품 판독기는 무엇을 하나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "GenRank.com API v2의 한국어 주간 순위(AI 6곳이 추천한 순위)와 Wikimedia Pageviews API의 한국어 위키백과 최근 30일 실제 조회수(사람들이 찾은 관심의 대리 지표)를 한 대의 실측 저울에 올려, 어느 쪽이 얼마나 무거운지 기울여 보여 주고 '거품 경보' 또는 '과소평가 보석' 판정 영수증을 뽑습니다. 영수증에는 복붙용 기사 팩트체크 리드문과 콘텐츠 제목 3안, 다음 주 점검 일정(.ics)이 붙습니다.",
+            text: "GenRank.com API v2의 한국어 주간 순위(AI 6곳이 추천한 순위)와 Wikimedia Pageviews API의 한국어 위키백과 최근 30일 실제 조회수(사람들이 찾은 관심의 대리 지표)를 정면 대조해, AI가 1위라며 미는 '거품 1위'와 AI가 놓친 '보석 1위'를 2장의 대조 카드로 바로 보여 줍니다. 각 카드에는 복붙용 기사 팩트체크 리드문과 콘텐츠 제목 3안, 주목 저장, 다음 주 점검 일정(.ics)이 붙습니다.",
           },
         },
         {
@@ -47,7 +47,7 @@ const SITE_JSON_LD = {
           name: "업종이나 항목마다 다른 화면과 공유 이미지를 보여 주나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "네. 8개 업종(/?c={업종})마다 실측값으로 만든 동적 title·meta description·og:image(/api/og?layout=category)를 제공하고, 위키 문서가 연결된 103개 항목(/bubble/{업종}/{항목})마다 별도의 동적 title·description·og:image(/api/og?layout=bubble)를 제공합니다. 저울에 올릴 항목은 업종 안에서 직접 고를 수 있습니다.",
+            text: "네. 홈 /(og-v12.png 1200×630 절대 URL)와 8개 업종(/?c={업종}, /api/og?layout=category)마다 실측값으로 만든 동적 title·meta description·og:image를 제공하고, 위키 문서가 연결된 103개 항목(/bubble/{업종}/{항목}, 예: /bubble/content-music-trot/송가인)마다 별도의 동적 title·description·og:image(/api/og?layout=bubble)를 제공합니다.",
           },
         },
         {
@@ -81,13 +81,12 @@ const SITE_JSON_LD = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "AI 거품 판독기 — 발행 전 10초 팩트 영수증 | GenRank 2027",
+  title: "AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳 | GenRank 2027",
   description:
-    "AI 6곳 추천 순위(GenRank.com)를 한국어 위키백과 최근 30일 실제 조회수와 실측 저울에 달아 거품 경보와 과소평가 보석을 판정하는 발행 전 10초 팩트 영수증. 8개 업종 112개 항목. 출처: GenRank.com × Wikimedia Pageviews API",
+    "GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조해 AI만 미는 거품과 AI가 놓친 진짜 인기(보석)를 찾는 판독기. 8개 업종 112개 항목. 출처: GenRank.com × Wikimedia Pageviews API",
   keywords: [
     "AI 거품 판독기",
-    "발행 전 10초 팩트 영수증",
-    "실측 저울",
+    "AI 6곳 추천 순위",
     "GenRank",
     "GenRank API",
     "Wikimedia Pageviews API",
@@ -99,21 +98,21 @@ export const metadata: Metadata = {
     "팩트체크",
   ],
   openGraph: {
-    title: "AI 거품 판독기 — 발행 전 10초 팩트 영수증",
+    title: "AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳",
     description:
-      "AI가 1위라던 것, 사람들은 얼마나 찾았을까? AI 6곳 추천 무게와 한국어 위키백과 최근 30일 실제 조회수 무게를 다는 실측 저울과 판정 영수증.",
+      "AI가 1위라던 것, 사람들은 얼마나 찾았을까? GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조한 거품 1위 vs 보석 1위.",
     type: "website",
     locale: "ko_KR",
     url: "/",
     siteName: "AI 거품 판독기",
-    images: [{ url: `${SITE_URL}/og-v11.png`, width: 1200, height: 630, alt: "AI 거품 판독기 — AI 6곳 추천 vs 한국어 위키 30일 실제 조회수 실측 저울" }],
+    images: [{ url: `${SITE_URL}/og-v12.png`, width: 1200, height: 630, alt: "AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳" }],
   },
   robots: { index: true, follow: true },
   twitter: {
     card: "summary_large_image",
-    title: "AI 거품 판독기 — 발행 전 10초 팩트 영수증",
-    description: "AI 6곳 추천을 한국어 위키 30일 실제 조회수와 실측 저울에 달아 판정하는 발행 전 10초 팩트 영수증.",
-    images: [`${SITE_URL}/og-v11.png`],
+    title: "AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳",
+    description: "한국어 위키 30일 실제 조회수 vs GenRank AI 6곳 추천 순위 — AI 거품과 놓친 보석을 찾는 판독기.",
+    images: [`${SITE_URL}/og-v12.png`],
   },
 };
 

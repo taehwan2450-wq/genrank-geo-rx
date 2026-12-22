@@ -1011,6 +1011,35 @@ export function buildReceiptBoardData(board: BubbleBoard): ReceiptBoardData {
   };
 }
 
+/**
+ * 「뉴스 환산 한 줄」 — 이 서비스가 아니면 모르는 한 줄을 실측 숫자로 서버 계산한다.
+ * 대조 카드(거품 1위·보석 1위)와 영수증에서 같은 문장을 쓴다.
+ */
+export function newsConversionLine(
+  row: ReceiptRow,
+  globalTotal: number,
+): string {
+  const nf = (n: number | null | undefined): string =>
+    n === null || n === undefined ? "–" : n.toLocaleString("ko-KR");
+  if (row.totalViews === null || row.publicRank === null) {
+    return "한국어 위키백과에서 단일 문서를 확인할 수 없어 조회수 집계에서 제외했습니다.";
+  }
+  const globalPart = row.globalRank !== null ? ` · 전 업종 위키 연결 ${globalTotal}개 중 조회수 ${row.globalRank}위` : "";
+  if (row.gap !== null && row.gap >= 2) {
+    if (row.topName && row.topViews !== null && row.ratioToTop && row.ratioToTop > 1.05) {
+      return `AI 1위인데 실제 조회수는 같은 분야 위키 1위 ${row.topName}(${nf(row.topViews)}회)의 1/${ratioKo(row.ratioToTop)} (${nf(row.totalViews)}회)${globalPart}`;
+    }
+    return `AI 1위인데 실제 위키 조회수는 ${nf(row.totalViews)}회${globalPart}`;
+  }
+  if (row.gap !== null && row.gap <= -2) {
+    if (row.aiTopName && row.aiTopViews !== null && row.vsAiTop && row.vsAiTop > 1.05) {
+      return `AI ${row.aiRank}위인데 실제 조회수는 AI 1위 ${row.aiTopName}(${nf(row.aiTopViews)}회)의 ${ratioKo(row.vsAiTop)}배 (${nf(row.totalViews)}회)${globalPart}`;
+    }
+    return `AI ${row.aiRank}위인데 실제 위키 조회수는 ${nf(row.totalViews)}회${globalPart}`;
+  }
+  return `AI ${row.aiRank}위 · 대중 ${row.publicRank}위로 격차가 크지 않은 균형 항목${globalPart}`;
+}
+
 /** 업종별 동적 OG 이미지 주소(`/api/og?layout=category`) — 스냅샷 실측값으로 만든다. */
 export function categoryOgPath(fact: SnapshotCategoryFact, weekIso: string, from: string, to: string): string {
   const sp = new URLSearchParams();

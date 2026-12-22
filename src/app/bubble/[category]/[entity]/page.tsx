@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyLinkButton } from "@/components/bubble/CopyLinkButton";
 import { Sparkline } from "@/components/bubble/Sparkline";
-import { getSnapshotBoard, getSnapshotEntity, listShareParams, BUBBLE_SITE, type BubbleBoard, type BubbleRow } from "@/lib/bubble";
+import { getSnapshotBoard, getSnapshotEntity, listShareParams, BUBBLE_SITE, josa, type BubbleBoard, type BubbleRow } from "@/lib/bubble";
 import { displayUrl, formatGap, formatPct, formatViews, gapTone, gapWord } from "@/lib/bubble-format";
 
 export function generateStaticParams() {
@@ -31,9 +31,11 @@ export async function generateMetadata({
   const { board, row } = found;
   const week = board.week?.isoLabel ?? "측정 주차";
   const gap = formatGap(row.gap);
-  const title = `${row.name} — AI ${row.aiRank}위 vs 대중 ${row.publicRank}위 (${gap}) | AI 거품 판독기`;
-  const description = `${board.category.name} ${week}: GenRank AI 6곳은 ${row.name}을(를) ${row.aiRank}위로 추천했지만, 한국어 위키백과 30일 실제 조회수는 ${formatViews(row.wiki?.totalViews)}(대중 ${row.publicRank}위)입니다. 격차 ${gap} · ${gapWord(row.gap)}. 출처: GenRank.com × Wikimedia Pageviews API`;
+  const title = `${row.name} — AI ${row.aiRank}위 vs 대중 ${row.publicRank}위 (${gap}) | AI 거품 판독기 ${week}`;
+  const description = `${board.category.name} ${week}: GenRank AI 6곳은 ${josa(row.name, "을", "를")} ${row.aiRank}위로 추천했지만, 한국어 위키백과 30일 실제 조회수는 ${formatViews(row.wiki?.totalViews)}(대중 ${row.publicRank}위)입니다. 격차 ${gap} · ${gapWord(row.gap)}. 출처: GenRank.com × Wikimedia Pageviews API`;
+  const ogImage = `${BUBBLE_SITE}${row.ogUrl}`;
   return {
+    metadataBase: new URL(BUBBLE_SITE),
     title,
     description,
     alternates: { canonical: row.shareUrl },
@@ -43,13 +45,13 @@ export async function generateMetadata({
       type: "website",
       locale: "ko_KR",
       url: row.shareUrl,
-      images: [{ url: row.ogUrl, width: 1200, height: 630, alt: `${row.name} — AI ${row.aiRank}위 vs 대중 ${row.publicRank}위` }],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${row.name} — AI ${row.aiRank}위 vs 대중 ${row.publicRank}위` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [row.ogUrl],
+      images: [ogImage],
     },
   };
 }

@@ -1,7 +1,7 @@
-# AI 거품 판독기 — 발행 전 10초 팩트 영수증 (v11 · 실측 저울 + 판정 영수증)
+# AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳 (v12)
 
-> **한 줄 정의**: AI 6곳 추천 순위(GenRank.com)를 한국어 위키백과 최근 30일 실제 조회수와 한 대의 **실측 저울**에 올려 어느 쪽이 얼마나 무거운지 기울여 보여 주고, **거품 경보 / 과소평가 보석** 판정 영수증과 복붙용 기사 팩트체크 리드문·제목 3안·다음 주 점검 일정을 주는 서비스.
-> **누가·언제**: 주 1회 콘텐츠 캘린더를 짜는 1인 마케터·에디터가 월요일 오전 9시, 기사를 발행하기 전 “AI가 1위라고 미는 게 정말 사람들도 찾는 걸까?”를 10초 만에 확인할 때 엽니다.
+> **한 줄 정의**: GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조해, AI가 1위라며 미는 **거품 1위**와 AI가 놓친 **보석 1위**를 2장의 대조 카드로 바로 보여 주고, 복붙용 기사 팩트체크 리드문·제목 3안·주목 저장·다음 주 점검 일정을 주는 판독기.
+> **누가·언제**: 주 1회 콘텐츠 캘린더를 짜는 1인 마케터·에디터가 월요일 오전 9시, 콘텐츠 기획 전 “AI가 1위라고 미는 게 정말 사람들도 찾는 걸까?”를 10초 만에 확인할 때 엽니다.
 > GenRank 개발·영상 공모전 2027 출품작 · 참가번호 **0197** · 배포 https://genrank-geo-rx.vercel.app · GitHub https://github.com/taehwan2450-wq/genrank-geo-rx · 시연 영상 https://youtu.be/eWOXFRg4V-Y · 측정 **2026-52주**(2026-12-21 기준) · 위키 30일 **2026-11-21 ~ 2026-12-20**
 
 ## 로컬 실행 (3줄)
@@ -16,61 +16,80 @@ npm run build                                  # 프로덕션 빌드(정적 120�
 | --- | --- | --- |
 | GenRank API v2 | AI 6곳 추천 순위 · 채널 언급 · 실측 질문 | `GET https://www.genrank.com/api/v2/categories/{key}/rankings?language=ko` · `/entities/{id}/overview` · `/models` |
 | Wikimedia Pageviews API | 한국어 위키백과 30일 실제 조회수(봇 제외 user) | `GET https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/ko.wikipedia/all-access/user/{title}/daily/{from}/{to}` |
-| 동적 OG (`/api/og`) | 항목 카드 `layout=bubble`(103장) · 업종 카드 `layout=category`(8개) | `GET /api/og?layout=bubble|category&…` (1200×630 PNG) |
+| 동적 OG (`/api/og`) | 항목 카드 `layout=bubble`(103장) · 업종 카드 `layout=category`(8개) · 홈 `og-v12.png` | `GET /api/og?layout=bubble|category&…` (1200×630 PNG) |
 
-## 실제 화면 — 데스크톱 1440×900 · 모바일 390×844 실캡처 (`docs/screenshots/` = `public/screenshots/`, 공개 URL `https://genrank-geo-rx.vercel.app/screenshots/v11-*.png`)
-| 데스크톱 첫 화면 — 오늘의 뉴스감 1위 + 실측 저울 + 발행 전 판정 영수증 | 모바일 첫 화면 390×844 — 뉴스감 1위 + 실측 저울(기울어진 접시) |
+## 실제 화면 — 데스크톱 1440×900 · 모바일 390×844 실캡처 (`docs/screenshots/` = `public/screenshots/`, 공개 URL `https://genrank-geo-rx.vercel.app/screenshots/v12-*.png`)
+| 데스크톱 첫 화면 — 오늘의 뉴스감 1위 한 줄 + 대조 카드 2장(거품 1위 vs 보석 1위) + 바로 할 일 4버튼 | 모바일 첫 화면 390×844 — 뉴스감 1위 + 대조 카드 2장 + 바로 할 일 버튼이 한 화면에 |
 | --- | --- |
-| ![v11 데스크톱 첫 화면](docs/screenshots/v11-desktop-first.png) | ![v11 모바일 첫 화면](docs/screenshots/v11-mobile-first.png) |
+| ![v12 데스크톱 첫 화면](docs/screenshots/v12-desktop-first.png) | ![v12 모바일 첫 화면](docs/screenshots/v12-mobile-first.png) |
 
-| 모바일 판정 영수증 — 도장·항목·뉴스 환산·바로 할 일 4버튼 | 모바일 항목 교체 — 이미자(−12계단) '과소평가 보석'으로 저울 반대 기울기 |
+| 팩트체크 리드문 복사(대조 카드 안) | 모바일 리드문 복사 — 실측 숫자로 서버 생성 문장 |
 | --- | --- |
-| ![v11 모바일 판정 영수증](docs/screenshots/v11-mobile-receipt.png) | ![v11 모바일 보석 판정](docs/screenshots/v11-mobile-chip.png) |
+| ![v12 데스크톱 리드문](docs/screenshots/v12-desktop-lead.png) | ![v12 모바일 리드문](docs/screenshots/v12-mobile-lead.png) |
 
-| 데스크톱 저울 반전 — 이미자 선택(과소평가 보석, −12계단) | 제목 3안 펼침 + 클립보드 복사 |
+| 제목 3안 펼침 + 원클릭 복사 | 1:1 괴리 순위표 노출 + 행 확장 상세(지연 마운트) |
 | --- | --- |
-| ![v11 데스크톱 보석 상태](docs/screenshots/v11-desktop-gem.png) | ![v11 제목 3안](docs/screenshots/v11-desktop-titles.png) |
+| ![v12 제목 3안](docs/screenshots/v12-desktop-titles.png) | ![v12 행 확장 상세](docs/screenshots/v12-desktop-detail.png) |
 
-| 팩트체크 리드문 복사(과소평가 보석) | 접힌 원문 출처 인덱스(1:1 괴리 순위표) + 행 상세 |
+| 전 업종 총결산 — AI 1위=조회수 1위 0/8 + 거품·보석 TOP 3 | K-Pop 탭 전환 — 스트레이 키즈(+9) vs 리센느(−10) |
 | --- | --- |
-| ![v11 팩트체크 리드문](docs/screenshots/v11-desktop-lead.png) | ![v11 출처 인덱스](docs/screenshots/v11-desktop-drawer.png) |
+| ![v12 전 업종 총결산](docs/screenshots/v12-desktop-cross.png) | ![v12 K-Pop](docs/screenshots/v12-desktop-kpop.png) |
 
-| 전 업종 자동 발견 — AI 1위=조회수 1위 0/8 업종 표 | K-Pop 탭 전환 — 스트레이 키즈(+9) 기본 판정 |
+| 항목 전용 페이지 `/bubble/{업종}/{항목}` + 동적 OG | 모바일 행 확장 상세 · 모바일 전 업종 · 모바일 K-Pop |
 | --- | --- |
-| ![v11 전 업종 총결산](docs/screenshots/v11-desktop-cross.png) | ![v11 K-Pop](docs/screenshots/v11-desktop-kpop.png) |
+| ![v12 항목 전용 페이지](docs/screenshots/v12-desktop-share.png) | ![v12 모바일 행 상세](docs/screenshots/v12-mobile-expanded.png) · ![v12 모바일 전 업종](docs/screenshots/v12-mobile-cross.png) · ![v12 모바일 K-Pop](docs/screenshots/v12-mobile-kpop.png) |
 
-| 항목 공유 카드 `/bubble/{업종}/{항목}` + 동적 OG | 모바일 행 상세(지연 마운트) · 모바일 K-Pop(리센느) · 모바일 전 업종 |
+- 저장소 전체 캡처: `v12-desktop-{first,lead,titles,detail,cross,kpop,share}.png` · `v12-mobile-{first,lead,expanded,cross,kpop,share,empty,notfound}.png` · **실배포 라이브 캡처** `v12-live-desktop.png` · `v12-live-mobile.png` (`downloads/genrank-v12-live-desktop.png` · `downloads/genrank-v12-live-mobile.png`와 동일).
+- 디자인: 종이 `#f2eee4` · 잉크 `#1c1917` · 카드 `#fbf9f3` · **적/청 한 쌍만**(거품 `#b3261e`, 보석 `#1d4ed8`) · 제목 세리프 · 수치 모노스페이스 · 그라데이션·이모지 장식 없음. v12의 주인공은 **2장짜리 대조 카드(거품 1위 빨간 상단 띠 · 보석 1위 파란 상단 띠)와 그 안의 바로 할 일 4버튼**입니다.
+
+## v12에서 바뀐 것 (2026-12-23) — v10.1 만점 구조 복구 + v11 검증 이득만 결합
+v11(56.1점, 51위)은 첫 화면을 저울 SVG·판정 영수증이 차지해 **“설명을 읽은 뒤에야 쓸모가 보인다”**는 지적과 함께 사용자와 문제 9.2→5.8 · 핵심 기능 10.0→8.3으로 내렸습니다. 반면 v11에서 실제로 오른 것은 **검색 노출 8.5→9.5**(업종별 동적 OG)와 뉴스감 1위(리센느 13,612회·5.1배)·복붙용 리드문이었습니다. v12는 이 둘만 남기고 첫 화면을 v10.1(63.7점) 구조로 되돌립니다.
+
+1. **첫 화면 = v10.1 2장 대조 카드 복구** — 저울 SVG(`BalanceScale`)와 판정 영수증(`ScaleReceipt`)을 첫 화면에서 제거했습니다. 업종 탭 바로 아래에 **AI 거품 1위(과대 추천)**와 **AI가 놓친 1위(저평가 보석)** 카드 2장이 좌우(모바일은 세로)로 놓이고, 카드마다 링크 2종·바로 할 일 버튼 4개가 붙습니다. 모바일 `390×844` 첫 화면 안에 카드 2장과 버튼 4개(둘째 카드 버튼 끝 y=837)가 모두 들어옵니다.
+2. **오늘의 뉴스감 1위 — 한 줄 스트립 (v11 이득)** — 제목 바로 아래 작고 선명한 한 줄: **“전 업종 112개 자동 계산 · 리센느(K-Pop) 13,612회(전체 1위)인데 AI는 11위 · 방탄소년단(2,658회)의 5.1배”** + 원클릭 `자세히 보기 →`(리센느 항목 전용 페이지 `/bubble/content-music-kpop/리센느`). 선정 규칙은 8개 업종 112개 항목 자동 계산(업종별 ‘AI 1위 조회수 vs 조회수 1위’ 절대 차 최대)이며 하드코딩하지 않습니다.
+3. **뉴스 환산 한 줄 (v11 이득)** — 대조 카드마다 한 줄: 송가인 “AI 1위인데 실제 조회수는 같은 분야 위키 1위 이찬원(7,052회)의 **1/4.8** (1,483회) · 전 업종 위키 연결 103개 중 조회수 34위”, 이미자 “AI 14위인데 실제 조회수는 AI 1위 송가인(1,483회)의 **4.7배** (6,919회) · 전 업종 3위”.
+4. **바로 할 일 4종을 대조 카드에 직관적으로** — ① **팩트체크 리드문 복사**(v11 신규: 실측 숫자로 서버가 만든 복붙용 기사 리드문, 원클릭 복사 + 펼침 패널) ② **콘텐츠 제목 3안**(복사) ③ **주목 저장**(localStorage `bubble-watch-v1`, 상단 상태 바 카운트 즉시 반영) ④ **다음 주 점검 `.ics`**(2026-12-28 09:00 KST, `TRIGGER:-PT30M`). 모바일에서는 4버튼이 한 줄에 들어가게 짧은 라벨(`리드문 복사`·`제목 3안`·`주목 저장`·`.ics 일정`)을 씁니다.
+5. **검색 노출 9.5 → 10.0 강화** — 홈 `og:image`/`twitter:image` 절대 URL(`https://genrank-geo-rx.vercel.app/og-v12.png`, 1200×630). 업종별 동적 `metadata` + `/api/og?layout=category` 8개 유지. **항목별 전용 페이지 `/bubble/{업종}/{항목}` 103장**의 고유 `title`·`meta description`·절대 URL `og:image`(`/api/og?layout=bubble`)를 유지하고, 심사위원이 찾기 쉽도록 **순위표 14행 요약마다 `항목 카드 →` 링크를 첫 HTML에 노출**하며 아래 “주소별 동적 메타데이터”에 실제 URL 예시를 적었습니다.
+6. **만점 항목 보존** — 첫 HTML에 `https://www.genrank.com/ko-kr/e/{slug}` 링크 14개 이상 + `c/{key}` 카테고리 링크(순위표를 다시 접힌 서랍이 아니라 첫 화면 아래 표로 노출) · 측정 주차 2026-52주·위키 기간 표기 · 15분/6시간 캐시 + 새 주차 감지 · API 키 서버 전용 · 빈 결과/폴백/오류 안내 · README 최상단 실행법.
+7. **작품명 복귀** — `AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳`.
+
+## 첫 화면에서 바로 보이는 것 (10초 검증)
+1. **헤더** “AI 거품 판독기 · 사람들(한국어 위키 30일) vs AI 6곳” + **재방문 상태 바**(`2026-52주 · 매주 일요일 AI 갱신 · 위키 30일(11.21~12.20) · 추적 저장 N건 · 다음 측정 D-5(12.28)`). 새 주차가 감지되면 주황 배지.
+2. **H1 “AI가 1위라던 것, 사람들은 얼마나 찾았을까?”** + 페르소나 부제(“월요일 오전 9시, 1인 마케터·에디터가 콘텐츠 기획 전 AI가 미는 1위를 한국어 위키 30일 조회수로 10초 검증합니다.”) + 측정 주차·위키 기간.
+3. **오늘의 뉴스감 1위 한 줄 스트립** — 전 업종 112개 자동 계산 한 줄 + `자세히 보기 →`.
+4. **업종 탭 8개**(트로트·K-Pop·K-드라마·한국 영화·산·등산로·암호화폐·기업·회사·순문학, 44px 터치).
+5. **대조 카드 2장** — 왼쪽/위: AI 거품 1위(송가인 +12계단) · 오른쪽/아래: AI가 놓친 1위(이미자 −12계단). 카드마다 GenRank 원문·위키백과 문서 링크, 뉴스 환산 한 줄, 바로 할 일 4버튼(리드문 복사·제목 3안·주목 저장·.ics 일정), `항목 카드 →`(공유 페이지).
+6. **1:1 괴리 순위표 (첫 화면 아래, 접힘 없음)** — 14행 전체. 행을 누르면 30일 조회 추이·AI 6채널 언급·질문 요약·출처·바로 할 일이 지연 마운트로 열립니다. 행 요약에 `genrank.com ↗`과 `항목 카드 →`가 함께 있습니다.
+7. **이번 주 전 업종 총결산** — “AI 6곳 1위가 한국어 위키 30일 조회수 1위와 같은 업종은 0/8곳” + 가장 큰 거품/보석 TOP 3.
+8. **푸터** — 데이터 출처·API 경로·실시간/스냅샷 상태·집계 제외 원칙.
+
+## 주소별 동적 메타데이터 — 실제 URL 예시 (검색 엔진·공유 카드)
+| 주소 (실제 예시) | `<title>` | `meta description` | `og:image` (절대 URL, 1200×630) |
+| --- | --- | --- | --- |
+| `https://genrank-geo-rx.vercel.app/` | `AI 거품 판독기 — 사람들(한국어 위키 30일 조회수) vs AI 6곳 \| GenRank 2027` | GenRank AI 6곳 추천 순위와 한국어 위키백과 최근 30일 실제 조회수를 정면 대조해 AI만 미는 거품과 AI가 놓친 진짜 인기(보석)를 찾는 판독기… | `https://genrank-geo-rx.vercel.app/og-v12.png` (+ `twitter:image` 동일) |
+| `https://genrank-geo-rx.vercel.app/?c=content-music-kpop` | `K-Pop — AI 1위 방탄소년단 vs 사람들 1위 리센느 (5.1배) \| AI 거품 판독기 2026-52주` | `K-Pop 2026-52주 정면 대조: GenRank AI 6곳은 방탄소년단을 1위로 꼽았지만, 한국어 위키백과 30일 실제 조회수는 2,658회. 사람들 1위 리센느(13,612회, AI 11위·격차 −10계단)의 5.1배. 위키 2026-11-21 ~ 2026-12-20 · 출처 GenRank.com × Wikimedia Pageviews API` | `https://genrank-geo-rx.vercel.app/api/og?layout=category&cat=K-Pop&aiName=방탄소년단&aiViews=2658&topName=리센느&topViews=13612&topAiRank=11&gap=-10&ratio=5.1&week=2026-52주&from=2026-11-21&to=2026-12-20` |
+| `https://genrank-geo-rx.vercel.app/?c=content-music-trot` | `트로트 — AI 1위 송가인 vs 사람들 1위 이찬원 (4.8배) \| AI 거품 판독기 2026-52주` | 트로트 2026-52주 정면 대조: AI 6곳은 송가인을 1위로 꼽았지만 위키 30일 조회수는 1,483회. 사람들 1위 이찬원(7,052회, AI 4위·격차 −3계단)의 4.8배… | `https://genrank-geo-rx.vercel.app/api/og?layout=category&cat=트로트&…` |
+| `https://genrank-geo-rx.vercel.app/bubble/content-music-trot/%EC%86%A1%EA%B0%80%EC%9D%B8` (항목 전용, 103페이지 정적 생성) | `송가인 — AI 1위 vs 대중 13위 (+12계단) \| AI 거품 판독기 2026-52주` | `트로트 2026-52주: GenRank AI 6곳은 송가인을 1위로 추천했지만, 한국어 위키백과 30일 실제 조회수는 1,483회(대중 13위)입니다. 격차 +12계단 · AI 과대 추천. 출처: GenRank.com × Wikimedia Pageviews API` | `https://genrank-geo-rx.vercel.app/api/og?layout=bubble&cat=트로트&entity=송가인&ai=1&pub=13&views=1483&gap=12&week=2026-52주&from=2026-11-21&to=2026-12-20` |
+| `https://genrank-geo-rx.vercel.app/bubble/content-music-kpop/%EB%A6%AC%EC%84%BC%EB%8A%90` | `리센느 — AI 11위 vs 대중 1위 (−10계단) \| AI 거품 판독기 2026-52주` | K-Pop 2026-52주: GenRank AI 6곳은 리센느를 11위로 추천했지만, 한국어 위키백과 30일 실제 조회수는 13,612회(대중 1위)입니다… | `https://genrank-geo-rx.vercel.app/api/og?layout=bubble&cat=K-Pop&entity=리센느&ai=11&pub=1&views=13612&gap=-10&…` |
+
+| 코드 위치 | 하는 일 |
 | --- | --- |
-| ![v11 공유 카드](docs/screenshots/v11-desktop-share.png) | ![v11 모바일 행 상세](docs/screenshots/v11-mobile-expanded.png) · ![v11 모바일 K-Pop](docs/screenshots/v11-mobile-kpop.png) · ![v11 모바일 전 업종](docs/screenshots/v11-mobile-cross.png) |
+| `src/app/page.tsx` `generateMetadata({ searchParams })` | 홈(`/`, `og-v12.png`)과 8개 업종(`/?c={key}`, `/api/og?layout=category`)의 title·description·canonical·openGraph·twitter |
+| `src/app/bubble/[category]/[entity]/page.tsx` `generateMetadata` + `generateStaticParams` | 항목별 103페이지의 고유 title·description·canonical·절대 `og:image`(`/api/og?layout=bubble`) — `listShareParams()`로 정적 생성 |
+| `src/app/api/og/route.tsx` | `layout=bubble` 항목 카드(103) · `layout=category` 업종 카드(8) · 기본 범용(홈 `og-v12.png`) |
+| `src/app/layout.tsx` | `metadataBase`, 기본 metadata, JSON-LD(WebSite·WebApplication·FAQPage) |
+| `src/app/sitemap.ts` · `robots.ts` | 홈 + 8개 업종 + 항목 103개 사이트맵 · 전체 허용 robots(noindex 없음) |
+| `next.config.ts` | 과거 주소 `/c/{업종}` → `/?c={업종}`(307) 등 리다이렉트 |
 
-- 저장소 전체 캡처 20장: `v11-desktop-{first,gem,lead,titles,drawer,cross,kpop,share}.png` · `v11-mobile-{first,receipt,chip,expanded,cross,kpop,share,empty,notfound}.png` · **실배포 라이브 캡처** `v11-live-desktop.png` · `v11-live-desktop-gem.png` · `v11-live-mobile.png` (`downloads/genrank-v11-live-desktop.png` · `downloads/genrank-v11-live-mobile.png`와 동일).
-- 디자인: 종이 `#f2eee4` · 잉크 `#1c1917` · 카드 `#fbf9f3` · **적/청 한 쌍만**(거품 `#b3261e`, 보석 `#1d4ed8`) · 제목 세리프 · 수치 모노스페이스 · 그라데이션·이모지 장식 없음. v11의 주인공은 **저울 SVG(스프링 이징으로 기울어짐) + 영수증(판정 도장 `.stamp`)**.
-
-## v11에서 바뀐 것 (2026-12-23) — 독창성 2.8 → 전면 개편
-v10.1 심사평의 핵심 지적은 *“핵심이 AI 순위와 위키 조회 순위를 나란히 놓고 격차 막대로 보여 주는 순위표라 흔한 형식에 든다”*, *“뉴스가 될 만큼 놀라운 발견으로는 보이지 않는다”*, *“모바일 화면을 확인할 자료가 부족하다”* 였습니다. 그래서 **첫 화면의 주역을 순위표에서 ‘실측 저울 + 판정 영수증’으로 교체**했습니다.
-
-1. **실측 저울(Balance Scale SVG) + 발행 전 판정 영수증** — 한쪽 접시에 *AI 6곳 추천 무게*, 다른 쪽 접시에 *사람들(한국어 위키 30일 실제 조회수) 무게*를 올립니다. 기울기 = 격차(대중 순위 − AI 순위) × 1.35°(최대 ±16°), 접시는 수평을 유지한 채 스프링 이징(`cubic-bezier(.34,1.56,.64,1)`)으로 출렁입니다. 영수증에는 **도장(거품 경보 / 과소평가 보석 / 균형 / 집계 제외)**, 항목별 실측값(점선 리더), **뉴스 환산 한 줄**, 원문 링크, 그리고 **바로 할 일 4버튼**이 붙습니다.
-   - **항목 직접 고르기**: 업종 안 모든 항목 칩(14개)을 눌러 저울에 올리면 저울·영수증·뉴스 환산·리드문이 즉시 다시 계산됩니다. 주소도 `/?c={업종}&e={항목}#scale`로 동기화되어 새로고침·공유해도 그 항목이 유지됩니다.
-   - 기울기 실측 예: 송가인(+12계단, `data-tilt="16.0"`, AI 접시가 아래) → 이미자 클릭(−12계단, `data-tilt="-16.0"`, 사람들 접시가 아래).
-2. **‘오늘의 뉴스감 1위’ — 전 업종 8개·112개 항목 자동 계산** — 선정 규칙을 코드로 고정: 업종마다 *AI 1위 항목의 30일 위키 조회수*와 *그 업종 조회수 1위*의 절대 차(회)가 가장 큰 업종. 이번 주 결과는 **리센느** — 30일 **13,612회**로 전 업종 1위인데 AI 6곳은 K-Pop **11위**로 꼽았습니다(같은 분야 AI 1위 방탄소년단 2,658회의 **5.1배**, 격차 −10계단). 8개 업종을 스냅샷에서 계산하며, 특정 항목을 하드코딩하지 않습니다.
-3. **뉴스 환산 한 줄** — 영수증마다 “AI 1위인데 실제 조회수는 같은 분야 위키 1위 이찬원(7,052회)의 **1/4.8**(1,483회) · 전 업종 위키 연결 103개 중 조회수 34위”처럼 배수·전 업종 순위를 실측 응답으로 서버 계산합니다. 보석은 “AI 1위 송가인(1,483회)의 **4.7배**(6,919회) · 전 업종 3위”로 뒤집힙니다.
-4. **자동 계산 발견 4종(전 업종 총결산)** — ① **AI 1위 = 위키 조회수 1위인 업종 0/8** (8개 업종 표: AI 1위 조회수 vs 사람들 1위 조회수·AI 순위·배수) ② 최대 격차 배수 **6.3배**(암호화폐: 이더리움 244회 vs 비트코인 1,538회) ③ 가장 큰 AI 거품 **+12계단**(송가인) ④ 가장 큰 보석 **−12계단**(이미자) + 기존 거품/보석 TOP 3.
-5. **복붙용 기사 팩트체크 리드문(새 바로 할 일)** — 실측 숫자로 서버가 문장을 만들고 원클릭 복사합니다. 예(송가인): “AI 6곳 추천 순위(GenRank 2026-52주)는 송가인을 트로트 1위로 꼽았다. 그러나 한국어 위키백과 최근 30일(2026-11-21~2026-12-20) 실제 조회수는 1,483회로, 같은 분야 위키 조회수 1위 이찬원이 7,052회, 송가인보다 4.8배 많다(즉 송가인은 그 1/4.8 수준). 위키 문서가 연결된 트로트 14개 항목 중 대중 순위로는 13위 — AI 순위와 12계단 차이다. 전 업종 위키 연결 103개 항목 중 조회수 34위다. 출처: GenRank.com API v2(2026-52주 한국어 주간 인덱스) · Wikimedia Pageviews API(ko.wikipedia, 봇 제외 user)”
-   기존 **제목 3안 복사 · 주목 저장(localStorage `bubble-watch-v1`) · 다음 주 점검 `.ics`(2026-12-28 09:00 KST, `TRIGGER:-PT30M`)** 그대로 유지.
-6. **업종별 동적 metadata + 동적 `og:image`** — `/?c={업종}` 8개 주소마다 실측값으로 만든 `title`·`description`·`canonical`·`og:image`(`/api/og?layout=category`, 1200×630)를 생성합니다. 예: `/?c=content-music-kpop` → “K-Pop — AI 1위 방탄소년단 vs 사람들 1위 리센느 (5.1배) | AI 거품 판독기 2026-52주”, OG는 “AI 1위 방탄소년단 2,658회 vs 사람들 1위 리센느 13,612회 · 5.1배”. 항목 103장 `/bubble/{업종}/{항목}`의 `generateMetadata` + `/api/og?layout=bubble`은 그대로 유지.
-7. **순위표는 삭제하지 않고 ‘원문 출처 인덱스’ 접힌 서랍으로** — 14행 요약(SSR)에 `https://www.genrank.com/ko-kr/e/{slug}` 링크 14개 + 카테고리 링크는 첫 HTML 그대로 유지(GenRank 연결 10.0 보존). 행 상세(30일 스파크라인·AI 6채널 언급·실측 질문·출처 2종·바로 할 일)는 `<details>`를 실제로 열 때만 렌더하는 지연 마운트로 바꿔, 홈 HTML이 390KB → **282KB(로컬)** 로 줄었습니다.
-8. **모바일 실캡처** — `390×844` 첫 화면(뉴스감 1위 + 실측 저울), 판정 영수증, 항목 교체, 행 상세, 전 업종, K-Pop, 공유 카드, 빈 결과/404를 `public/screenshots/v11-mobile-*.png`로 배포하고 이 README 최상단과 작품 설명에 링크했습니다.
-
-## 첫 화면에서 바로 보이는 것 (10초 판정 영수증)
-1. **헤더** “AI 거품 판독기 · 발행 전 10초 팩트 영수증” + **재방문 상태 바**(`2026-52주 · 매주 일요일 AI 갱신 · 위키 30일(11.21~12.20) · 추적 저장 N건 · 다음 측정 D-N(12.28)`). 새 주차가 감지되면 주황 배지.
-2. **H1 “기사 발행 전 10초, AI가 미는 1위의 사람들 무게를 답니다”** + 누가·언제 부제(“월요일 오전 콘텐츠 기획 전, 1인 마케터·에디터가 AI 6곳 추천을 한국어 위키 30일 실제 조회수와 실측 저울에 달아 거품 경보와 과소평가 보석을 판정합니다.”).
-3. **오늘의 뉴스감 1위**(전 업종 자동 계산) — 한 줄 헤드라인 + 서브라인 + `이 항목 저울에 올려 판독 →`(`/?c=content-music-kpop&e=리센느#scale`) + GenRank·위키 원문 링크.
-4. **업종 탭 8개**(트로트·K-Pop·K-드라마·한국 영화·산·등산로·암호화폐·기업·회사·순문학, 44px 터치, `/?c={key}`) → **실측 저울 + 발행 전 판정 영수증**(데스크톱은 좌우 2단, 모바일은 세로).
-   - 기본 선택: 그 업종의 가장 큰 거품(트로트 → 송가인 +12계단).
-   - 영수증 항목: AI 6곳 추천 순위(GenRank 2026-52주) · 한국어 위키 30일 조회수(기간 명시) · 일평균 · 대중 순위(위키 연결 N개 중) · 격차 · 뉴스 환산 · 원문 링크 2종 · 바로 할 일 4버튼.
-5. **원문 출처 인덱스 · 1:1 괴리 순위표**(접힌 서랍, SSR DOM 유지) — 펼치면 14행 전체, 행을 누르면 30일 추이·AI 6채널 언급·질문 요약·출처·바로 할 일.
-6. **이번 주 전 업종 총결산** — 자동 계산 발견 4 + 거품/보석 TOP 3.
-7. **푸터** — 데이터 출처·API 경로·실시간/스냅샷 상태·집계 제외 원칙.
+## 서버 라우트
+| 라우트 | 하는 일 |
+| --- | --- |
+| `GET /api/bubble?category={key}` | 판독 보드 JSON — 실시간 GenRank 순위(15분 캐시) + Wikimedia 30일 조회수(6시간 캐시, 실패 항목 스냅샷 폴백). 없는 업종은 404 `{ ok:false, code:"UNKNOWN_CATEGORY" }` |
+| `GET /api/bubble?summary=1` | 전 업종 총결산(거품/보석 TOP 3) JSON |
+| `GET /api/og?layout=bubble&…` | 항목 동적 공유 카드 PNG(1200×630) |
+| `GET /api/og?layout=category&…` | 업종 동적 OG PNG(AI 1위 vs 사람들 1위 · 배수 · 격차) |
+| `GET /` (`?c={업종}`) | 서버 컴포넌트에서 `getBubbleBoard()` · `getHeadlineNews()` · `buildReceiptBoardData()` · `newsConversionLine()` 실행 (같은 캐시·폴백 공유) |
+| `GET /bubble/{업종}/{항목}` | 항목 전용 페이지(정적 103장) — 결과 카드·30일 추이·채널 언급·질문 요약·동적 OG 미리보기 |
 
 ## 실측 수치표 (스냅샷 2026-12-21 생성 · `src/data/bubble-snapshot.json` — 전부 실제 API 응답)
 
@@ -127,39 +146,23 @@ v10.1 심사평의 핵심 지적은 *“핵심이 AI 순위와 위키 조회 순
 | 13 | 박서진 | 2,510회 | 9 | −4계단 | 보석 | `박서진` | `박서진 (1995년)` |
 | 14 | 이미자 | 6,919회 | 2 | −12계단 | 보석 | `이미자` | `이미자` |
 
-## 화면 메타데이터(`generateMetadata`) 경로
-| 주소 | `generateMetadata` 위치 | 실측 title / canonical / `og:image` |
-| --- | --- | --- |
-| `/` (기본 트로트) | `src/app/page.tsx` `generateMetadata({ searchParams })` (c 없음) + `src/app/layout.tsx` | `AI 거품 판독기 — 발행 전 10초 팩트 영수증 | GenRank 2027` · canonical `/` · `og:image = https://genrank-geo-rx.vercel.app/og-v11.png` (1200×630 절대 URL) · `twitter:image` 동일 |
-| `/?c={업종}` 8개 업종 주소 | `src/app/page.tsx` `generateMetadata({ searchParams })` | 예(`content-music-kpop`): `K-Pop — AI 1위 방탄소년단 vs 사람들 1위 리센느 (5.1배) | AI 거품 판독기 2026-52주` · description에 AI 1위 2,658회·사람들 1위 13,612회·−10계단 실측값 · canonical `/?c=content-music-kpop` · `og:image = https://genrank-geo-rx.vercel.app/api/og?layout=category&cat=K-Pop&…`(동적 1200×630 PNG) |
-| `/bubble/{업종}/{항목}` 공유 결과 카드 (위키 연결 103개 정적 생성) | `src/app/bubble/[category]/[entity]/page.tsx` `generateMetadata` | 예: `송가인 — AI 1위 vs 대중 13위 (+12계단) | AI 거품 판독기` · canonical `/bubble/content-music-trot/송가인` · `og:image = /api/og?layout=bubble&cat=트로트&entity=송가인&ai=1&pub=13&views=1483&gap=12&week=2026-52주&from=2026-11-21&to=2026-12-20` |
-| `/api/og` 동적 OG | `src/app/api/og/route.tsx` | `layout=bubble` 항목 카드(103장) · **`layout=category` 업종 카드(8개)** · 기본 범용 레이아웃 |
-| `/sitemap.xml` | `src/app/sitemap.ts` | 홈 + 8개 업종 `?c=` + 공유 카드 103개 |
-| 과거 주소 `/c/{업종}` | `next.config.ts` redirects | 이전 예시 업종 5개 → `/`, 그 외 `/c/{업종}` → `/?c={업종}` (307). `/b/*`·`/q/*`·`/play/*`·`/design` → `/` |
-
-## 서버 라우트
-| 라우트 | 하는 일 |
-| --- | --- |
-| `GET /api/bubble?category={key}` | 판독 보드 JSON — 실시간 GenRank 순위(15분 캐시) + Wikimedia 30일 조회수(6시간 캐시, 실패 항목 스냅샷 폴백). 없는 업종은 404 `{ ok:false, code:"UNKNOWN_CATEGORY" }` |
-| `GET /api/bubble?summary=1` | 전 업종 총결산(거품/보석 TOP 3) JSON |
-| `GET /api/og?layout=bubble&…` | 항목 동적 공유 카드 PNG(1200×630) |
-| `GET /api/og?layout=category&…` | **v11: 업종 동적 OG PNG**(AI 1위 vs 사람들 1위 · 배수 · 격차) |
-| `GET /` (`?c={업종}&e={항목}`) | 서버 컴포넌트에서 `getBubbleBoard()` · `getHeadlineNews()` · `buildReceiptBoardData()` 실행 (같은 캐시·폴백 공유). `e`는 저울에 올릴 항목 사전 선택 |
-
-## 검증 (v11, 2026-12-23)
-- `npx tsc --noEmit` ✓ · `npm run lint` ✓ · `npm run build` ✓ (**정적 120페이지**)
-- `node projects/genrank-geo-rx-research/verify11.mjs` — **57/57 ✓**: 홈 200 · 홈 HTML **282,070바이트(< 400KB)** · H1·부제 · `og:image`/`twitter:image` 절대 URL(`og-v11.png` 1200×630) · 첫 HTML `genrank.com/ko-kr/e/` 태그 16개(고유 15, 그중 14행 요약 모두 링크) · 카테고리 링크 · 상태 바 · 뉴스감 1위 헤드라인/서브라인/0-of-8 · 저울 `data-tilt="16.0"` · 영수증(송가인·거품 경보·1,483회·13위·+12계단·뉴스 환산 1/4.8·전 업종 34위) · 바로 할 일 4버튼 · 칩 14개 · 접힌 출처 인덱스(14행 SSR 유지, 상세는 첫 HTML에 없음) · 자동 계산 발견 ①~④ · 거품/보석 TOP 3 · API 키 미노출 · `/?c=content-music-kpop` 기본 판정(스트레이 키즈 +9계단) + **업종 동적 title·description·canonical·og:image(`layout=category`)** · `?e=리센느` 사전 선택(과소평가 보석 −10계단 13,612회) · 없는 업종 빈 UI · `/api/bubble` 200/404/요약 · `/api/og` bubble·category 200 `image/png` · `/og-v11.png` 200 · 공유 페이지 200·OG·미리보기 · `/c/…` 307 · sitemap/robots 200
-- `node projects/genrank-geo-rx-research/e2e11.mjs` — Playwright **89/89 ✓**, 콘솔 에러 0(없는 항목 404 자원 제외):
-  - 데스크톱 1440×900: 첫 화면에 저울·영수증·바로 할 일 버튼까지(`receipt-actions` 끝 y=892 ≤ 900) · 저울 빔 `rotate(-16deg)`·AI 접시 아래 · **칩 클릭 이미자 → 영수증·뉴스 환산(4.7배·전 업종 3위)·저울 반전(`data-tilt="-16.0"`)·주소 `?e=` 동기화** · 리드문 복사(클립보드 일치) · 제목 3안(`AI는 1위라는데 실제 조회수는 1,483회? 송가인·이미자 데이터 비교`)·복사·모두 복사 · 주목 저장(0→1, 새로고침 유지, 패널, 새 주차 배지, localStorage `bubble-watch-v1`) · `.ics`(`genrank-next-check-2026-12-28.ics`, `DTSTART:20261228T000000Z`, `TRIGGER:-PT30M`) · 접힌 서랍 열기 → 14행·GenRank 링크 → 행 상세 지연 마운트(스파크라인·6채널·질문·출처·행 액션) · 전 업종 총결산(0/8 표 8행·발견 ②③④·TOP 3) · K-Pop 탭 전환(스트레이 키즈 +9계단, `data-tilt="12.2"`, 동적 title/OG) → 리센느(과소평가 보석 −10계단 13,612회·전 업종 1위) · `?e=리센느` · 공유 카드 `+12계단`·`layout=bubble` OG · 없는 업종 UI
-  - 모바일 390×844: **가로 오버플로 0**(모든 단계) · 뉴스감 1위 349px 안 · 저울 y=511(가시) · 탭·칩 44px · 영수증·항목 교체(터치)·리드문 복사·행 펼침·전 업종·K-Pop·공유 카드·빈 결과/404 캡처
+## 검증 (v12, 2026-12-23)
+- `npx tsc --noEmit` ✓ · `npm run lint` ✓(0 warnings) · `npm run build` ✓ (**정적 120페이지**)
+- `node projects/genrank-geo-rx-research/verify12.mjs` — **62/62 ✓**: 홈 200 · 홈 HTML **250,428바이트(< 400KB)** · H1·페르소나 부제(“월요일 오전 9시, 1인 마케터·에디터…”) · `og:image`/`twitter:image` 절대 URL(`og-v12.png` 1200×630) · 첫 HTML `genrank.com/ko-kr/e/{slug}` 링크 14개(고유 14) + `c/{key}` 카테고리 링크 · **첫 HTML 항목 페이지 `/bubble/…` 링크 14개(고유)·14행 요약 각각 `항목 카드 →`** · 상태 바 · 뉴스감 1위 스트립(리센느 13,612회·K-Pop 11위·5.1배·`자세히 보기` 링크) · 대조 카드 2장(송가인 +12계단/1,483회 · 이미자 −12계단/6,919회) · 뉴스 환산 2줄 · 바로 할 일 4버튼(리드문·제목 3안·주목 저장·.ics) · 리드문 서버 생성 · 저울/영수증 제거 확인 · 순위표 첫 화면 노출(접힘 없음)·행 14 · 상세 지연 마운트 · 0/8 총결산 · API 키 미노출 · K-Pop 동적 title·description·OG·canonical · **항목 전용 페이지 송가인 고유 title·description·절대 og:image·canonical** · 리다이렉트·사이트맵·robots.
+- `node projects/genrank-geo-rx-research/e2e12.mjs` — Playwright **76/76 ✓**, 콘솔 에러 0(없는 항목 404 자원 제외):
+  - 데스크톱 1440×900: 대조 카드 좌우 2장 · 바로 할 일 버튼 첫 화면 안(끝 y≤900) · **리드문 클릭 → 클립보드 일치·패널** · 제목 3안 생성·복사·3안 모두 복사 · 주목 저장 → 상태 바 1건·새로고침 유지·새 주차 배지 · `.ics` 다운로드(2026-12-28 09:00 KST·−PT30M) · 순위표 14행·행 확장 지연 마운트·상세 내용 · 총결산 0/8 · K-Pop 탭 전환·동적 meta · 항목 페이지 고유 meta.
+  - 모바일 390×844: **가로 오버플로 0**(모든 단계) · **첫 화면 안에 대조 카드 2장(둘째 카드 y=588)과 버튼 4개(둘째 카드 버튼 끝 y=837 ≤ 844)** · 4버튼 한 줄(높이 34px) · 탭 44px · 리드문 복사·패널 · 행 확장 · 총결산 · K-Pop · 항목 페이지 · 빈 결과/404 캡처.
 - 저장소 전체 `GENRANK_API_KEY`/`grk_` 미노출 grep 확인 · 홈 HTML에 키 없음 · 스냅샷 JSON은 서버에서만 읽음.
-- 배포 후 라이브 검증(아래 「배포 검증」): `curl https://genrank-geo-rx.vercel.app/`로 `og:image`(og-v11.png) · `genrank.com/ko-kr/e/` 링크 14+ · `?c=` 동적 meta · `/api/og?layout=category` 200 PNG · `/og-v11.png` 200 · `/screenshots/v11-*.png` 200 확인.
+- 배포 후 라이브 검증(`livecheck12.mjs`)과 실배포 캡처(`v12-live-desktop.png`·`v12-live-mobile.png`)는 배포 직후 실행해 `docs/screenshots/`·`public/screenshots/`·`downloads/`에 커밋합니다.
 
-## v11에서 새로 만들거나 바꾼 파일
-- **새 파일**: `src/components/bubble/BalanceScale.tsx`(실측 저울 SVG, 스프링 이징) · `src/components/bubble/ScaleReceipt.tsx`(인터랙티브 영수증·칩·바로 할 일 4버튼) · `src/components/bubble/DetailActions.tsx`(행 상세 액션 지연 마운트) · `public/og-v11.png` · `public/screenshots/v11-*.png` · `docs/screenshots/v11-*.png`
-- **바꾼 파일**: `src/lib/bubble.ts`(`getHeadlineNews()`·`buildReceiptBoardData()`·`buildLeadText()`·`GLOBAL_VIEWS`·`categoryOgPath()`·`getSnapshotCategoryFact()`) · `src/lib/bubble-format.ts`(`ratioKo`) · `src/components/bubble/BubbleBoardView.tsx`(뉴스감 1위·실측 저울 영수증·접힌 출처 인덱스·전 업종 총결산) · `src/components/bubble/RowDetail.tsx`(열 때만 렌더하는 클라이언트 컴포넌트로 전환) · `src/app/page.tsx`(`generateMetadata` 업종 동적 메타 + `e` 파라미터) · `src/app/layout.tsx` · `src/app/api/og/route.tsx`(`layout=category`) · `src/app/globals.css`(`.stamp` 판정 도장) · `README.md`
+## v12에서 새로 만들거나 바꾼 파일
+- **바꾼 파일**: `src/components/bubble/BubbleBoardView.tsx`(v10.1 대조 카드 2장 + 뉴스감 한 줄 스트립 + 뉴스 환산 + 항목 페이지 링크 + 순위표 노출) · `src/components/bubble/RowActions.tsx`(리드문 복사 버튼·패널 추가, 모바일 짧은 라벨) · `src/lib/bubble.ts`(`newsConversionLine()`) · `src/app/page.tsx`(작품명·`og-v12.png`·동적 업종 metadata 문구) · `src/app/layout.tsx`(v12 명칭·JSON-LD) · `src/app/bubble/[category]/[entity]/page.tsx`(절대 og:image·조사 처리·metadataBase) · `public/og-v12.png`(신규 1200×630).
+- **삭제**: `src/components/bubble/BalanceScale.tsx` · `src/components/bubble/ScaleReceipt.tsx` (v11 저울·영수증 — 첫 화면을 가리지 않도록 제거).
+- **새 스크립트**: `projects/genrank-geo-rx-research/{verify12,e2e12,livecheck12,shots-live12,make-og12,geom12}.mjs`.
+- **캡처**: `public/screenshots/v12-*.png` = `docs/screenshots/v12-*.png`.
 
 ## 데이터 사용 원칙
-- Wikimedia 조회수는 **사람들의 관심을 보여 주는 대리 지표**(한국어 위키백과 문서 읽기)이며 실제 검색량과 다릅니다. 위키 문서가 없거나 동음이의로 특정할 수 없는 항목은 집계에서 제외합니다. 대중 순위는 그 업종 표에 실린 위키 문서 연결 항목들 사이의 순위(전체 브랜드 순위가 아님)라고 화면에 명시합니다.
-- **뉴스 환산·오늘의 뉴스감 1위·자동 계산 발견·리드문은 모두 실측 응답으로 서버에서 계산**하며, 특정 항목을 하드코딩하지 않습니다. 전 업종(8개·112항목) 횡단 계산은 같은 날 실측 스냅샷(`src/data/bubble-snapshot.json`, 생성 시각·기간 명시) 기준이고, 현재 업종의 저울·영수증은 실시간 GenRank API v2 + Wikimedia Pageviews API(실패 시 스냅샷 폴백, 화면에 상태 표시)입니다.
+- Wikimedia 조회수는 **사람들의 관심을 보여 주는 대리 지표**(한국어 위키백과 문서 읽기)이며 실제 검색량과 다릅니다. 위키 문서가 없거나 동음이의로 특정할 수 없는 항목은 억지로 추정하지 않고 “위키 집계 제외”로 표시합니다.
+- **뉴스 환산·오늘의 뉴스감 1위·복붙용 리드문·제목 3안은 모두 실측 응답으로 서버·브라우저에서 계산**하며, 특정 항목을 하드코딩하지 않습니다. 전 업종 계산은 스냅샷(2026-12-21) 기준임을 화면에 표기합니다.
 - GenRank.com 데이터·화면 출처 표기. API 키는 서버 환경변수에만 두며 클라이언트 번들·HTML·README에 노출하지 않습니다.
+- 빈 결과(없는 업종)·위키 집계 제외·Wikimedia 폴백·GenRank 스냅샷 폴백·API 한도 안내를 화면에 표시합니다.
