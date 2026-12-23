@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataAudit } from "@/components/DataAudit";
+import { DirectReadAudit } from "@/components/DirectReadAudit";
 import { SpecSourceTable } from "@/components/SpecSourceTable";
 import { AUDIT } from "@/lib/answer-audit";
 import { DOOR_DATA } from "@/lib/door-rankings";
@@ -56,12 +57,14 @@ export default function AuditPage() {
               <code className="font-mono text-[11px]">/e/{"{slug}"}</code> 원문 링크가 붙어 있습니다.
             </p>
             <p className="mt-1.5 break-keep border-t border-[#141413]/15 pt-1.5 text-[12px] leading-relaxed text-[#2A2A27] sm:text-[13px]">
-              <strong>첫 화면 통과 폭 키워드 재검증(2026-12-23):</strong> 아래 설치 공간 키워드 표의 &lsquo;통로 폭&rsquo;{" "}
+              <strong>2026-12-23 원문 직접 판독:</strong> 아래 v14 설치 공간 키워드 표의 &lsquo;통로 폭&rsquo;{" "}
               {v14Tongro}편은 v14 정의(통로·동선·보행 + 폭·너비·공간·확보)에 따른 값입니다. 표현을 넓혀 다시 세면
               통로 폭 {p.widthTerms["통로 폭"]} · 복도 폭 {p.widthTerms["복도 폭"]} · 현관 폭 {p.widthTerms["현관 폭"]} · 문 폭{" "}
               {p.widthTerms["문 폭"]} · 문 너비 {p.widthTerms["문 너비"]} · 문틀 {p.widthTerms["문틀"]} · 반입 {p.banip}(중복 제거) ={" "}
               <strong>{p.headline}편</strong>이고, &lsquo;통로 폭&rsquo;만 정확히 찾으면 <strong>{p.strictTongro}편</strong>입니다. 첫
-              화면의 큰 숫자는 이 재검증 값 <strong>{p.headline}편</strong>을 씁니다.
+              화면의 큰 숫자는 이 재검증 값 <strong>{p.headline}편</strong>을 씁니다. 제품별 &lsquo;크기를 말한 답변&rsquo;은 정규식 근접
+              창 대신 원문을 직접 읽어 <strong>제품 자체의 치수를 말한 답변</strong>만 다시 셌습니다(아래 표). 워시콤보는 6편 →{" "}
+              <strong>{DOOR_DATA.products["lg-트롬-오브제컬렉션-워시콤보"]?.sizeMentions ?? 0}편</strong>으로 줄었고, B182W13은 4편 그대로입니다.
             </p>
           </div>
         </div>
@@ -70,9 +73,15 @@ export default function AuditPage() {
           <DataAudit />
         </div>
 
-        <section id="spec-source-table" aria-label="치수 출처 표" className="mx-auto w-full max-w-[1080px] scroll-mt-12 px-3 pb-8 sm:px-5">
+        <section id="spec-source-table" aria-label="치수 출처 표" className="mx-auto w-full max-w-[1080px] scroll-mt-12 px-3 pb-4 sm:px-5">
           <div className="border-2 border-[#141413] bg-[#FBF9F3] px-2.5 pb-3 pt-2.5 sm:px-3.5">
             <SpecSourceTable />
+          </div>
+        </section>
+
+        <section id="direct-read-audit" aria-label="원문 직접 판독 표" className="mx-auto w-full max-w-[1080px] scroll-mt-12 px-3 pb-8 sm:px-5">
+          <div className="border-2 border-[#141413] bg-[#FBF9F3] px-2.5 pb-3 pt-2.5 sm:px-3.5">
+            <DirectReadAudit />
           </div>
         </section>
 

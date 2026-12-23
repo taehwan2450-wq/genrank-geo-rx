@@ -3,7 +3,7 @@
   "weekStart": "2026-12-20",
   "previousWeek": "2026-12-13",
   "source": "GenRank API v2 GET /categories/{key}/rankings?language=ko&limit=50",
-  "note": "2026-52주 실측 프로브 저장본. scripts/refresh-rankings.mjs 가 같은 형식으로 갱신한다.",
+  "note": "2026-52주(2026-12-20 측정) 저장본. 기존 3종은 v14 API 실측 프로브, 추가 7종은 2026-12-23 GenRank.com 공개 프로필(대형 가전 459개 중 순위·점수, 같은 2026-52주 에디션)에서 확인해 더했다. scripts/refresh-rankings.mjs 가 같은 형식으로 갱신한다.",
   "categories": {
     "products-home-appliances-major": {
       "key": "products-home-appliances-major",
@@ -29,7 +29,9 @@
       "categoryLabel": "대형 가전",
       "rank": 11,
       "score": 30.0,
-      "previousRank": 8
+      "previousRank": 8,
+      "weekStart": "2026-12-20",
+      "genrankSlug": "lg-트롬-오브제컬렉션-워시콤보"
     },
     "lg-b182w13": {
       "slug": "lg-b182w13",
@@ -39,7 +41,9 @@
       "categoryLabel": "대형 가전",
       "rank": 13,
       "score": 28.5,
-      "previousRank": 12
+      "previousRank": 12,
+      "weekStart": "2026-12-20",
+      "genrankSlug": "lg-b182w13"
     },
     "samsung-s95h-oled": {
       "slug": "samsung-s95h-oled",
@@ -49,7 +53,93 @@
       "categoryLabel": "TV",
       "rank": 1,
       "score": 56.7,
-      "previousRank": 1
+      "previousRank": 1,
+      "weekStart": "2026-12-20",
+      "genrankSlug": "samsung-s95h-oled"
+    },
+    "samsung-rt20farl3s9": {
+      "slug": "samsung-rt20farl3s9",
+      "genrankSlug": "삼성-rt20farl3s9",
+      "name": "삼성 RT20FARL3S9",
+      "genrankName": "삼성 RT20FARL3S9",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 10,
+      "score": 31.1,
+      "previousRank": 9,
+      "weekStart": "2026-12-20"
+    },
+    "lg-b124w14": {
+      "slug": "lg-b124w14",
+      "genrankSlug": "lg-b124w14",
+      "name": "LG B124W14",
+      "genrankName": "LG B124W14",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 26,
+      "score": 14.4,
+      "previousRank": 3,
+      "weekStart": "2026-12-20"
+    },
+    "lg-b243w32": {
+      "slug": "lg-b243w32",
+      "genrankSlug": "lg-b243w32",
+      "name": "LG B243W32",
+      "genrankName": "LG B243W32",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 63,
+      "score": 8.8,
+      "previousRank": 29,
+      "weekStart": "2026-12-20"
+    },
+    "lg-b245w22": {
+      "slug": "lg-b245w22",
+      "genrankSlug": "lg-b245w22-241l-간냉식",
+      "name": "LG B245W22",
+      "genrankName": "LG B245W22 241L 간냉식",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 61,
+      "score": 9.0,
+      "previousRank": 8,
+      "weekStart": "2026-12-20"
+    },
+    "lg-fc2521tx6c": {
+      "slug": "lg-fc2521tx6c",
+      "genrankSlug": "lg-트롬-ai-오브제컬렉션-워시콤보-fc2521tx6c",
+      "name": "LG 트롬 워시콤보 FC2521 (25/21)",
+      "genrankName": "LG 트롬 AI 오브제컬렉션 워시콤보 FC2521TX6C",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 30,
+      "score": 12.7,
+      "previousRank": null,
+      "weekStart": "2026-12-20"
+    },
+    "lg-w2421wamr": {
+      "slug": "lg-w2421wamr",
+      "genrankSlug": "lg-오브제컬렉션-워시타워-w2421wamr-세탁기-건조기-일체형-화이트",
+      "name": "LG 오브제컬렉션 워시타워 W2421WAMR",
+      "genrankName": "LG 오브제컬렉션 워시타워 W2421WAMR 세탁기 건조기 일체형 화이트",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 136,
+      "score": 4.8,
+      "previousRank": null,
+      "weekStart": "2026-12-20"
+    },
+    "samsung-wd90h25bhw": {
+      "slug": "samsung-wd90h25bhw",
+      "genrankSlug": "삼성-비스포크-ai-콤보-wd90h25bhw",
+      "name": "삼성 비스포크 AI 콤보 WD90H25BHW",
+      "genrankName": "삼성 비스포크 AI 콤보 WD90H25BHW",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 44,
+      "score": 10.2,
+      "previousRank": 174,
+      "weekStart": "2026-12-20"
     }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   DEFAULT_STATE,
   LIM,
@@ -14,6 +15,7 @@ import {
   type DoorState,
   type ItemLite,
 } from "@/lib/door-calc";
+import { doorProductPath } from "@/lib/door-products";
 
 export interface DoorStatData {
   meta: { answersOk: number };
@@ -75,8 +77,30 @@ function NumField({
   );
 }
 
-export default function DoorCheck({ items, data }: { items: ItemLite[]; data: DoorStatData }) {
-  const [st, setSt] = useState<DoorState>(DEFAULT_STATE);
+export interface DoorCheckProps {
+  items: ItemLite[];
+  data: DoorStatData;
+  /** 제품·카테고리·질문 페이지에서 미리 선택할 제품 id */
+  initialItem?: string;
+  heading?: { h1: string; lead: string };
+  /** 제품 페이지처럼 제품 선택 UI를 숨기고 initialItem 으로 고정 */
+  hideItemPicker?: boolean;
+  /** 첫 화면 하단 데이터 섹션 표시 여부 */
+  showData?: boolean;
+}
+
+export default function DoorCheck({
+  items,
+  data,
+  initialItem,
+  heading,
+  hideItemPicker = false,
+  showData = true,
+}: DoorCheckProps) {
+  const [st, setSt] = useState<DoorState>(() => ({
+    ...DEFAULT_STATE,
+    ...(initialItem ? { item: initialItem } : {}),
+  }));
   const [tick, setTick] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [copyLabel, setCopyLabel] = useState("메모 복사");
@@ -84,7 +108,8 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
   const svgRef = useRef<SVGSVGElement | null>(null);
   const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // 첫 방문이 아니면 localStorage('door1')에 저장한 마지막 상태를 복원한다 (시제품 start()).
+  // 첫 방문이 아니면 localStorage('door1')에 저장한 마지막 상태를 복원한다.
+  // 제품·카테고리·질문 페이지처럼 initialItem 이 주어지면 제품 선택은 그 값으로 고정한다.
   // 마운트 1회에 한해 외부 저장소(localStorage)를 읽어 초기 상태를 맞추는 동기화다.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -93,7 +118,8 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
       if (saved && typeof saved === "object") {
         setSt(() => {
           const next: DoorState = { ...DEFAULT_STATE };
-          if (typeof saved.item === "string" && items.some((i) => i.id === saved.item)) next.item = saved.item;
+          if (!initialItem && typeof saved.item === "string" && items.some((i) => i.id === saved.item)) next.item = saved.item;
+          else if (initialItem) next.item = initialItem;
           next.door = clampNum("door", Number(saved.door));
           next.hall = clampNum("hall", Number(saved.hall));
           next.room = clampNum("room", Number(saved.room));
@@ -110,7 +136,7 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
     }
     setHydrated(true);
     setTick((t) => t + 1);
-  }, [items]);
+  }, [items, initialItem]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
@@ -167,14 +193,15 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
   };
 
   const p = data.passage;
+  const rankedItems = items.filter((i) => i.ranked);
 
   return (
     <>
       <header className="top">
         <div className="wrap">
           <div className="head">
-            <h1>기사님이 그냥 돌아갔습니다</h1>
-            <p className="lead">AI가 추천한 가전, 우리 집 문은 통과할까요?</p>
+            <h1>{heading?.h1 ?? "기사님이 그냥 돌아갔습니다"}</h1>
+            <p className="lead">{heading?.lead ?? "AI가 추천한 가전, 우리 집 문은 통과할까요?"}</p>
           </div>
           <div className="plan">
             <svg
@@ -200,10 +227,16 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
             </div>
             {it.ranked ? (
               <p className="ai-line" data-testid="verdict-ai-stat">
-                이 제품이 나온 AI 답변 <b>{it.all}편</b> 중 크기를 말한 답변 <b>{it.cm}편</b> ·{" "}
+                이 제품이 나온 AI 답변 <b>{it.all}편</b> 중 이 제품 자체 크기를 말한 답변 <b>{it.cm}편</b> ·{" "}
                 <a href={it.entityUrl} target="_blank" rel="noopener noreferrer">
                   GenRank 원문 보기 ↗
                 </a>
+                {it.weekIso ? (
+                  <span className="ai-week" data-testid="verdict-ai-week">
+                    {" "}
+                    · 측정 주 {it.weekIso} ({it.source === "live" ? "실시간" : "저장본"})
+                  </span>
+                ) : null}
               </p>
             ) : null}
           </div>
@@ -213,38 +246,49 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
       <main>
         <div className="wrap set">
           <section>
-            <h2>무엇을 들이나요?</h2>
-            <div className="items" id="items">
-              {items.map((i) => (
-                <button
-                  key={i.id}
-                  type="button"
-                  data-i={i.id}
-                  aria-pressed={i.id === st.item}
-                  onClick={() => update({ item: i.id })}
-                >
-                  <b>{i.n}</b>
-                  <span>
-                    {i.k}
-                    {i.rank ? `, ${i.cat} ${i.rank}위` : ""}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div id="own" hidden={st.item !== "own"}>
-              <div className="row">
-                <label htmlFor="ow">
-                  <b>가로</b>
-                </label>
-                <NumField k="ow" value={st.ow} onPut={(v) => putNum("ow", v)} />
-              </div>
-              <div className="row">
-                <label htmlFor="od">
-                  <b>깊이</b>
-                </label>
-                <NumField k="od" value={st.od} onPut={(v) => putNum("od", v)} />
-              </div>
-            </div>
+            {hideItemPicker ? null : (
+              <>
+                <h2>무엇을 들이나요?</h2>
+                <div className="items" id="items">
+                  {items.map((i) => (
+                    <button
+                      key={i.id}
+                      type="button"
+                      data-i={i.id}
+                      aria-pressed={i.id === st.item}
+                      onClick={() => update({ item: i.id })}
+                    >
+                      <b>{i.n}</b>
+                      <span>
+                        {i.k}
+                        {i.rank ? `, ${i.cat} ${i.rank}위` : ""}
+                        {i.weekIso ? ` · ${i.weekIso} 측정` : ""}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <div id="own" hidden={st.item !== "own"}>
+                  <div className="row">
+                    <label htmlFor="ow">
+                      <b>가로</b>
+                    </label>
+                    <NumField k="ow" value={st.ow} onPut={(v) => putNum("ow", v)} />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="od">
+                      <b>깊이</b>
+                    </label>
+                    <NumField k="od" value={st.od} onPut={(v) => putNum("od", v)} />
+                  </div>
+                </div>
+              </>
+            )}
+            {hideItemPicker ? (
+              <p className="picked-item" data-testid="picked-item">
+                지금 보는 제품: <b>{it.n}</b> · 가로 {cm(it.w)} × 깊이 {cm(it.d)}
+                {it.h ? ` × 높이 ${cm(it.h)}` : ""} (제조사 공식 규격)
+              </p>
+            ) : null}
           </section>
           <section>
             <h2>세 군데만 재세요</h2>
@@ -321,65 +365,72 @@ export default function DoorCheck({ items, data }: { items: ItemLite[]; data: Do
           </div>
         </section>
 
-        <div className="wrap data">
-          <section>
-            <p className="big">{p.headline}편</p>
-            <h2>AI는 통로 폭을 거의 말하지 않아요</h2>
-            <p style={{ marginTop: 8 }}>
-              AI 추천 답변 {data.meta.answersOk.toLocaleString("en-US")}편에서 통로 폭·복도 폭·현관 폭·문 폭·문 너비·문틀·반입
-              표현이 나온 답변 수입니다(중복 제거). &lsquo;통로 폭&rsquo;만 정확히 찾으면 {p.strictTongro}편이에요. 문 열림을 말한
-              답변도 {data.doorOpen}편뿐이었어요.
-            </p>
-            <p className="note" style={{ marginTop: 8 }}>
-              통로 폭 {p.widthTerms["통로 폭"]} · 복도 폭 {p.widthTerms["복도 폭"]} · 현관 폭 {p.widthTerms["현관 폭"]} · 문 폭{" "}
-              {p.widthTerms["문 폭"]} · 문 너비 {p.widthTerms["문 너비"]} · 문틀 {p.widthTerms["문틀"]} · 반입 {p.banip}
-            </p>
-          </section>
-          <section>
-            <h2 id="aih">
-              {it.ranked ? `${it.n}, 크기까지 말한 답변은 ${it.cm}편` : "추천 제품별로 크기를 말한 답변"}
-            </h2>
-            <p id="aip" style={{ margin: "8px 0 14px" }}>
-              {it.ranked ? (
-                <>
-                  이 제품이 나온 AI 답변 {it.all}편 가운데 이름 가까이에 cm나 mm를 적은 답변이에요.{" "}
-                  <a href={it.entityUrl} target="_blank" rel="noopener noreferrer">
-                    GenRank에서 원문 보기
+        {showData ? (
+          <div className="wrap data">
+            <section>
+              <p className="big" data-testid="big-number">
+                <span className="big-total">{data.meta.answersOk.toLocaleString("en-US")}편 중</span>{" "}
+                <span className="big-num">{p.headline}편</span>
+              </p>
+              <h2>AI는 통로 폭을 거의 말하지 않아요</h2>
+              <p style={{ marginTop: 8 }}>
+                AI 추천 답변 {data.meta.answersOk.toLocaleString("en-US")}편에서 통로 폭·복도 폭·현관 폭·문 폭·문 너비·문틀·반입
+                표현이 나온 답변 수입니다(중복 제거). &lsquo;통로 폭&rsquo;만 정확히 찾으면 {p.strictTongro}편이에요. 문 열림을 말한
+                답변도 {data.doorOpen}편뿐이었어요.
+              </p>
+              <p className="note" style={{ marginTop: 8 }}>
+                통로 폭 {p.widthTerms["통로 폭"]} · 복도 폭 {p.widthTerms["복도 폭"]} · 현관 폭 {p.widthTerms["현관 폭"]} · 문 폭{" "}
+                {p.widthTerms["문 폭"]} · 문 너비 {p.widthTerms["문 너비"]} · 문틀 {p.widthTerms["문틀"]} · 반입 {p.banip}
+              </p>
+            </section>
+            <section>
+              <h2 id="aih">
+                {it.ranked ? `${it.n}, 이 제품 크기를 말한 답변은 ${it.cm}편` : "추천 제품별로 크기를 말한 답변"}
+              </h2>
+              <p id="aip" style={{ margin: "8px 0 14px" }}>
+                {it.ranked ? (
+                  <>
+                    이 제품이 나온 AI 답변 {it.all}편 가운데 이 제품 자체의 가로·세로·깊이(cm/mm)를 말한 답변만 원문 직접 판독으로
+                    센 값이에요.{" "}
+                    <a href={it.entityUrl} target="_blank" rel="noopener noreferrer">
+                      GenRank에서 원문 보기
+                    </a>
+                    {it.weekShort ? ` · 순위 측정 주 ${it.weekShort}` : ""}
+                  </>
+                ) : (
+                  "제품 이름이 나온 답변 가운데 그 제품 자체의 크기를 말한 답변 수예요."
+                )}
+              </p>
+              <div id="bars">
+                {rankedItems.map((i) => (
+                  <div className="bar" key={i.id}>
+                    <Link href={doorProductPath(i.slug)}>{i.n}</Link>
+                    <span>
+                      <i style={{ width: `${i.all ? (i.cm / i.all) * 100 : 0}%` }} />
+                    </span>
+                    <b>
+                      {i.all}편 중 {i.cm}편
+                    </b>
+                  </div>
+                ))}
+              </div>
+              <p className="note" style={{ marginTop: 10 }}>
+                GenRank 항목 원문:{" "}
+                {rankedItems.map((i) => (
+                  <a
+                    key={i.id}
+                    href={i.entityUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ marginRight: 10, fontWeight: 600 }}
+                  >
+                    {i.n} ↗
                   </a>
-                </>
-              ) : (
-                "제품 이름 가까이에 cm나 mm를 적은 답변의 비율이에요."
-              )}
-            </p>
-            <div id="bars">
-              {items.slice(0, 3).map((i) => (
-                <div className="bar" key={i.id}>
-                  <span>{i.k.split(",")[0]}</span>
-                  <span>
-                    <i style={{ width: `${i.all ? (i.cm / i.all) * 100 : 0}%` }} />
-                  </span>
-                  <b>
-                    {i.all}편 중 {i.cm}편
-                  </b>
-                </div>
-              ))}
-            </div>
-            <p className="note" style={{ marginTop: 10 }}>
-              GenRank 항목 원문:{" "}
-              {items.slice(0, 3).map((i) => (
-                <a
-                  key={i.id}
-                  href={i.entityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ marginRight: 10, fontWeight: 600 }}
-                >
-                  {i.n} ↗
-                </a>
-              ))}
-            </p>
-          </section>
-        </div>
+                ))}
+              </p>
+            </section>
+          </div>
+        ) : null}
       </main>
     </>
   );

@@ -1,8 +1,7 @@
 /**
- * 「기사님이 그냥 돌아갔습니다」 door-check — 통과 계산 · 평면도 (시제품 로직 그대로 이식)
+ * 「기사님이 그냥 돌아갔습니다」 door-check — 통과 계산 · 평면도
  *
- * 시제품(attachments/2026-12-23/door-check-*.html)의 `judge`, `turn`, `need`, `path`, `draw`
- * 계산을 그대로 옮겼다. 숫자·문구·판정 규칙은 바꾸지 않았다.
+ * `judge`, `turn`, `need`, `path`, `draw` 계산과 숫자·문구·판정 규칙을 담는다.
  */
 
 export interface DoorState {
@@ -25,17 +24,31 @@ export interface ItemLite {
   k: string;
   w: number;
   d: number;
+  h?: number;
   slug: string;
   /** 카테고리 표시 라벨 (대형 가전 / TV) */
   cat: string;
   rank: number;
   /** 이 제품이 나온 AI 답변 수 */
   all: number;
-  /** 이름 ±200자 안에 cm·mm 수치가 함께 나온 답변 수 */
+  /** 원문 직접 판독: 이 제품 자체의 크기를 말한 답변 수 */
   cm: number;
   entityUrl: string;
+  /** 이 제품 순위의 실제 측정 주 (예: 2026-52주) */
+  weekIso?: string;
+  weekShort?: string;
+  weekFull?: string;
+  source?: "live" | "snapshot";
   /** 서버 순위 응답에서 왔는지 (직접 입력은 false) */
   ranked: boolean;
+}
+
+/** 같은 종류끼리만 대체 모델을 제안한다 (세탁건조기↔세탁건조기, 냉장고↔냉장고, TV↔TV). */
+export function kindGroup(k: string): string {
+  if (k.includes("세탁")) return "washer";
+  if (k.includes("냉장고")) return "fridge";
+  if (k.includes("TV")) return "tv";
+  return k;
 }
 
 export const DEFAULT_STATE: DoorState = {
@@ -227,10 +240,11 @@ export function verdictOf(o: DoorState, j: JudgeResult, it: ItemLite, items: Ite
     if (!F.length && !o.one && o.leaf && o.pad > 2 && judge({ ...o, leaf: false, pad: lo }, items).ok)
       F.push(["문짝 떼고 포장도 풀면 통과", { leaf: false, pad: lo }]);
     if (!F.length) {
-      for (const x of items.slice(0, 3)) {
-        const g = judge({ ...o, item: x.id }, items).ok;
-        if (g && x.id !== o.item && x.k.includes("세탁") === it.k.includes("세탁") && x.id !== "tv")
-          F.push([`${x.n} ${x.k}는 통과`, { item: x.id }]);
+      const group = kindGroup(it.k);
+      for (const x of items) {
+        if (!x.ranked || x.id === o.item) continue;
+        if (kindGroup(x.k) !== group) continue;
+        if (judge({ ...o, item: x.id }, items).ok) F.push([`${x.n} ${x.k}는 통과`, { item: x.id }]);
       }
     }
     if (!F.length) vs += " 더 작은 모델을 고르거나 판매처에 반입 방법을 물어보세요.";
@@ -257,7 +271,7 @@ export function memoOf(o: DoorState, j: JudgeResult, it: ItemLite): string[] {
   return b;
 }
 
-/** 평면도 좌표 (시제품 draw()와 동일) */
+/** 평면도 좌표 */
 export const X0 = 52;
 export const TOP = 36;
 export const WALL = 12;
@@ -295,7 +309,7 @@ export function planPath(o: DoorState, j: JudgeResult): Pt[] {
   return P;
 }
 
-/** 평면도 SVG 내부 마크업 (시제품 draw() 그대로, 애니메이션 없는 최종 상태) */
+/** 평면도 SVG 내부 마크업 (애니메이션 없는 최종 상태) */
 export function planMarkup(o: DoorState, j: JudgeResult, it: ItemLite): string {
   const a = Math.min(o.hall, 160);
   const xr = X0 + a;
@@ -348,7 +362,7 @@ export function planMarkup(o: DoorState, j: JudgeResult, it: ItemLite): string {
   return s;
 }
 
-/** requestsAnimationFrame 으로 #mv 를 경로 따라 움직인다 (시제품 draw()의 애니메이션부). */
+/** requestAnimationFrame 으로 #mv 를 경로 따라 움직인다. */
 export function animatePlan(svg: SVGSVGElement, o: DoorState, j: JudgeResult): () => void {
   const P = planPath(o, j);
   const mv = svg.querySelector("#mv") as SVGGElement | null;

@@ -111,7 +111,9 @@ export async function genrankGet<T>(
     );
   }
 
-  const url = new URL(GENRANK_BASE + path);
+  // 기본은 공식 API 주소. 로컬 검증에서만 GENRANK_API_BASE 로 모의 서버를 가리킬 수 있다(서버 환경변수).
+  const base = (process.env.GENRANK_API_BASE ?? "").trim() || GENRANK_BASE;
+  const url = new URL(base + path);
   if (!options.skipLanguage) url.searchParams.set("language", "ko");
   for (const [k, v] of Object.entries(params)) {
     if (v === undefined || v === null || v === "") continue;

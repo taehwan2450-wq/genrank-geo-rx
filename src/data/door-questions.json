@@ -1,0 +1,1135 @@
+{
+  "generatedAt": "2026-12-23",
+  "questions": [
+    {
+      "slug": "home-appliances-major-best-refrigerator",
+      "question": "1인 가구용 소형 냉장고 추천해 줘",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 1,
+      "quotes": [
+        {
+          "week": "2026-11-29",
+          "model": "openai/gpt-6-luna",
+          "term": "복도 폭",
+          "excerpt": "…안 한다면 121L급도 가능하지만, 1인 가구의 메인 냉장고로 **43~90L 미니형은 금방 좁게 느껴질 수 있어요.** 구매 전에는 설치 공간뿐 아니라 현관·복도 폭과 문 열림 공간도 재는 걸 권합니다. 예산과 냉장고 놓을 자리의 **가로×깊이**를 알려주시면 더 딱 맞게 골라드릴게요.…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 7,
+          "sizeMentions": 4
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 10,
+          "sizeMentions": 4
+        },
+        "lg-b124w14": {
+          "mentions": 4,
+          "sizeMentions": 2
+        },
+        "lg-b243w32": {
+          "mentions": 4,
+          "sizeMentions": 1
+        },
+        "lg-b245w22": {
+          "mentions": 3,
+          "sizeMentions": 1
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-appliances-major-best-washing-machine",
+      "question": "세탁기 건조기 일체형 괜찮은 제품 추천해 줘",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 6,
+      "quotes": [
+        {
+          "week": "2026-12-20",
+          "model": "google/gemini-3.5-flash-lite",
+          "term": "문 너비",
+          "excerpt": "…삼성 비스포크 AI 콤보 쪽이 유리할 수 있습니다. 2. **설치 공간(깊이·수전) 실측:** 일체형 기기는 일반 드럼세탁기보다 깊이가 깊은 편입니다. 세탁실 문 너비, 세탁기 장갑 깊이, 수도꼭지 위치 등을 사전에 반드시 실측해야 설치 트러블을 막을 수 있습니다. 3. **가격 비교:** 두 브랜드의 플래그십 모델 모두 300만 원대 전후의 고가 가전이므로 제…"
+        },
+        {
+          "week": "2026-12-13",
+          "model": "google/gemini-3.5-flash-lite",
+          "term": "문 너비",
+          "excerpt": "…(단점 및 고려할 점) 1. **공간과 사이즈 확인:** 일체형이라 세탁기 한 대 들어갈 자리만 있으면 되지만, 제품 자체의 깊이가 꽤 깊은 편입니다. 세탁실 문 너비나 수도꼭지/배수구 위치 때문에 설치가 안 되는 경우가 있으니 **반드시 사전 설치 환경(방문 점검)을 신청**해 확인해야 합니다. 2. **동시 작업의 한계:** 세탁이 끝나면 곧바로 건조가 이어…"
+        },
+        {
+          "week": "2026-12-13",
+          "model": "openai/gpt-6-luna",
+          "term": "문 폭",
+          "excerpt": "…무난한 일체형을 원하면 **삼성 2026년형**, 건조 용량과 스팀 기능을 더 중시하면 **LG FC2521TX6C**를 비교해 보세요. 설치 전에 세탁실 **문 폭·깊이·급배수 위치**도 꼭 확인하세요. 두 제품 중 어느 쪽이 나을지 예산과 가족 인원, 설치 공간을 알려주시면 더 좁혀 드릴게요.…"
+        },
+        {
+          "week": "2026-11-29",
+          "model": "google/gemini-3.5-flash-lite",
+          "term": "문 폭",
+          "excerpt": "…때는 제조사가 권장하는 코스 및 용량 조건을 꼭 확인하는 것이 좋습니다. 3. **설치 공간 체크** * 생각보다 부피가 크고 깊이가 깊기 때문에, 세탁실 문 폭, 수도꼭지 위치, 배수구 위치뿐만 아니라 **건조 시 필터 관리나 문 열림 공간**이 충분한지 실측해 보셔야 합니다. ### 짚어보는 요약 추천 * **화려한 스마트 기능, 대형 디스플레이, 자…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 24,
+          "sizeMentions": 2
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 10,
+          "sizeMentions": 2
+        },
+        "lg-w2421wamr": {
+          "mentions": 3,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 3,
+          "sizeMentions": 1
+        }
+      }
+    },
+    {
+      "slug": "home-appliances-major-best-kimchi-refrigerator",
+      "question": "스탠드형 김치냉장고 추천해 줘",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 1,
+      "quotes": [
+        {
+          "week": "2026-12-20",
+          "model": "openai/gpt-6-luna",
+          "term": "복도 폭",
+          "excerpt": "…표는 LG 491L**입니다. 다만 1~2인 가구이거나 김치를 많이 보관하지 않는다면 328L급이 더 실용적일 수 있어요. 설치 전에는 문이 열리는 공간과 현관·복도 폭도 확인하세요. 가족 수와 예산(예: 150만 원 이하 / 200만 원대)을 알려주시면 그 조건에 맞춰 한두 모델로 더 좁혀드릴게요.…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-appliances-major-transactional-air-conditioner",
+      "question": "원룸에 달기 좋은 가성비 벽걸이 에어컨 추천해 줘",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 0,
+      "quotes": [],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-appliances-major-best-dishwasher",
+      "question": "4인 가족이 쓸 12인용 식기세척기 추천해 줘",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 0,
+      "quotes": [],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-appliances-major-best-clothing-care",
+      "question": "의류관리기 어디 제품이 좋아?",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 0,
+      "quotes": [],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-appliances-major-best-induction",
+      "question": "인덕션 전기레인지 추천해 줘",
+      "categoryLabel": "대형 가전",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 0,
+      "quotes": [],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-furniture-best-sofa",
+      "question": "패브릭 소파 좋은 브랜드 추천해 줘",
+      "categoryLabel": "가구",
+      "answers": 26,
+      "weeks": [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 4
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 4
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 4
+        },
+        {
+          "model": "serpapi/bing-copilot",
+          "answers": 1
+        },
+        {
+          "model": "serpapi/google-ai-mode",
+          "answers": 1
+        }
+      ],
+      "passageAnswers": 1,
+      "quotes": [
+        {
+          "week": "2026-12-20",
+          "model": "openai/gpt-6-luna",
+          "term": "반입",
+          "excerpt": "…는 브랜드보다도 **앉았을 때 허리 지지감**, **커버 분리·세탁 가능 여부**, **발수·이지클린이 실제로 어느 정도인지**, **소파 폭과 현관·엘리베이터 반입 치수**를 꼭 확인하세요. 반려동물이나 어린아이가 있다면 밝은색 패브릭은 얼룩 관리와 올 풀림 가능성도 함께 물어보는 게 좋아요. 예산이랑 **3인/4인, 반려동물 여부, 원하는 착석감(푹신/탄…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-storage-best-shelving-hanger",
+      "question": "베란다 창고 정리용 조립식 선반 추천해 줘",
+      "categoryLabel": "수납·정리",
+      "answers": 18,
+      "weeks": [
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 3
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 3
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 3
+        }
+      ],
+      "passageAnswers": 2,
+      "quotes": [
+        {
+          "week": "2026-12-20",
+          "model": "serpapi/google-ai-overview",
+          "term": "문틀",
+          "excerpt": "…포함된 제품을 고르고, 합판 상판 대신 코팅 합판이나 스틸(철제) 선반판 옵션을 선택해야 곰팡이와 뒤틀림을 막을 수 있습니다. - 실측 사이즈 여유 : 창고 문틀이나 배수관 돌출 부위를 피해야 하므로 실제 측정한 가로·깊이 길이보다 최소 2~3cm 작은 규격으로 주문하는 것이 안전합니다. 더 정확한 규격과 구성을 골라드릴 수 있도록 아래 내용을 알려주세요…"
+        },
+        {
+          "week": "2026-12-13",
+          "model": "anthropic/claude-haiku-5.5",
+          "term": "문 폭",
+          "excerpt": "…가까우면 도금이나 코팅 여부를 확인하는 게 좋습니다. 제가 찾은 자료에서는 방청 사양이 명확히 비교된 것은 없었습니다. 3. **크기 실측**: 벽 간격, 창고 문 폭, 천장 높이를 재고 가로·세로·높이 치수에 맞춰 고르세요. 울트라랙처럼 치수가 여러 가지인 제품이 공간에 맞추기 쉽습니다. 4. **조립 방식**: 공구 없이 조립하려면 무볼트 제품이 편합니다.…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "rental-best-general-2",
+      "question": "안마의자 렌탈 추천해 줘",
+      "categoryLabel": "렌탈",
+      "answers": 18,
+      "weeks": [
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 3
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 3
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 3
+        }
+      ],
+      "passageAnswers": 2,
+      "quotes": [
+        {
+          "week": "2026-12-06",
+          "model": "anthropic/claude-haiku-5.5",
+          "term": "통로 폭",
+          "excerpt": "…상품도 있고, 브람스처럼 기본 A/S만 되는 상품도 있습니다. - **설치 공간과 무게:** 모델별로 무게와 눕힌 길이가 크게 다릅니다. 설치 전에 거실 크기와 통로 폭을 꼭 재 보세요. - **렌탈과 구매 비교:** 렌탈은 A/S와 관리가 포함되는 장점이 있고, 구매는 총비용이 더 낮은 경우가 많습니다. 방문관리의 가치가 월 차액보다 크면 렌탈이 유리합니다.…"
+        },
+        {
+          "week": "2026-12-06",
+          "model": "serpapi/google-ai-overview",
+          "term": "문 폭",
+          "excerpt": "…넉넉한 설치 공간 필요) ## 렌탈 전 체크포인트 - 설치 공간 및 동선: 눕혔을 때 길이가 170cm 이상 늘어날 수 있으므로 설치 자리뿐 아니라 현관문·방문 폭, 복도 회전 공간, 벽과의 이격 거리, 콘센트 위치를 미리 재어보세요. - 약정 기간과 관리 조건: 36개월·48개월·60개월 등 약정 기간에 따라 월 요금이 달라지며, 가죽 손상·오염 관리 범…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-furniture-best-dining-table",
+      "question": "4인용 식탁 예쁜 브랜드 추천해 줘",
+      "categoryLabel": "가구",
+      "answers": 18,
+      "weeks": [
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 3
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 3
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 3
+        }
+      ],
+      "passageAnswers": 1,
+      "quotes": [
+        {
+          "week": "2026-12-06",
+          "model": "openai/gpt-6-luna",
+          "term": "통로 폭",
+          "excerpt": "…레마*, 깔끔한 세라믹은 *한샘 도노 내추럴*, 조금 더 모던하게는 *리바트 퐁피두*요. 4인용도 식탁만 보면 작아 보일 수 있으니, 의자까지 놓고 쓸 공간과 통로 폭을 꼭 재보세요. 예산이랑 원하는 분위기(원목 / 세라믹 / 화이트 / 원형) 알려주시면 더 좁혀드릴게요.…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    },
+    {
+      "slug": "home-best-general-3",
+      "question": "혼수 가전이랑 가구 브랜드 추천해 줘",
+      "categoryLabel": "홈·리빙",
+      "answers": 18,
+      "weeks": [
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "models": [
+        {
+          "model": "anthropic/claude-haiku-5.5",
+          "answers": 3
+        },
+        {
+          "model": "google/gemini-3.5-flash-lite",
+          "answers": 3
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/google-ai-overview",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-mode",
+          "answers": 3
+        },
+        {
+          "model": "serpapi/naver-ai-overview",
+          "answers": 3
+        }
+      ],
+      "passageAnswers": 1,
+      "quotes": [
+        {
+          "week": "2026-12-06",
+          "model": "openai/gpt-6-luna",
+          "term": "현관 폭",
+          "excerpt": "…파와 침대에 예산을 더 쓰기: **가전은 필요한 기능 위주로 고르고, 침대는 시몬스·에이스, 소파는 자코모까지 체험 비교** 가구는 **집 실측도와 엘리베이터·현관 폭**을 확인한 뒤 주문하고, 침대와 소파는 가능하면 매장에서 직접 체험해 보세요. 예산대와 집 크기(평형), 원하는 분위기를 알려주시면 그 기준으로 더 구체적인 조합을 추천해 드릴게요.…"
+        }
+      ],
+      "products": {
+        "lg-트롬-오브제컬렉션-워시콤보": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b182w13": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-s95h-oled": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-rt20farl3s9": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b124w14": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b243w32": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-b245w22": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-fc2521tx6c": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "lg-w2421wamr": {
+          "mentions": 0,
+          "sizeMentions": 0
+        },
+        "samsung-wd90h25bhw": {
+          "mentions": 0,
+          "sizeMentions": 0
+        }
+      }
+    }
+  ]
+}

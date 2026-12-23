@@ -14,7 +14,8 @@
       "2026-12-06",
       "2026-12-13",
       "2026-12-20"
-    ]
+    ],
+    "sizeMethod": "원문 직접 판독: 제품 이름이 나온 답변 중 그 제품 자체의 가로·높이·깊이(cm/mm)를 말한 답변만 집계"
   },
   "passage": {
     "headline": 17,
@@ -37,37 +38,96 @@
       "id": "washer",
       "name": "LG 트롬 워시콤보",
       "mentions": 25,
-      "withSizeNear": 6,
-      "withSizeWindow": {
-        "80": 3,
-        "120": 3,
-        "200": 6,
-        "300": 6
-      }
+      "sizeMentions": 2,
+      "sizeKeys": [
+        "2026-11-29|home-appliances-major-best-washing-machine|openai/gpt-6-luna",
+        "2026-11-29|home-appliances-major-best-washing-machine|serpapi/naver-ai-mode"
+      ]
     },
     "lg-b182w13": {
       "id": "fridge",
       "name": "LG B182W13",
       "mentions": 8,
-      "withSizeNear": 4,
-      "withSizeWindow": {
-        "80": 4,
-        "120": 4,
-        "200": 4,
-        "300": 4
-      }
+      "sizeMentions": 4,
+      "sizeKeys": [
+        "2026-12-20|home-appliances-major-best-refrigerator|openai/gpt-6-luna",
+        "2026-12-13|home-appliances-major-best-refrigerator|openai/gpt-6-luna",
+        "2026-12-06|home-appliances-major-best-refrigerator|openai/gpt-6-luna",
+        "2026-11-29|home-appliances-major-best-refrigerator|openai/gpt-6-luna"
+      ]
     },
     "samsung-s95h-oled": {
       "id": "tv",
       "name": "삼성 S95H 65형",
       "mentions": 13,
-      "withSizeNear": 0,
-      "withSizeWindow": {
-        "80": 0,
-        "120": 0,
-        "200": 0,
-        "300": 0
-      }
+      "sizeMentions": 0,
+      "sizeKeys": []
+    },
+    "samsung-rt20farl3s9": {
+      "id": "fridge-rt20",
+      "name": "삼성 RT20FARL3S9",
+      "mentions": 10,
+      "sizeMentions": 4,
+      "sizeKeys": [
+        "2026-12-13|home-appliances-major-best-refrigerator|serpapi/google-ai-overview",
+        "2026-12-06|home-appliances-major-best-refrigerator|openai/gpt-6-luna",
+        "2026-12-06|home-appliances-major-best-refrigerator|serpapi/google-ai-overview",
+        "2026-11-29|home-appliances-major-best-refrigerator|openai/gpt-6-luna"
+      ]
+    },
+    "lg-b124w14": {
+      "id": "fridge-b124",
+      "name": "LG B124W14",
+      "mentions": 4,
+      "sizeMentions": 2,
+      "sizeKeys": [
+        "2026-12-06|home-appliances-major-best-refrigerator|openai/gpt-6-luna",
+        "2026-11-29|home-appliances-major-best-refrigerator|openai/gpt-6-luna"
+      ]
+    },
+    "lg-b243w32": {
+      "id": "fridge-b243",
+      "name": "LG B243W32",
+      "mentions": 4,
+      "sizeMentions": 1,
+      "sizeKeys": [
+        "2026-12-06|home-appliances-major-best-refrigerator|serpapi/google-ai-overview"
+      ]
+    },
+    "lg-b245w22": {
+      "id": "fridge-b245",
+      "name": "LG B245W22",
+      "mentions": 3,
+      "sizeMentions": 1,
+      "sizeKeys": [
+        "2026-11-29|home-appliances-major-best-refrigerator|serpapi/bing-copilot"
+      ]
+    },
+    "lg-fc2521tx6c": {
+      "id": "washer-fc2521",
+      "name": "LG 트롬 워시콤보 FC2521 (25/21)",
+      "mentions": 10,
+      "sizeMentions": 2,
+      "sizeKeys": [
+        "2026-11-29|home-appliances-major-best-washing-machine|openai/gpt-6-luna",
+        "2026-12-20|home-appliances-major-best-washing-machine|openai/gpt-6-luna"
+      ]
+    },
+    "lg-w2421wamr": {
+      "id": "washer-tower",
+      "name": "LG 오브제컬렉션 워시타워 W2421WAMR",
+      "mentions": 3,
+      "sizeMentions": 0,
+      "sizeKeys": []
+    },
+    "samsung-wd90h25bhw": {
+      "id": "washer-combo",
+      "name": "삼성 비스포크 AI 콤보 WD90H25BHW",
+      "mentions": 3,
+      "sizeMentions": 1,
+      "sizeKeys": [
+        "2026-12-20|home-appliances-major-best-washing-machine|openai/gpt-6-luna"
+      ]
     }
   }
 }
