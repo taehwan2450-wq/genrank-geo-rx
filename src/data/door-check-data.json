@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "verifiedAt": "2026-12-23",
+    "source": "GenRank.com",
+    "sourceUrl": "https://www.genrank.com/ko-kr",
+    "apiEndpoint": "GET /api/v2/questions/{slug}/results?language=ko&week={week}",
+    "answersTotal": 3498,
+    "answersOk": 3496,
+    "questions": 185,
+    "periodStart": "2026-11-29",
+    "periodEnd": "2026-12-20",
+    "weeks": [
+      "2026-11-29",
+      "2026-12-06",
+      "2026-12-13",
+      "2026-12-20"
+    ]
+  },
+  "passage": {
+    "headline": 17,
+    "widthOnly": 13,
+    "widthTerms": {
+      "통로 폭": 2,
+      "복도 폭": 2,
+      "현관 폭": 1,
+      "문 폭": 4,
+      "문 너비": 2,
+      "문틀": 2
+    },
+    "banip": 4,
+    "listSixUnion": 13,
+    "strictTongro": 2
+  },
+  "doorOpen": 110,
+  "products": {
+    "lg-트롬-오브제컬렉션-워시콤보": {
+      "id": "washer",
+      "name": "LG 트롬 워시콤보",
+      "mentions": 25,
+      "withSizeNear": 6,
+      "withSizeWindow": {
+        "80": 3,
+        "120": 3,
+        "200": 6,
+        "300": 6
+      }
+    },
+    "lg-b182w13": {
+      "id": "fridge",
+      "name": "LG B182W13",
+      "mentions": 8,
+      "withSizeNear": 4,
+      "withSizeWindow": {
+        "80": 4,
+        "120": 4,
+        "200": 4,
+        "300": 4
+      }
+    },
+    "samsung-s95h-oled": {
+      "id": "tv",
+      "name": "삼성 S95H 65형",
+      "mentions": 13,
+      "withSizeNear": 0,
+      "withSizeWindow": {
+        "80": 0,
+        "120": 0,
+        "200": 0,
+        "300": 0
+      }
+    }
+  }
+}

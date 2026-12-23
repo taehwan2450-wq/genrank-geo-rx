@@ -1,67 +1,135 @@
-# 내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기 (v14)
+# 기사님이 그냥 돌아갔습니다 — AI 추천 가전, 우리 집 현관·복도·방문 통과 판정
 
-**AI가 '원룸·소형'이라 말한 답변 1,200편 중 896편(74.7%)은 cm 수치를 안 적었습니다.** — GenRank.com AI 답변 원문 3,496편 실측 (2026-11-29~12-20 · 185개 질문)
+**AI가 추천한 냉장고·세탁건조기·TV가 우리 집 현관문, 복도, 방문을 통과하는지** 폭 세 개만 넣으면 파란 평면도 위에서 확인하는 도구입니다. 배송 상자가 움직이다가 막히는 곳에 멈추고 **몇 cm 모자란지** 알려 주며, 주문 전에 판매처에 보낼 메모까지 복사해 줍니다. (GenRank 2027 · 참가번호 0197 · 개발 트랙)
 
-첫 자취·이사를 앞둔 20대가 **결제 직전 밤**, AI가 추천한 냉장고·세탁기·공기청정기·로봇청소기·매트리스·TV가 내 원룸 현관문 90cm를 들어가고 문을 열면 벽에 부딪히지 않는지, **2D SVG 도면** 위에 놓아 10초 만에 판정하는 도구입니다. (GenRank 2027 · 참가번호 0197)
+- **브랜치**: `feat/door-check` — 첫 화면을 새 콘셉트 시제품(`attachments/2026-12-23/door-check-*.html`)으로 교체한 미리보기 브랜치입니다. **`main`(v14 「내 원룸에 진짜 들어가?」)은 건드리지 않았고**, `main`으로 되돌리면 v14 그대로입니다.
+- **이 브랜치에서는 `main` 프로덕션 배포나 GenRank 공모전 제출을 하지 않았습니다.** Vercel Preview 배포만 사용합니다.
+- **누가·언제**: AI가 추천한 가전을 결제하기 전날 밤, "이거 우리 집 현관 들어가나?"가 걱정되는 사람.
+- **숫자는 전부 실측·가정 구분**: 아래 '데이터 실측'은 GenRank.com AI 답변 원문 3,496편에서 직접 센 값이고, `포장과 손 여유 6cm`·`문짝 제거 시 +4cm`는 화면에도 표시된 **가정값**입니다. "통과 보장" 같은 표현은 쓰지 않습니다.
 
-**실배포**: https://genrank-geo-rx.vercel.app · **시연 영상**: https://youtu.be/eWOXFRg4V-Y · **화면 폭 실측 기록**: [`docs/phone.md`](docs/phone.md)
+## 첫 화면 구성 (`/`)
 
-## v14 실배포 캡처 6장 (모바일 390×844 · 데스크톱 1280×800)
+1. **제목·부제** — `기사님이 그냥 돌아갔습니다` / `AI가 추천한 가전, 우리 집 문은 통과할까요?`
+2. **평면도(SVG)** — 현관문 → 복도 → 방문을 제품 상자가 지나가는 애니메이션. 막히면 그 자리에 멈춰 `N cm 걸려요/모자라요` 표시.
+3. **판정 박스(`#verdict`)** — 예: `방문에서 1cm 걸려요 · 포장까지 76cm인데 방문은 75cm예요.` + 1클릭 해결 버튼(`방문 문짝을 떼면 통과`, `포장을 풀고 옮기면 통과`, `다시 옮겨 보기` 등).
+   - **판정 박스 바로 아래 한 줄**: `이 제품이 나온 AI 답변 25편 중 크기를 말한 답변 6편 · GenRank 원문 보기 ↗` (제품을 고르면 `https://www.genrank.com/ko-kr/e/{slug}` 링크. 직접 입력 모드에서는 이 줄을 숨깁니다.)
+4. **무엇을 들이나요?** — GenRank 순위에서 온 제품 3종(LG 트롬 워시콤보 · LG B182W13 · 삼성 S95H 65형) + 직접 입력. 각 버튼에 `세탁건조기, 대형 가전 11위`처럼 카테고리 순위 표시.
+5. **세 군데만 재세요** — 현관문 / 복도 / 방문 폭과 포장·손 여유(6cm는 가정). 원룸 체크박스.
+6. **주문 전에 보낼 메모** — 제품·측정값·모자란 cm를 문장으로 만들고 `메모 복사`.
+7. **하단 데이터 섹션** — 큰 숫자 `17편`(통과 폭·반입 표현이 나온 답변 수), 제품별 바 차트(`25편 중 6편` · `8편 중 4편` · `13편 중 0편`), GenRank 항목 원문 링크 3개.
+8. **푸터** — `출처: GenRank.com`, 측정 주, 가정값 고지, 가정·한계 안내, **`/audit` 분석표 링크**.
 
-| 모바일 첫 화면(통과) | 모바일 간섭 발생(불가) | 모바일 데이터 실측 |
-|---|---|---|
-| ![모바일 390×844 첫 화면 — 제목 내 원룸에 진짜 들어가?, 부제 AI가 원룸·소형이라 말한 1,200편 중 896편(74.7%)은 cm 수치를 안 적었습니다, 2D 도면 통과: 입주 가능 도장, 물건 놓기/교체·실측 복사·PNG 3버튼, 출처: GenRank.com](https://genrank-geo-rx.vercel.app/screenshots/v14-mobile-first.png) | ![모바일 390×844 간섭 발생 — 매트리스를 현관문 90도 열림 부채꼴 위로 끌어 적색 해칭과 불가: 간섭 발생 도장, 최소 통로 0cm](https://genrank-geo-rx.vercel.app/screenshots/v14-mobile-interference.png) | ![모바일 390×844 데이터 실측 — AI 답변 원문 3,496편 집계, 1,200편 중 896편(74.7%) cm 수치 0, genrank.com/ko-kr/q 링크](https://genrank-geo-rx.vercel.app/screenshots/v14-mobile-data-audit.png) |
+마지막 상태는 `localStorage('door1')`에 저장되어 다시 열면 복원됩니다.
 
-| 데스크톱 첫 화면(통과) | 데스크톱 간섭 발생(불가) | 데스크톱 데이터 실측 |
-|---|---|---|
-| ![데스크톱 1280×800 첫 화면 — 왼쪽 2D SVG 도면 300×480cm 통과: 입주 가능, 오른쪽 판정 바 최소 통로 90cm 점유율 20.2% 놓은 물건 3개와 물건 놓기/교체·실측 복사·PNG 버튼, 출처: GenRank.com](https://genrank-geo-rx.vercel.app/screenshots/v14-desktop-first.png) | ![데스크톱 1280×800 간섭 발생 — 매트리스가 현관문 90도 열림 부채꼴과 겹쳐 불가: 간섭 발생, 물건 놓기/교체 버튼에 대안 1 배지, 팔레트의 1클릭 대체 모델 제안](https://genrank-geo-rx.vercel.app/screenshots/v14-desktop-interference.png) | ![데스크톱 1280×800 데이터 실측 — 3,496편 항목별 집계 표, 설치 공간 키워드 8종, 개별 질문 스포트라이트, 인용 원문 3건과 genrank.com/ko-kr/q/slug 링크, AI 모델별 누락률 표](https://genrank-geo-rx.vercel.app/screenshots/v14-desktop-data-audit.png) |
+## 통과 계산 (`src/lib/door-calc.ts`, 시제품 그대로)
 
-## 디자인 원칙 — 건축 도면 / 제도지 스타일
+- **입력**: 제품 가로 w · 깊이 d(제조사 공식 규격, cm), 현관문 문 폭, 복도 폭, 방문 폭, 포장 여유 `pad`(기본 6cm).
+- **계산**: 제품을 세운 채 `W=w+pad, D=d+pad`, 짧은 변 `T`, 긴 변 `L`.
+  - 원룸: 직선으로 통과하는지만 봄.
+  - 방이 있으면 ① 그대로 미끄러지기 ② 돌려서 미끄러지기 ③ 복도→방문 직각 코너에서 돌리기(`turn(a, b, L, T)`: 각도 0~90°를 0.5°씩 보며 막히는 첫 각도를 찾고, `need()`로 복도/방문을 몇 cm 넓혀야 통과하는지 계산).
+- **가정값(화면 표시 유지)**: 포장과 손 여유 **6cm**, 문짝을 떼면 폭 **+4cm**.
+- **보지 않는 것**: 문 높이, 엘리베이터, 계단, 손잡이 → 화면 푸터에 `구매 전에 판매처에 확인하세요`라고 고지.
 
-- **색 3종만**: 종이색 `#F7F5EF` · 먹색 `#141413` · 판정 액센트 청록 `#0F766E` / 적색 `#B91C1C`. 카드 그림자·그라데이션·유리 효과·이모지 아이콘 **0개**.
-- **첫 화면(Above the fold) 극단적 단순화**: ① 제목 `내 원룸에 진짜 들어가?` + 부제 한 줄 ② 2D SVG 도면 + 1클릭 버튼 3개(`물건 놓기/교체` · `실측 복사` · `PNG`) ③ 작은 출처 한 줄(`출처: GenRank.com · 2026-11-29~12-20 실측(3,496편)`).
-- 그 아래 명확한 섹션으로 분리: **[데이터 실측]** · **[치수 출처 표]** · **[내 방 저장 · 다음 주 알림]** · **[물건 놓기/교체 · 방 설정]** · 빈 상태(놓은 물건 0개) / API 실패 안내 UI.
-- **6개 화면 폭 실측**: 320 / 360 / 390 / 414 / 768 / 1280px에서 가로 오버플로 **0px**, 대비 AA(최저 4.75:1), 첫 화면 도면 y좌표·글자 크기·버튼 높이 기록 → [`docs/phone.md`](docs/phone.md) (Playwright `e2e14.mjs`가 자동 생성).
+## 데이터 실측 — AI 답변 원문 3,496편 (2026-11-29 ~ 2026-12-20, 185개 질문)
 
-## 데이터 실측 — GenRank.com AI 답변 원문 3,496편 (2026-11-29~12-20, 185개 질문)
+원본: GenRank API v2 `GET /api/v2/questions/{slug}/results?language=ko&week={week}` 응답을 정규화한 `answers.jsonl`(정상 3,496편).
+집계 스크립트: `scripts/build-door-data.py` → `src/data/door-check-data.json`.
 
-- AI가 **'원룸·소형·콤팩트·슬림·좁은'**이라 말한 답변 **1,200편 중 896편(74.7%)**이 cm/mm 수치를 단 1개도 적지 않았습니다. ('원룸' 단어 답변 511편 중 **398편(77.9%)** 수치 0)
-- 설치 공간 키워드: 문 열림·도어 반경 **110편(3.1%)** · 방열 **10편(0.3%)** · 배면 간격 **11편(0.3%)** · 통로 폭 **4편(0.1%)** · 전면 여유 **3편(0.1%)**. 강한 간섭 5종 합쳐 3.7%.
-- 개별 질문 18편 기준: '원룸 벽걸이 에어컨' 0편 · '무선청소기' 0편 · '제습기' 0편이 수치를 적음.
-- 카탈로그 **16개 중 8개** 제품은 AI가 이름을 부르면서도 cm/mm 수치 0건 (퓨리케어 360° · 타워프라임+ · 코드제로 A5 · 시디즈 T50 · 허먼밀러 에어론 · 삼성 S95H · 버디쿡 · 에센자 미니).
-- **축 뒤바뀜 사례**: GPT-6 Luna가 LG B182W13을 `555×1,400×585mm`(가로×높이×깊이)로 적어 W×D×H로 읽으면 깊이가 140cm(실제 58.5cm)가 됨. 공식은 `555×585×1,400mm`.
-- 모델별 누락률: Naver AI Briefing 86.0% · Gemini 3.5 Flash-Lite 81.5% · Claude Haiku 5.5 72.7% · Google AI Overviews 72.6% · GPT-6 Luna 67.5% · Naver AI Tab 65.0%.
-- 집계 스크립트 `projects/genrank-geo-rx-research/v14/build_bundle.py` → 번들 `src/data/answer-audit-v14.json`(12.6KB). 모든 수치 옆에 `genrank.com/ko-kr/q/{slug}` · `genrank.com/ko-kr/e/{slug}` 클릭 링크.
+### 「통로 폭을 말한 답변 4편」 재검증 (2026-12-23)
 
-| GenRank API v2 경로 | 이 앱에서의 쓰임 |
-| --- | --- |
-| `GET /api/v2/questions/{slug}/results?language=ko&week={week}` | 답변 원문 3,496편 전수 집계(빌드 타임 번들) — [데이터 실측] 섹션 |
-| `GET /categories/{key}/rankings?language=ko&limit=50` | 8개 카테고리 AI 추천 항목 16개(순위·점수·전주 순위·측정 주차). 5분 TTL 캐시 + 실패 시 실측 스냅샷 폴백 |
-| `GET /categories/{key}/matrix?language=ko&limit=50` | 최근 4주 AI 6곳 모델별 언급/시도(편차) — 서버 TTL 캐시 |
-| `https://www.genrank.com/ko-kr/q/{slug}` · `/ko-kr/e/{slug}` · `/ko-kr/c/{key}` | 첫 HTML에 클릭 링크로 그대로 노출. 화면 상단·판정 바·푸터에 `출처: GenRank.com` 리터럴 SSR |
+| 표현 | 답변 수 |
+|---|---:|
+| 통로 폭 (통로폭 포함) | 2 |
+| 복도 폭 | 2 |
+| 현관 폭 | 1 |
+| 문 폭 (`주문 폭주` 제외) | 4 |
+| 문 너비 | 2 |
+| 문틀 | 2 |
+| 반입 (`초반입니다`·`후반입니다` 제외) | 4 |
+| **합집합(중복 제거) = 첫 화면 큰 숫자** | **17편** |
+| 브리프 6종(통로 폭·통로폭·복도 폭·현관 폭·문 폭·반입)만 합치면 | 13편 |
+| `통로 폭`만 정확히 찾으면 | 2편 |
+| v14 정의(`통로·동선·보행` + `폭·너비·공간·확보`) | 4편 (= 통로 폭 2 + 동선 확보 2) |
+| 문 열림·도어 반경 (v14 정의) | 110편 |
 
-## 판정 엔진 (순수 기하, `src/lib/geometry.ts`)
+→ 기존 화면의 `4편`은 v14 정의(동선 확보 포함)의 값이었고, 유사 표현을 모두 넓혀 다시 세면 **17편**입니다. 첫 화면은 17편과 함께 항목별 값·`통로 폭만 정확히 찾으면 2편`을 함께 표시합니다. `/audit` 분석표에는 두 정의가 다르다는 설명을 달았습니다.
 
-1. 방 가로×세로(150~1000cm)·프리셋(5평 300×480 · 6평 340×520 · 7.5평 400×550cm) · 현관문 위치/여는 방향/경첩(90cm) · 창문 · 콘센트.
-2. 물체 겹침 적색 해칭 · 현관문 90° 열림 부채꼴 간섭 · 현관→방 중앙 60cm 통로(BFS) · 창문 앞 30cm/콘센트 가림 · 전면 개폐 여유(냉장고 55cm·세탁기 58cm·로봇 도크 60cm·의자 30cm) · 배면 방열 5cm.
-3. 판정 도장 `통과: 입주 가능` / `주의: 통로 좁음` / `불가: 간섭 발생`.
-4. 도면 드래그(5cm 스냅) · 90° 회전 · 치수 수정 · 치수 초기화 · 방에서 빼기 · 1클릭 대체 모델 교체 · PNG · 공유 링크 · 실측 체크리스트 · .ics(D-7 · 매주 월요일) · 방 저장/재방문 배지.
-5. 주소: `/` · `/room/5pyeong` `/room/6pyeong` `/room/7p5pyeong` · `/palette/{category}` (8) · `/item/{category}/{slug}` (16) — 각각 고유 title·description·canonical·절대 OG(`/api/og?...`) · 홈 `og-v14.png` 1200×630.
+### 제품 3종 재검증
 
-## 검증 (v14)
+| 제품 | 전체 등장 답변 | 이름 ±200자 안에 cm·mm 수치 | (참고 ±120자) | GenRank 순위(2026-52주) |
+|---|---:|---:|---:|---|
+| LG 트롬 워시콤보 (`lg-트롬-오브제컬렉션-워시콤보`) | 25편 | 6편 | 3편 | 대형 가전 11위 |
+| LG B182W13 (`lg-b182w13`) | 8편 (`B182W13` 정확 일치) | 4편 | 4편 | 대형 가전 13위 |
+| 삼성 S95H 65형 (`samsung-s95h-oled`) | 13편 | 0편 | 0편 | TV 1위 |
 
-- `npx tsc --noEmit` · `npm run lint` · `npm run build` 통과
-- `verify14.mjs` — 3,496편 실측 수치 정합성(answers.jsonl 독립 재계산), `출처: GenRank.com` 리터럴 3곳, 클릭 링크(q/e/c) 수, 빈 상태·API 안내 UI, OG, 거짓 필드 0, 키 노출 0
-- `e2e14.mjs` — 6개 폭 오버플로 0 실측 → `docs/phone.md` 자동 생성, 드래그·회전·치수·간섭·1클릭 대체·PNG·공유 URL·저장·.ics·빈 상태·콘솔 에러 0
-- `livecheck14.mjs` / `shots-live14.mjs` — 실배포 라이브 검증 + `public/screenshots/v14-*.png` 6장 캡처
-- 공개 페이지 URL 형식 확인: `https://www.genrank.com/ko-kr/q/{slug}` (질문) · `https://www.genrank.com/ko-kr/e/{slug}` (항목) · `https://www.genrank.com/ko-kr/c/{key}` (카테고리)
+- `B182W13`을 `B182 계열`까지 넓히면 12-20 Gemini 답변 1편이 더해져 9편이 됩니다(화면은 정확 일치 8편, v14와 동일 정의).
+- '이름 근처' 기준은 v14 `item_spec_table.json`과 같은 **±200자 창**입니다. ±120자로 좁히면 워시콤보만 3편이 됩니다.
 
-## 로컬 실행
+## 주 1회 순위 갱신 구조
+
+| GenRank API v2 경로 | 쓰임 |
+|---|---|
+| `GET /categories/products-home-appliances-major/rankings?language=ko&limit=50` | 대형 가전 순위(워시콤보 11위 · B182W13 13위) |
+| `GET /categories/products-electronics-tvs/rankings?language=ko&limit=50` | TV 순위(삼성 S95H OLED 1위) |
+| `GET /api/v2/questions/{slug}/results?language=ko&week={week}` | 답변 원문 3,496편 집계(npm 스크립트로 재집계할 때) |
+
+1. **서버 캐시 (`src/lib/door-rankings.ts`)** — `getDoorRankings()`는 `'use cache'` + `cacheLife({ revalidate: 7일 })` + `cacheTag('door-rankings')`. 서버에서만 `GENRANK_API_KEY`로 호출합니다.
+2. **주 1회 트리거** — `vercel.json` crons: `GET /api/rankings/refresh` (매주 월요일 00:00 UTC = 09:00 KST)가 캐시 태그를 무효화하면 다음 요청에서 다시 읽습니다. (Vercel Cron은 프로덕션 배포에서 동작합니다. 이 브랜치의 Preview에서는 시간 기반 재검증이 적용됩니다.)
+3. **저장본 스냅샷** — `src/data/rankings-snapshot.json` (2026-52주 · 2026-12-20 측정). API가 한도 초과(429)·오류·타임아웃·키 없음이면 **오류 배너 없이 저장본과 그 측정 주를 조용히 표시**합니다. 푸터에는 측정 주차(`GenRank 측정 주차 2026-52주 (2026-12-21 기준 · 측정 주간 2026-12-20 ~ 2026-12-26)`)가 나옵니다.
+4. **저장본 수동/크론 갱신** — `GENRANK_API_KEY=... node scripts/refresh-rankings.mjs` → 같은 형식으로 `src/data/rankings-snapshot.json`을 덮어씁니다. 실패하면 기존 저장본을 그대로 둡니다.
+5. `DOOR_RANKINGS_MODE=snapshot`이면 API를 호출하지 않고 저장본만 씁니다.
+
+**API 키**: `GENRANK_API_KEY`는 서버 모듈에서만 `process.env`로 읽습니다. `NEXT_PUBLIC_` 접두사 없음, 클라이언트 번들·HTML 노출 0건.
+
+## 검색 노출·OG·SSR
+
+- `/` — title `기사님이 그냥 돌아갔습니다 — AI 추천 가전, 우리 집 현관·복도·방문 통과 판정`, meta description, canonical, **OG `https://genrank-geo-rx.vercel.app/og-door-check.png` 1200×630** (`public/og-door-check.png`, `/api/og`에서 생성), twitter:image.
+- **첫 SSR HTML**(약 36KB)에 제목, 대표 통계 `17편`, 제품 3종 이름·순위·답변 수(`25편 중 6편` 등), GenRank 원문 링크(`/ko-kr/e/{slug}` 3개 + `/ko-kr/c/{key}` 2개), `출처: GenRank.com`, 가정값 고지, `/audit` 링크가 바로 들어 있습니다.
+- `/audit` — v14 분석표(`DataAudit`: 원문 3,496편 항목별 표, 설치 공간 키워드, 질문 스포트라이트, 인용 원문, 축 뒤바뀜, 모델별 누락률, 부분집합) + 치수 출처 표(`SpecSourceTable`, 16개 제품)를 옮긴 페이지. GenRank 원문 링크(`/ko-kr/q/{slug}` 8개 고유 · `/ko-kr/e/{slug}` 16개 고유 · `/ko-kr/c/{key}` 8개)를 모두 유지합니다.
+- `sitemap.xml` (`/`, `/audit`), `robots.txt` 허용, `noindex` 없음.
+
+## 실행 방법
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000 — GENRANK_API_KEY 없으면 2026-52주 실측 스냅샷으로 동작
+npm run dev        # http://localhost:3000
 npm run build && npm run start
+
+# 답변 집계·순위 저장본 재생성 (선택)
+python3 scripts/build-door-data.py /path/to/answers.jsonl src/data/door-check-data.json
+python3 scripts/build-rankings-snapshot.py /path/to/catalog-snapshot.json src/data/rankings-snapshot.json
+GENRANK_API_KEY=... node scripts/refresh-rankings.mjs
+
+# 검증
+npx tsc --noEmit && npm run lint && npm run build
 ```
 
-> GenRank 공모전 제출 폼은 이 버전에서 건드리지 않습니다. `GENRANK_API_KEY`는 서버 환경변수 전용이며 클라이언트 번들·HTML에 노출되지 않습니다.
+환경변수: `GENRANK_API_KEY` (서버 전용), 선택 `DOOR_RANKINGS_MODE=snapshot`.
+
+## 파일 구조
+
+```
+src/app/page.tsx                     첫 화면 (서버: 순위 로드 → DoorCheck)
+src/app/door-check.css               시제품 스타일 (.dc 범위)
+src/app/audit/page.tsx               v14 데이터 실측 분석표 (별도 페이지)
+src/app/api/rankings/refresh/route.ts 주 1회 갱신 트리거 (revalidateTag)
+src/app/api/og/route.tsx             동적 OG (1200×630)
+src/components/DoorCheck.tsx         첫 화면 클라이언트 컴포넌트 (평면도·판정·메모)
+src/components/DataAudit.tsx         v14 분석표
+src/components/SpecSourceTable.tsx   치수 출처 표
+src/lib/door-calc.ts                 judge · turn · need · 평면도 (시제품 로직)
+src/lib/door-rankings.ts             GenRank rankings 주 1회 캐시 + 저장본 폴백
+src/data/door-check-data.json        답변 원문 재검증 값 (3,496편)
+src/data/rankings-snapshot.json      순위 저장본 (2026-52주)
+scripts/build-door-data.py           답변 집계 빌더
+scripts/build-rankings-snapshot.py   저장본 빌더
+scripts/refresh-rankings.mjs         실시간 순위 저장본 갱신
+public/og-door-check.png             공유 이미지 1200×630
+vercel.json                          주 1회 cron (0 0 * * 1)
+```
+
+## 이 브랜치에서 하지 않은 것
+
+- `main` 브랜치 수정·강제 푸시 (v14 복원 가능)
+- `main` 프로덕션 배포, GenRank 공모전 제출
+- 확인되지 않은 숫자·"통과 보장" 표현 추가

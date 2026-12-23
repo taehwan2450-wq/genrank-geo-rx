@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-23T00:51:52.968Z",
+  "weekStart": "2026-12-20",
+  "previousWeek": "2026-12-13",
+  "source": "GenRank API v2 GET /categories/{key}/rankings?language=ko&limit=50",
+  "note": "2026-52주 실측 프로브 저장본. scripts/refresh-rankings.mjs 가 같은 형식으로 갱신한다.",
+  "categories": {
+    "products-home-appliances-major": {
+      "key": "products-home-appliances-major",
+      "label": "대형 가전",
+      "total": 459,
+      "weekStart": "2026-12-20",
+      "previousWeek": "2026-12-13"
+    },
+    "products-electronics-tvs": {
+      "key": "products-electronics-tvs",
+      "label": "TV",
+      "total": 479,
+      "weekStart": "2026-12-20",
+      "previousWeek": "2026-12-13"
+    }
+  },
+  "items": {
+    "lg-트롬-오브제컬렉션-워시콤보": {
+      "slug": "lg-트롬-오브제컬렉션-워시콤보",
+      "name": "LG 트롬 워시콤보",
+      "genrankName": "LG 트롬 오브제컬렉션 워시콤보",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 11,
+      "score": 30.0,
+      "previousRank": 8
+    },
+    "lg-b182w13": {
+      "slug": "lg-b182w13",
+      "name": "LG B182W13",
+      "genrankName": "LG B182W13",
+      "category": "products-home-appliances-major",
+      "categoryLabel": "대형 가전",
+      "rank": 13,
+      "score": 28.5,
+      "previousRank": 12
+    },
+    "samsung-s95h-oled": {
+      "slug": "samsung-s95h-oled",
+      "name": "삼성 S95H 65형",
+      "genrankName": "Samsung S95H OLED",
+      "category": "products-electronics-tvs",
+      "categoryLabel": "TV",
+      "rank": 1,
+      "score": 56.7,
+      "previousRank": 1
+    }
+  }
+}
