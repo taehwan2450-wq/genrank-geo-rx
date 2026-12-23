@@ -120,10 +120,10 @@ npm run dev
 
 | 스크립트 | 결과 |
 | --- | --- |
-| `npx tsc --noEmit` · `npm run lint` · `npm run build` | ✓ (정적/부분 프리렌더 45경로) |
-| `projects/genrank-geo-rx-research/verify132.mjs` | **—** (아래 실측 예정) — SSR 링크 16+8 · **출처: GenRank.com** 3곳 이상 · 5장 캡처 임베드 · discovery-card/strip/revisit-bar/quick-actions/alt-area/치수 출처 표 · 스냅숏·실시간(matrix)·잘못된 키 폴백 (`verify132_out.json`) |
-| `projects/genrank-geo-rx-research/e2e132.mjs` | **—** — 390×844 오버플로 0 · 콘솔 에러 0 · 첫 화면에 제목·출처·핵심 발견 1줄·도면(하단 ≤844)·판정 도장 · 대체 모델 1클릭 교체 · 저장 후 재방문 주차 변동 배지(2건·+5계단) · 주간 .ics (`e2e132_out.json`) |
-| `projects/genrank-geo-rx-research/livecheck132.mjs` | **—** — 실배포 라이브 검증(실시간 API 8/8 · matrix · 출처 표기 3곳+ · 5장 캡처 200 · OG · 27개 주소 200) |
+| `npx tsc --noEmit` · `npm run lint` · `npm run build` | ✓ (정적/부분 프리렌더 45경로 · 경고 5 = `<img>` 권장 경고만) |
+| `projects/genrank-geo-rx-research/verify132.mjs` | **196/196 ✓** — SSR 링크 16+8 · **출처: GenRank.com** 3곳 이상 · 5장 캡처 임베드 · discovery-card/strip/revisit-bar/quick-actions/alt-area/치수 출처 표 · 인사이트 실측 숫자(82.6점 차·16→12위 +4·168→16위 +152·Gemini 3.5 Flash-Lite 6/32회 vs GPT-6 Luna 0/32회·5평 15/16=94%·6평 16/16=100%) · 거짓 API 필드 0 · 실시간(matrix 포함)/스냅숏/잘못된 키 폴백 (`verify132_out.json`) |
+| `projects/genrank-geo-rx-research/e2e132.mjs` | **112/112 ✓** — 390×844 오버플로 0 · 콘솔 에러 0 · 첫 화면에 제목·출처·핵심 발견 1줄·도면(y 307~841 ≤ 844)·판정 도장 · **대체 모델 1클릭 교체**(위닉스 #12 → LG 퓨리케어 #10 → 통과, 데스크톱·모바일) · 저장 후 재방문 주차 변동 배지(2건·순계 +5계단: 14→13, 16→12) · 주간 .ics(`room-weekly-check-20261228.ics`) · 드래그·회전·치수 수정·공유 URL·PNG·체크리스트·.ics · 치수 출처 표 · Gallery 5장 로드 (`e2e132_out.json`) |
+| `projects/genrank-geo-rx-research/livecheck132.mjs` | **57/57 ✓** — 실배포 라이브 검증(실시간 API 8/8 live · matrix 인사이트 실숫자 · 출처 표기 3곳+ · 5장 캡처 200 · OG · 27개 주소 200 · 홈 **224,644B**) (`v132/livecheck132_out.json`) · 실배포 Playwright 인터랙션에서도 위닉스 추가 → 문 앞 드래그(불가·−24.5cm) → 대체 모델 1클릭 교체 → 통과 확인 · 콘솔 에러 0 |
 
 ## 캡처 목록
 
@@ -133,4 +133,5 @@ npm run dev
 - `public/screenshots/v132-desktop-first.png` — **데스크톱 1280×800 첫 화면**: 제도 도면 + 데이터 발굴 카드(① 카테고리 1위 격차 82.6점 차 · ② 1주 변동 +4/−3 · 1주 최대 +152 · ③ AI 6곳 언급 편차 · ④ 5평 15/16=94%)
 - `public/screenshots/v132-desktop-alternative.png` — 데스크톱 1280×800 대체 모델 제안 상태(불가: 간섭 발생 · 1클릭 교체 버튼)
 - `public/og-v13.png` — 홈·기본 OG 이미지 1200×630 (제도 도면 스타일)
+- `public/screenshots/v132-live-desktop.png`(1440×900) · `v132-live-mobile.png`(390×844) — 실배포 라이브 캡처(2026-12-23, 실시간 API 8/8 live · 통과: 입주 가능 · 콘솔 에러 0)
 - 홈 HTML 하단 `실제 화면 캡처 — 모바일 390×844 3장(초기 · 간섭 발생 · 대체 모델 제안) · 데스크톱 1280×800 2장` 섹션에 위 5장이 `<img>`로 직접 임베드됩니다(alt 구체화 · 출처: GenRank.com).
