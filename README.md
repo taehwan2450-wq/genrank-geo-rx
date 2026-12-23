@@ -105,4 +105,4 @@ npm run dev
 - `public/screenshots/v13-mobile-first.png` — 390×844 첫 화면
 - `public/screenshots/v13-desktop-interference.png` · `v13-mobile-interference.png` — 매트리스를 현관문 90° 열림 부채꼴 위로 끌었을 때(불가: 간섭 발생 · 적색 해칭)
 - `public/og-v13.png` — 홈·기본 OG 이미지 1200×630 (제도 도면 스타일)
-- `public/screenshots/v13-live-*.png` — 실배포 라이브 캡처(데스크톱/모바일)
+- `public/screenshots/v13-live-desktop.png` · `v13-live-mobile.png` — 실배포 라이브 캡처(2026-12-23, GenRank API v2 실시간 8/8 · 통과: 입주 가능 · 최소 통로 90cm)
