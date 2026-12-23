@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import RoomCanvas from "./RoomCanvas";
+import { SpecSourceTable } from "./SpecSourceTable";
 import type { RoomCatalog } from "@/lib/catalog";
+import {
+  buildDiscovery,
+  deltaText,
+  fmt1,
+  roomLabel,
+  type DiscoveryAlt,
+  type DiscoveryResult,
+  type PresetFitStat,
+} from "@/lib/discover";
 import {
   CATEGORIES,
   CATEGORY_BY_KEY,
@@ -41,7 +51,7 @@ import {
   placedFromSeed,
   rotatedSize,
 } from "@/lib/room-state";
-import { kstTodayYmd } from "@/lib/week";
+import { dDayLabel, kstTodayYmd, measurementWeek, nextMeasurementWeek } from "@/lib/week";
 
 const WALLS: Wall[] = ["top", "bottom", "left", "right"];
 const SAVED_KEY = "roomfit-saved-v1";
@@ -53,6 +63,11 @@ interface SavedLayout {
   verdict: string;
   room: RoomConfig;
   placed: PlacedItem[];
+  /** 저장 시점의 GenRank 측정 주차 — 재방문 시 주차 비교 배지의 실제 근거 */
+  weekStart?: string;
+  weekIso?: string;
+  /** 저장 시점 배치 가전의 GenRank 순위 (slug → rank) */
+  ranks?: Record<string, number>;
 }
 
 function loadSavedLayouts(): SavedLayout[] {
@@ -69,6 +84,7 @@ function loadSavedLayouts(): SavedLayout[] {
 
 export interface RoomAppProps {
   catalog: RoomCatalog;
+  presetStats: PresetFitStat[];
   presetId?: string;
   initialCategory?: string;
   initialSlug?: string | null;
@@ -100,7 +116,7 @@ function initialPlaced(presetId: string | undefined, initialSlug: string | null 
   return { room: room0, placed, slug: selected };
 }
 
-export default function RoomApp({ catalog, presetId, initialCategory, initialSlug }: RoomAppProps) {
+export default function RoomApp({ catalog, presetStats, presetId, initialCategory, initialSlug }: RoomAppProps) {
   const init = useMemo(() => initialPlaced(presetId, initialSlug), [presetId, initialSlug]);
   const [room, setRoom] = useState<RoomConfig>(init.room);
   const [placed, setPlaced] = useState<PlacedItem[]>(init.placed);
@@ -155,6 +171,44 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
 
   const shareQuery = useMemo(() => encodeShareParams(room, placed), [room, placed]);
   const shareUrl = `${SITE_URL}/?${shareQuery}`;
+
+  /* ───────── v13.2 GenRank 데이터 발굴 (SSR + 배치 실시간 갱신) ───────── */
+  const discovery: DiscoveryResult = useMemo(
+    () => buildDiscovery(room, placed, fit, catalog, presetStats),
+    [room, placed, fit, catalog, presetStats],
+  );
+
+  /* ───────── 재방문 주차 비교: 저장한 방(최대 5개) vs 현재 주차 ───────── */
+  const latestSaved = saved[0] ?? null;
+  const revisitCompare = useMemo(() => {
+    if (!latestSaved) return null;
+    const savedWeekIso =
+      latestSaved.weekIso ?? (latestSaved.weekStart ? measurementWeek(latestSaved.weekStart)?.isoLabel ?? latestSaved.weekStart : "이전 방문");
+    const changes: { slug: string; name: string; from: number; to: number; delta: number }[] = [];
+    let netSteps = 0;
+    for (const [slug, oldRank] of Object.entries(latestSaved.ranks ?? {})) {
+      const cur = catalog.bySlug[slug];
+      if (!cur || !Number.isFinite(oldRank)) continue;
+      if (cur.rank !== oldRank) {
+        const d = oldRank - cur.rank;
+        netSteps += d;
+        changes.push({ slug, name: cur.shortName, from: oldRank, to: cur.rank, delta: d });
+      }
+    }
+    const sameWeek = Boolean(latestSaved.weekStart) && latestSaved.weekStart === catalog.weekStart;
+    return {
+      savedWeekIso,
+      roomLabel: roomLabel(latestSaved.room),
+      changed: changes.length,
+      netSteps,
+      changes,
+      sameWeek,
+      layoutName: latestSaved.name,
+    };
+  }, [latestSaved, catalog]);
+
+  const nextWeek = useMemo(() => nextMeasurementWeek(catalog.weekStart), [catalog.weekStart]);
+  const todayYmd = kstTodayYmd();
 
   /* ───────── 방 설정 핸들러 ───────── */
   const applyPreset = (id: string) => {
@@ -314,22 +368,41 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
 
   const handleIcs = () => {
     const date = /^\d{4}-\d{2}-\d{2}$/.test(icsDate) ? icsDate : defaultIcsDate();
-    const summary = `내 원룸 실측 리마인더 — 구매 전 ${room.w}×${room.h}cm 도면 재확인`;
-    const description = `판정: ${fit.verdictLabel}. 최소 통로 ${fit.corridor.width}cm · 바닥 점유율 ${fit.areaPct}% · 현관문 ${room.door.width}cm. 현관문 통과 폭·엘리베이터 문 폭·냉장고 문 열림 ${ITEM_BY_SLUG["lg-b182w13"].frontClear}cm 여유를 줄자로 재세요.`;
+    const summary = `내 원룸 실측 리마인더 — 구매 전 ${room.w}×${room.h}cm 도면 재확인 (이사 전 D-7)`;
+    const description = `판정: ${fit.verdictLabel}. 최소 통로 ${fit.corridor.width}cm · 바닥 점유율 ${fit.areaPct}% · 현관문 ${room.door.width}cm. 현관문 통과 폭·엘리베이터 문 폭·냉장고 문 열림 ${ITEM_BY_SLUG["lg-b182w13"].frontClear}cm 여유를 줄자로 재세요. GenRank ${catalog.weekIso} 기준 · 출처: GenRank.com`;
     const ics = buildIcs(date, summary, description);
     downloadBlob(new Blob([ics], { type: "text/calendar;charset=utf-8" }), `room-fit-reminder-${date.replace(/-/g, "")}.ics`);
     flash(`.ics 리마인더를 저장했습니다 (${date} 오전 10:00 · 30분 전 알림).`);
   };
 
+  /* 매주 월요일 새 GenRank 주차 측정 확인용 .ics — 재방문 루프 직관화 */
+  const handleWeeklyIcs = () => {
+    const target = nextWeek?.basisDate ?? icsDate;
+    const weekInfo = nextWeek ? `${nextWeek.isoLabel} (${nextWeek.basisDate} 기준)` : "다음 주";
+    const summary = `매주 월요일 — GenRank 새 주차 AI 추천 순위 재확인 (이사 전 D-7) · 내 원룸 ${room.w}×${room.h}cm`;
+    const description = `저장한 방 ${roomLabel(room)} ${room.w}×${room.h}cm · 현재 ${catalog.weekIso} 기준 · 다음 주 ${weekInfo} 새 측정이 발표되면 이 화면(${SITE_URL})에서 배치 가전 순위 변동과 대체 모델을 다시 확인하세요. 판정: ${fit.verdictLabel} · 출처: GenRank.com`;
+    const ics = buildIcs(target, summary, description);
+    downloadBlob(new Blob([ics], { type: "text/calendar;charset=utf-8" }), `room-weekly-check-${target.replace(/-/g, "")}.ics`);
+    flash(`매주 월요일 확인 .ics를 저장했습니다 (${target} 오전 10:00 · 30분 전 알림 · 다음 ${weekInfo}).`);
+  };
+
   /* ───────── localStorage 배치 저장(다시 찾아올 이유) ───────── */
   const saveLayout = () => {
+    const ranks: Record<string, number> = {};
+    for (const p of placed) {
+      const c = catalog.bySlug[p.slug];
+      if (c) ranks[p.slug] = c.rank;
+    }
     const entry: SavedLayout = {
       id: `${Date.now()}`,
-      name: `${room.w}×${room.h}cm · ${placed.length}개 놓음 · ${fit.verdictLabel}`,
+      name: `${roomLabel(room)} ${room.w}×${room.h}cm · ${placed.length}개 놓음 · ${fit.verdictLabel}`,
       savedAt: new Date().toISOString(),
       verdict: fit.verdictLabel,
       room,
       placed,
+      weekStart: catalog.weekStart,
+      weekIso: catalog.weekIso,
+      ranks,
     };
     const next = [entry, ...saved].slice(0, 5);
     setSaved(next);
@@ -338,7 +411,19 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
     } catch {
       // storage may be unavailable
     }
-    flash(`이 배치를 브라우저에 저장했습니다 (저장 ${next.length}개) — 다음에 열어도 그대로 불러올 수 있습니다.`);
+    flash(
+      `이 방 크기(${roomLabel(room)} ${room.w}×${room.h}cm)와 현재 주차(${catalog.weekIso})를 기억했습니다 — 다음 주 새 GenRank 측정 때 순위 변동을 이 화면에서 자동 비교합니다.`,
+    );
+  };
+
+  /* 1클릭 대체 모델 교체 — 같은 카테고리에서 이 방에 통과하는 GenRank 대안으로 */
+  const swapToAlt = (alt: DiscoveryAlt) => {
+    const others = placed.filter((p) => p.slug !== alt.fromSlug);
+    setPlaced([...others, alt.placement]);
+    setSelected(alt.toSlug);
+    flash(
+      `대체 모델로 바꿨습니다: ${alt.fromName} #${alt.fromRank} → ${alt.toName} #${alt.toRank} (${deltaText(alt.toDelta)}) — 이 방에 통과하는 자리로 자동 배치했습니다.`,
+    );
   };
   const loadLayout = (entry: SavedLayout) => {
     setRoom(entry.room);
@@ -369,7 +454,6 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
       : topIssue
         ? `${topIssue.message}${issueCount > 1 ? ` 외 ${issueCount - 1}건` : ""}`
         : "";
-  const todayYmd = kstTodayYmd();
   const topPlaced = placed
     .map((p) => catalog.bySlug[p.slug])
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
@@ -377,14 +461,20 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
   const verdictColor = fit.verdict === "pass" ? "#0F6E6E" : fit.verdict === "warn" ? "#8A5A00" : "#C4342D";
   const verdictBg = fit.verdict === "pass" ? "#E7F1EF" : fit.verdict === "warn" ? "#F6EEDC" : "#F7E3E0";
 
+  const handleQuickSwap = () => {
+    const alt = discovery.alternatives[0];
+    if (alt) swapToAlt(alt);
+    else flash("지금은 교체할 불가/주의 물건이 없습니다 — 판정 통과 상태입니다.");
+  };
+
   return (
     <div className="min-h-screen bg-[#F7F5EF] text-[#181A1B]">
       <SiteHeader />
 
-      <main className="mx-auto max-w-[1500px] px-3 pb-14 pt-3 sm:px-5">
-        {/* ── 제목 블록 ── */}
-        <section className="border-b-2 border-[#181A1B] pb-2.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6A63]">
+      <main className="mx-auto max-w-[1500px] px-3 pb-14 pt-1.5 sm:px-5 sm:pt-3">
+        {/* ── 제목 블록 (모바일 첫 화면: 제목 + 출처: GenRank.com + 핵심 발견 1줄 + 도면 + 도장) ── */}
+        <section className="border-b-2 border-[#181A1B] pb-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6A63]">
             <span className="border border-[#181A1B] bg-[#181A1B] px-1.5 py-0.5 text-[#F7F5EF]">ROOM FIT · 2D PLAN</span>
             <span>{catalog.weekIso}</span>
             <span aria-hidden="true">·</span>
@@ -396,10 +486,10 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
               {catalog.sourceLabel} ({catalog.liveCategories}/{catalog.totalCategories})
             </span>
           </div>
-          <h1 className="mt-1.5 break-keep text-[25px] font-black leading-[1.08] tracking-[-0.03em] sm:text-[34px] lg:text-[40px]">
+          <h1 className="mt-1 break-keep text-[22px] font-black leading-[1.05] tracking-[-0.03em] sm:text-[34px] lg:text-[40px]">
             내 원룸에 진짜 들어가?
           </h1>
-          <p className="mt-1 break-keep text-[12.5px] leading-snug text-[#3A3A36] sm:text-[14px]">
+          <p className="mt-0.5 hidden break-keep text-[12.5px] leading-snug text-[#3A3A36] sm:block sm:text-[14px]">
             AI 추천 가전·가구를 <strong>내 방 치수·현관문 위치</strong>에 놓아 보고 <strong>문 열림 90° 간섭 · 60cm 통로 · 창문·콘센트 가림</strong>을 10초 만에 판정합니다.
             <span className="text-[#6B6A63]"> 첫 자취·이사 결제 직전 밤에 쓰는 도면 판정기.</span>
           </p>
@@ -415,45 +505,114 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
           </div>
         ) : null}
 
+        {/* ── 재방문 루프: 1줄 상태 바 (현재 주차 + 다음 측정 D-day + 저장한 방 자동 비교) ── */}
+        <section
+          data-testid="revisit-bar"
+          className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 border border-[#181A1B]/25 bg-[#FFFDF8] px-2 py-1 font-mono text-[10px] leading-tight text-[#3A3A36] sm:mt-1.5"
+        >
+          <span className="font-black text-[#0F6E6E]">재방문 체크</span>
+          <span data-testid="revisit-week">
+            {catalog.weekIso}
+            <span className="hidden sm:inline"> 측정</span> · 다음{" "}
+            <span className="hidden sm:inline">
+              {nextWeek ? `${nextWeek.isoLabel} (${nextWeek.basisDate} 기준) ${dDayLabel(nextWeek.basisDate, todayYmd)}` : "주간 측정"}
+            </span>
+            <span className="sm:hidden">{nextWeek ? `${nextWeek.isoLabel} ${dDayLabel(nextWeek.basisDate, todayYmd)}` : "주간"}</span>
+          </span>
+          {revisitCompare ? (
+            <>
+              <span aria-hidden="true" className="text-[#6B6A63]">
+                |
+              </span>
+              <span data-testid="revisit-badge" data-changed={revisitCompare.changed} className="break-keep font-bold text-[#181A1B]">
+                저장한 {revisitCompare.roomLabel} · 지난 방문({revisitCompare.savedWeekIso}) 대비 배치 가전 AI 순위 변동 {revisitCompare.changed}건
+                {revisitCompare.changed > 0
+                  ? ` (순계 ${revisitCompare.netSteps > 0 ? "+" : ""}${revisitCompare.netSteps}계단)`
+                  : revisitCompare.sameWeek
+                    ? " — 같은 측정 주차"
+                    : ""}
+              </span>
+              {revisitCompare.changes.length > 0 ? (
+                <span data-testid="revisit-changes" className="break-keep text-[#0F6E6E]">
+                  {revisitCompare.changes
+                    .slice(0, 3)
+                    .map((c) => `${c.name} ${c.from}→${c.to}위(${c.delta > 0 ? "+" : ""}${c.delta})`)
+                    .join(" · ")}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <span data-testid="revisit-first" className="hidden break-keep text-[#6B6A63] sm:inline">
+              첫 방문 — 이 방 크기와 현재 주차를 1클릭으로 기억시키면 다음 주 새 GenRank 측정 때 순위 변동을 자동 비교합니다
+            </span>
+          )}
+          <button
+            type="button"
+            data-testid="remember-room"
+            onClick={saveLayout}
+            className="ml-auto inline-flex min-h-[28px] shrink-0 items-center border border-[#0F6E6E] bg-[#0F6E6E] px-1.5 text-[10px] font-bold text-white hover:bg-[#0B5555]"
+          >
+            <span className="sm:hidden">{revisitCompare ? "다시 기억" : "기억하기"}</span>
+            <span className="hidden sm:inline">{revisitCompare ? "현재 주차로 다시 기억" : `이 방 기억하기 (${catalog.weekIso})`}</span>
+          </button>
+        </section>
+
+        {/* ── 핵심 발견 1줄 (SSR + 배치 실시간 갱신) ── */}
+        <section data-testid="discovery-strip" className="mt-1 flex items-center gap-1.5 border-2 border-[#181A1B] bg-[#181A1B] px-2 py-1 text-[#F7F5EF] sm:mt-1.5">
+          <span className="shrink-0 bg-[#0F6E6E] px-1 py-0.5 font-mono text-[9px] font-black">GenRank 발견</span>
+          <p data-testid="discovery-strip-text" className="min-w-0 break-keep text-[11px] font-bold leading-snug sm:text-[12.5px]">
+            {discovery.stripHeadline}
+          </p>
+        </section>
+
         {/* ── 판정 바 ── */}
         <section
           data-testid="verdict-bar"
           aria-live="polite"
-          className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 border border-[#181A1B]/25 bg-[#FBF9F3] px-3 py-2"
+          className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 border border-[#181A1B]/25 bg-[#FBF9F3] px-2 py-1.5 sm:mt-1.5 sm:gap-x-3 sm:px-3 sm:py-2"
         >
           <span
             data-testid="verdict"
             data-verdict={fit.verdict}
-            className="inline-flex min-h-[38px] items-center border-2 px-2.5 font-mono text-[13px] font-black tracking-tight sm:text-[15px]"
+            className="inline-flex min-h-[36px] items-center border-2 px-2 font-mono text-[13px] font-black tracking-tight sm:min-h-[38px] sm:px-2.5 sm:text-[15px]"
             style={{ borderColor: verdictColor, color: verdictColor, backgroundColor: verdictBg }}
           >
             {fit.verdictLabel}
           </span>
-          <dl className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 font-mono text-[11px] text-[#3A3A36]">
+          <dl className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono text-[10px] text-[#3A3A36] sm:gap-x-4 sm:text-[11px]">
             <div className="flex items-baseline gap-1">
-              <dt className="text-[#6B6A63]">최소 통로</dt>
-              <dd data-testid="corridor-width" className="tnum font-black text-[13px]" style={{ color: fit.corridor.ok ? "#0F6E6E" : "#C4342D" }}>
+              <dt className="text-[#6B6A63]">
+                <span className="hidden sm:inline">최소 통로</span>
+                <span className="sm:hidden">통로</span>
+              </dt>
+              <dd data-testid="corridor-width" className="tnum font-black text-[12px] sm:text-[13px]" style={{ color: fit.corridor.ok ? "#0F6E6E" : "#C4342D" }}>
                 {fit.corridor.width}cm
               </dd>
-              <span className="text-[#6B6A63]">/ 기준 60cm</span>
+              <span className="hidden text-[#6B6A63] sm:inline">/ 기준 60cm</span>
             </div>
             <div className="flex items-baseline gap-1">
-              <dt className="text-[#6B6A63]">점유율</dt>
-              <dd data-testid="area-pct" className="tnum font-black text-[13px]">
+              <dt className="text-[#6B6A63]">
+                <span className="hidden sm:inline">점유율</span>
+                <span className="sm:hidden">점유</span>
+              </dt>
+              <dd data-testid="area-pct" className="tnum font-black text-[12px] sm:text-[13px]">
                 {fmt(fit.areaPct)}%
               </dd>
             </div>
             <div className="flex items-baseline gap-1">
-              <dt className="text-[#6B6A63]">놓은 물건</dt>
-              <dd data-testid="placed-count" className="tnum font-black text-[13px]">
+              <dt className="text-[#6B6A63]">
+                <span className="hidden sm:inline">놓은 물건</span>
+                <span className="sm:hidden">물건</span>
+              </dt>
+              <dd data-testid="placed-count" className="tnum font-black text-[12px] sm:text-[13px]">
                 {placed.length}개
               </dd>
             </div>
           </dl>
-          <p data-testid="verdict-summary" className="min-w-0 basis-full break-keep text-[11.5px] leading-snug text-[#3A3A36] sm:basis-auto sm:flex-1">
+          <p data-testid="verdict-summary" className="hidden min-w-0 basis-full break-keep text-[11.5px] leading-snug text-[#3A3A36] sm:block sm:basis-auto sm:flex-1">
             {summaryLine}
           </p>
-          <p data-testid="genrank-verdict-line" className="basis-full break-keep font-mono text-[10px] leading-snug text-[#6B6A63]">
+          <p data-testid="genrank-verdict-line" className="hidden basis-full break-keep font-mono text-[10px] leading-snug text-[#6B6A63] sm:block">
             출처: GenRank.com · {catalog.weekIso} AI 추천 순위 기준
             {topPlaced
               ? ` · 놓은 물건 중 최고 순위: ${topPlaced.name} (${topPlaced.categoryName} ${topPlaced.rank}위)`
@@ -461,17 +620,57 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
           </p>
         </section>
 
+        {/* ── 판정 결과 바로 아래: 1클릭 흐름 4종 ── */}
+        <div data-testid="quick-actions" className="mt-1 grid grid-cols-4 gap-1 sm:mt-1.5">
+          <button
+            type="button"
+            data-testid="quick-swap"
+            onClick={handleQuickSwap}
+            className={
+              discovery.alternatives.length > 0
+                ? "inline-flex min-h-[36px] items-center justify-center border border-[#C4342D] bg-[#F7E3E0] px-1 font-mono text-[10px] font-bold text-[#C4342D] hover:bg-[#F1D3CF] sm:text-[11px]"
+                : "inline-flex min-h-[36px] items-center justify-center border border-[#181A1B]/30 bg-[#FFFDF8] px-1 font-mono text-[10px] font-bold text-[#6B6A63] hover:border-[#181A1B] sm:text-[11px]"
+            }
+          >
+            대체 모델{discovery.alternatives.length > 0 ? ` ${discovery.alternatives.length}` : ""}
+          </button>
+          <button
+            type="button"
+            data-testid="quick-checklist"
+            onClick={handleChecklist}
+            className="inline-flex min-h-[36px] items-center justify-center border border-[#181A1B] bg-[#181A1B] px-1 font-mono text-[10px] font-bold text-[#F7F5EF] hover:bg-[#333] sm:text-[11px]"
+          >
+            실측 체크리스트
+          </button>
+          <button
+            type="button"
+            data-testid="quick-png"
+            onClick={handlePng}
+            className="inline-flex min-h-[36px] items-center justify-center border border-[#181A1B] bg-[#181A1B] px-1 font-mono text-[10px] font-bold text-[#F7F5EF] hover:bg-[#333] sm:text-[11px]"
+          >
+            도면 PNG
+          </button>
+          <button
+            type="button"
+            data-testid="quick-share"
+            onClick={handleShare}
+            className="inline-flex min-h-[36px] items-center justify-center border border-[#181A1B] bg-[#181A1B] px-1 font-mono text-[10px] font-bold text-[#F7F5EF] hover:bg-[#333] sm:text-[11px]"
+          >
+            공유 링크
+          </button>
+        </div>
+
         {restoredFromLink ? (
           <p data-testid="restored-note" className="mt-1.5 font-mono text-[10.5px] font-bold text-[#0F6E6E]">
             ✓ 공유 링크에서 방·문·물건 배치를 그대로 복원했습니다.
           </p>
         ) : null}
 
-        {/* ── 본문 3단 (모바일: 캔버스 → 팔레트 → 설정) ── */}
+        {/* ── 본문 3단 (모바일: 캔버스 → [발견 카드+팔레트] → 설정) ── */}
         <div className="mt-2.5 grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)_340px] lg:items-start">
           {/* CENTER: 도면 + 선택 물건 + 위반 목록 */}
           <section className="order-1 min-w-0 lg:order-2" aria-label="원룸 도면">
-            <div className="border border-[#181A1B]/25 bg-[#FBF9F3] p-1 md:h-[calc(100vh-270px)] md:max-h-[740px] md:min-h-[470px]">
+            <div className="border border-[#181A1B]/25 bg-[#FBF9F3] p-1 md:h-[calc(100vh-380px)] md:max-h-[640px] md:min-h-[380px]">
               <RoomCanvas
                 room={clampDoorPos(room)}
                 placed={placed}
@@ -613,9 +812,10 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
             </div>
           </section>
 
-          {/* RIGHT: GenRank AI 추천 팔레트 + 놓은 물건 */}
-          <aside className="order-2 min-w-0 lg:order-3" aria-label="GenRank AI 추천 팔레트">
-            <section className="border border-[#181A1B]/25 bg-[#FBF9F3] p-2.5">
+          {/* RIGHT: GenRank 데이터 발굴 카드 + AI 추천 팔레트 + 놓은 물건 */}
+          <aside className="order-2 min-w-0 lg:order-3" aria-label="GenRank 데이터 발굴과 AI 추천 팔레트">
+            <DiscoveryCard discovery={discovery} catalog={catalog} presetStats={presetStats} onSwap={swapToAlt} weekIso={catalog.weekIso} />
+            <section className="mt-2 border border-[#181A1B]/25 bg-[#FBF9F3] p-2.5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                 <h2 className="text-[15px] font-black tracking-tight">GenRank AI 추천 팔레트</h2>
                 <span className="font-mono text-[10px] text-[#6B6A63]">
@@ -1065,7 +1265,7 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
                   <p className="mt-1 break-keep text-[10.5px] leading-snug text-[#3A3A36]">현관문 통과 폭·엘리베이터 회전 반경·콘센트·배면 여유까지 현재 배치 값으로 바로 붙여 넣습니다.</p>
                 </li>
                 <li className="border border-[#181A1B]/20 bg-[#FFFDF8] p-2">
-                  <p className="font-mono text-[10px] font-black text-[#0F6E6E]">04 · 이사·배송일 실측 리마인더 (.ics)</p>
+                  <p className="font-mono text-[10px] font-black text-[#0F6E6E]">04 · 이사 전 D-7 · 매주 월요일 새 주차 확인 (.ics)</p>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     <input
                       data-testid="ics-date"
@@ -1084,7 +1284,17 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
                       ⭳ .ics 저장 (30분 전 알림)
                     </button>
                   </div>
-                  <p className="mt-1 break-keep text-[10.5px] leading-snug text-[#3A3A36]">기본 +7일 오전 10시(KST) — 이사·가전 배송 예약일에 맞춰 바꾸세요. TRIGGER:-PT30M.</p>
+                  <button
+                    type="button"
+                    data-testid="weekly-ics"
+                    onClick={handleWeeklyIcs}
+                    className="mt-1 inline-flex min-h-[36px] w-full items-center justify-center border border-[#181A1B]/50 bg-[#FFFDF8] px-2 font-mono text-[11px] font-bold text-[#181A1B] hover:border-[#181A1B]"
+                  >
+                    ⭳ 매주 월요일 새 GenRank 주차 확인 .ics (다음 {nextWeek ? `${nextWeek.basisDate} ${dDayLabel(nextWeek.basisDate, todayYmd)}` : "+7일"})
+                  </button>
+                  <p className="mt-1 break-keep text-[10.5px] leading-snug text-[#3A3A36]">
+                    기본 +7일(이사 전 D-7) 오전 10시(KST) — 이사·가전 배송 예약일에 맞춰 바꾸세요. 매주 월요일 GenRank 새 주차 측정이 발표되면 이 화면에서 저장한 방의 배치 가전 순위 변동을 다시 확인하세요. TRIGGER:-PT30M.
+                  </p>
                 </li>
               </ol>
               <p data-testid="action-message" aria-live="polite" className="mt-1.5 min-h-[18px] break-keep font-mono text-[10.5px] font-bold text-[#0F6E6E]">
@@ -1094,15 +1304,21 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
           </aside>
         </div>
 
+        {/* ── 치수 출처 표 (제조사 공식 스펙 — GenRank API 계산값과 분리) ── */}
+        <section id="spec-source-table" data-testid="spec-source-table-app" className="mt-4 border-t border-[#181A1B]/20 pt-2">
+          <SpecSourceTable />
+        </section>
+
         {/* ── 데이터 출처 안내 ── */}
-        <section className="mt-4 border-t border-[#181A1B]/20 pt-2 font-mono text-[10px] leading-relaxed text-[#6B6A63]">
+        <section className="mt-3 border-t border-[#181A1B]/20 pt-2 font-mono text-[10px] leading-relaxed text-[#6B6A63]">
           <p data-testid="week-line">
             {catalog.weekFull} · 출처: GenRank.com · 상태: {catalog.sourceLabel} ({catalog.liveCategories}/{catalog.totalCategories} 카테고리 실시간) · 갱신{" "}
             {new Date(catalog.fetchedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
           </p>
           <p className="break-keep">
-            AI 추천 순위·점수는 GenRank API v2 <code>GET /categories/{"{key}"}/rankings?language=ko</code> 를 서버에서만 호출해 가져옵니다
-            (GENRANK_API_KEY는 서버 환경변수 전용 · TTL 캐시 · 실패 시 2026-52주 실측 스냅샷 폴백). 규격은 제조사 공식 스펙 기반 대표값이며 실제 모델·사이즈 구매 전 실측이 필요합니다.
+            AI 추천 순위·점수·전주 순위·카테고리 1위·주간 변동은 GenRank API v2 <code>GET /categories/{"{key}"}/rankings?language=ko&limit=50</code>, AI 모델별 언급/시도는{" "}
+            <code>GET /categories/{"{key}"}/matrix?language=ko&limit=50</code> 를 서버에서만 호출해 가져옵니다 (GENRANK_API_KEY는 서버 환경변수 전용 · TTL 캐시 · 실패 시 2026-52주 실측 스냅샷 폴백).
+            규격은 제조사 공식 스펙 기반 대표값(치수 출처 표)이며 실제 모델·사이즈 구매 전 실측이 필요합니다.
           </p>
           <p className="mt-1 flex flex-wrap gap-x-2 gap-y-1">
             <span className="text-[#181A1B]">GenRank 카테고리:</span>
@@ -1115,6 +1331,167 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
         </section>
       </main>
     </div>
+  );
+}
+
+function DiscoveryCard({
+  discovery,
+  catalog,
+  presetStats,
+  onSwap,
+  weekIso,
+}: {
+  discovery: DiscoveryResult;
+  catalog: RoomCatalog;
+  presetStats: PresetFitStat[];
+  onSwap: (alt: DiscoveryAlt) => void;
+  weekIso: string;
+}) {
+  const { blocked, gap, weekly, spread, alternatives, presetStat } = discovery;
+  return (
+    <section id="discovery-card" data-testid="discovery-card" className="border-2 border-[#181A1B] bg-[#FBF9F3]">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-[#181A1B]/25 bg-[#FFFDF8] px-2.5 py-1.5">
+        <span className="bg-[#181A1B] px-1.5 py-0.5 font-mono text-[9.5px] font-black text-[#F7F5EF]">GENRANK 데이터 발굴</span>
+        <h2 className="text-[13px] font-black tracking-tight sm:text-[15px]">AI 추천 순위 × 원룸 공간 적합성 — 이 서비스가 아니면 알 수 없는 역설</h2>
+        <span className="ml-auto font-mono text-[9.5px] text-[#6B6A63]">
+          <strong className="text-[#181A1B]">출처: GenRank.com</strong> · {weekIso} 실측 응답 ({catalog.previousWeek} → {catalog.weekStart}) 계산
+        </span>
+      </div>
+      <div className="px-2.5 py-1.5">
+        <p data-testid="discovery-headline" className="break-keep text-[12.5px] font-black leading-snug sm:text-[14px]">
+          {discovery.headline}
+        </p>
+        {blocked ? (
+          <p data-testid="discovery-blocked-detail" className="mt-0.5 break-keep font-mono text-[10px] leading-snug text-[#C4342D]">
+            {blocked.status === "error" ? "불가" : "주의"} · {blocked.message} · 부족 −{fmt1(blocked.deficitCm)}cm ({blocked.label}) · GenRank #{blocked.rank} {deltaText(blocked.delta)}
+          </p>
+        ) : null}
+        <p className="mt-0.5 break-keep font-mono text-[9.5px] leading-snug text-[#0F6E6E]">
+          바로 세우기: “이 방 기억하기”를 1클릭하면 내 방 크기 + 현재 주차({weekIso})를 저장하고, 다음 주 새 GenRank 측정(매주 업데이트) 때 가격·모델 순위 변동을 이 화면에서 자동 비교합니다.
+        </p>
+
+        {/* 같은 카테고리 1클릭 대체 모델 — 이 방에 "통과: 입주 가능"이 되는 대안 (제목·발견 바로 아래 배치) */}
+        <div data-testid="alt-area" className="mt-1.5">
+          {alternatives.length > 0 ? (
+            <ul data-testid="alt-list" className="flex flex-col gap-1">
+              {alternatives.map((alt) => (
+                <li
+                  key={`${alt.fromSlug}-${alt.toSlug}`}
+                  data-testid={`alt-${alt.fromSlug}-${alt.toSlug}`}
+                  className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border border-[#C4342D] bg-[#F7E3E0] px-2 py-1.5"
+                >
+                  <p className="min-w-0 break-keep text-[11.5px] leading-snug text-[#181A1B]">
+                    <strong className="text-[#C4342D]">원룸 안전 통과 대안</strong> — {alt.fromName} <span className="font-mono">#{alt.fromRank}</span> ({deltaText(alt.fromDelta)}) → <strong>{alt.toName}</strong> <span className="font-mono">#{alt.toRank}</span>{" "}
+                    ({deltaText(alt.toDelta)}) · {alt.line}
+                  </p>
+                  <button
+                    type="button"
+                    data-testid={`swap-${alt.fromSlug}`}
+                    onClick={() => onSwap(alt)}
+                    className="inline-flex min-h-[36px] shrink-0 items-center border border-[#181A1B] bg-[#181A1B] px-2.5 font-mono text-[11px] font-bold text-[#F7F5EF] hover:bg-[#333]"
+                  >
+                    대체 모델로 바꾸기
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : blocked ? (
+            <p data-testid="alt-none" className="break-keep font-mono text-[10px] leading-snug text-[#6B6A63]">
+              같은 카테고리(2개 중 나머지 1개)에 이 방을 통과하는 대체 모델이 없습니다 — 배치를 옮기거나 치수·방 크기를 조정해 보세요.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="mt-1.5 grid grid-cols-1 gap-1.5">
+          {/* ① 카테고리 1위 대비 내 배치 항목 */}
+          <div data-testid="insight-gap" className="border border-[#181A1B]/20 bg-[#FFFDF8] p-1.5">
+            <p className="font-mono text-[9px] font-black uppercase tracking-[0.05em] text-[#0F6E6E]">① 카테고리 1위 vs 내 배치</p>
+            {gap ? (
+              gap.gap > 0 ? (
+                <p className="mt-0.5 break-keep text-[11px] leading-snug text-[#181A1B]">
+                  {gap.categoryName} 1위 <strong>{gap.topName}</strong> {fmt1(gap.topScore)}점 vs 이 방의 <strong>{gap.itemName}</strong> {gap.itemRank}위 {fmt1(gap.itemScore)}점 —{" "}
+                  <strong className="text-[#C4342D]">{fmt1(gap.gap)}점 차</strong>(1위의 {gap.pctOfTop}%)
+                </p>
+              ) : (
+                <p className="mt-0.5 break-keep text-[11px] leading-snug text-[#181A1B]">
+                  이 방의 <strong>{gap.itemName}</strong>이 {gap.categoryName} <strong>1위 {fmt1(gap.itemScore)}점</strong> 그 자체입니다.
+                </p>
+              )
+            ) : (
+              <p className="mt-0.5 text-[11px] text-[#6B6A63]">물건을 놓으면 그 카테고리 1위와 점수·순위를 비교합니다.</p>
+            )}
+          </div>
+
+          {/* ② 최근 1주 변동 */}
+          <div data-testid="insight-weekly" className="border border-[#181A1B]/20 bg-[#FFFDF8] p-1.5">
+            <p className="font-mono text-[9px] font-black uppercase tracking-[0.05em] text-[#0F6E6E]">② 최근 1주 AI 추천 변동 ({catalog.previousWeek} → {catalog.weekStart})</p>
+            {weekly ? (
+              <p className="mt-0.5 break-keep text-[11px] leading-snug text-[#181A1B]">
+                {weekly.up ? (
+                  <>
+                    ↑ <strong>{weekly.up.name}</strong> {weekly.up.from}→{weekly.up.to}위 (+{weekly.up.delta})
+                  </>
+                ) : (
+                  "상승 항목 없음"
+                )}
+                {" · "}
+                {weekly.down ? (
+                  <>
+                    ↓ <strong>{weekly.down.name}</strong> {weekly.down.from}→{weekly.down.to}위 ({weekly.down.delta})
+                  </>
+                ) : (
+                  "하락 항목 없음"
+                )}
+                {weekly.topMover ? (
+                  <>
+                    {" · "}1주 최대 변동: {weekly.topMover.categoryName} {weekly.topMover.name} {weekly.topMover.from}→{weekly.topMover.to}위 ({weekly.topMover.delta > 0 ? "+" : ""}
+                    {weekly.topMover.delta})
+                  </>
+                ) : null}
+              </p>
+            ) : (
+              <p className="mt-0.5 text-[11px] text-[#6B6A63]">전주 순위 정보가 없습니다.</p>
+            )}
+          </div>
+
+          {/* ③ AI 모델별 언급 편차 */}
+          <div data-testid="insight-spread" className="border border-[#181A1B]/20 bg-[#FFFDF8] p-1.5">
+            <p className="font-mono text-[9px] font-black uppercase tracking-[0.05em] text-[#0F6E6E]">
+              ③ AI {spread?.modelCount ?? 6}곳 모델별 언급 편차 (최근 4주 {spread?.fromWeek ?? ""}~{spread?.toWeek ?? ""})
+            </p>
+            {spread ? (
+              <p className="mt-0.5 break-keep text-[11px] leading-snug text-[#181A1B]">
+                <strong>{spread.name}</strong> — <strong>{spread.maxModel}</strong> {spread.maxMentions}/{spread.trials}회 vs <strong>{spread.minModel}</strong> {spread.minMentions}/{spread.trials}회 언급 · AI {spread.modelCount}곳 편차{" "}
+                <strong className="text-[#C4342D]">{spread.spread}회</strong> (총 {spread.mentions}/{spread.totalTrials}회)
+              </p>
+            ) : (
+              <p className="mt-0.5 text-[11px] text-[#6B6A63]">모델별 언급 데이터가 없습니다.</p>
+            )}
+          </div>
+
+          {/* ④ 방 크기별 통과 비율 */}
+          <div data-testid="insight-roomfit" className="border border-[#181A1B]/20 bg-[#FFFDF8] p-1.5">
+            <p className="font-mono text-[9px] font-black uppercase tracking-[0.05em] text-[#0F6E6E]">④ 이 방에 들어가는 AI 추천 비율 (프리셋 기본 배치 + 1)</p>
+            <ul className="mt-0.5 flex flex-col gap-0.5 font-mono text-[10px] leading-snug">
+              {presetStats.map((s) => (
+                <li key={s.presetId} data-testid={`roomfit-${s.presetId}`} className={presetStat?.presetId === s.presetId ? "font-black text-[#0F6E6E]" : "text-[#3A3A36]"}>
+                  {s.name} {s.w}×{s.h}cm: <strong>{s.total}개 중 {s.passCount}개 통과({s.pct}%)</strong>
+                  {s.bestPassName ? ` · 최고 추천 ${s.bestPassName} #${s.bestPassRank}` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className="mt-1.5 break-keep font-mono text-[9.5px] leading-snug text-[#6B6A63]">
+          ※ 순위·점수·전주 순위·AI 모델별 언급 수·1위 격차는 <strong>GenRank API v2 실측 응답</strong>에서 계산했습니다. 배치 여유 −cm는 제조사 공식 치수({" "}
+          <a href="#spec-source-table" className="underline">
+            치수 출처 표
+          </a>
+          )로 순수 기하 계산한 값이며 두 출처는 분리되어 있습니다.
+        </p>
+      </div>
+    </section>
   );
 }
 

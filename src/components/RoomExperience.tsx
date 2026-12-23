@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import RoomApp from "./RoomApp";
 import { getRoomCatalog } from "@/lib/catalog";
+import { computePresetFitStats } from "@/lib/discover";
 
 export interface RoomExperienceProps {
   presetId?: string;
@@ -27,7 +28,7 @@ function RoomSkeleton() {
           <div className="h-[60vh] animate-pulse border border-[#181A1B]/15 bg-[#FBF9F3] lg:order-2" />
           <div className="h-80 animate-pulse border border-[#181A1B]/15 bg-[#FBF9F3] lg:order-3" />
         </div>
-        <p className="mt-4 font-mono text-[10px] text-[#6B6A63]">GenRank API v2 실시간 순위로 AI 추천 가전·가구 팔레트를 불러오고 있습니다…</p>
+        <p className="mt-4 font-mono text-[10px] text-[#6B6A63]">GenRank API v2 실시간 순위로 AI 추천 가전·가구 팔레트와 데이터 발견을 계산하고 있습니다…</p>
       </div>
     </div>
   );
@@ -36,7 +37,8 @@ function RoomSkeleton() {
 async function Loaded({ presetId, initialCategory, initialSlug }: RoomExperienceProps) {
   await connection();
   const catalog = await getRoomCatalog();
-  return <RoomApp catalog={catalog} presetId={presetId} initialCategory={initialCategory} initialSlug={initialSlug} />;
+  const presetStats = computePresetFitStats(catalog);
+  return <RoomApp catalog={catalog} presetStats={presetStats} presetId={presetId} initialCategory={initialCategory} initialSlug={initialSlug} />;
 }
 
 export function RoomExperience(props: RoomExperienceProps) {

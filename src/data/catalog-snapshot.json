@@ -1,7 +1,8 @@
 {
- "generatedAt": "2026-12-22T23:51:54.739Z",
- "source": "GenRank API v2 /categories/{key}/rankings?language=ko (실측 프로브 v13-api-probe.json)",
+ "generatedAt": "2026-12-23T00:51:52.968Z",
+ "source": "GenRank API v2 /categories/{key}/rankings(limit=50) + /categories/{key}/matrix(limit=50) — 실측 프로브 v132-api-probe.json",
  "weekStart": "2026-12-20",
+ "previousWeek": "2026-12-13",
  "categories": {
   "products-home-appliances-major": {
    "key": "products-home-appliances-major",
@@ -9,20 +10,191 @@
    "nameEn": "Major Home Appliances",
    "total": 459,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "lg전자",
+    "name": "LG전자",
+    "rank": 1,
+    "score": 112.6174,
+    "previousRank": 1
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "lg-디오스-오브제-컬렉션",
+     "name": "LG 디오스 오브제 컬렉션",
+     "rank": 16,
+     "previousRank": 168,
+     "score": 26.1696
+    },
+    {
+     "slug": "삼성-비스포크-ai-콤보-wd90h25bhw",
+     "name": "삼성 비스포크 AI 콤보 WD90H25BHW",
+     "rank": 44,
+     "previousRank": 174,
+     "score": 10.2294
+    },
+    {
+     "slug": "캐리어-carrier-인버터-6평형",
+     "name": "캐리어 (Carrier) 인버터 6평형",
+     "rank": 39,
+     "previousRank": 114,
+     "score": 11.5
+    }
+   ],
    "items": {
     "lg-b182w13": {
      "slug": "lg-b182w13",
      "name": "LG B182W13",
      "rank": 13,
      "score": 28.5114,
-     "previousRank": 12
+     "previousRank": 12,
+     "matrix": {
+      "trials": 192,
+      "mentions": 7,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 2
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "GPT-6 Luna",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "lg-트롬-오브제컬렉션-워시콤보": {
      "slug": "lg-트롬-오브제컬렉션-워시콤보",
      "name": "LG 트롬 오브제컬렉션 워시콤보",
      "rank": 11,
      "score": 30.0037,
-     "previousRank": 8
+     "previousRank": 8,
+     "matrix": {
+      "trials": 192,
+      "mentions": 9,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "Gemini 3.5 Flash-Lite",
+      "minModel": "GPT-6 Luna",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -32,20 +204,191 @@
    "nameEn": "Air Purifiers & Climate Appliances",
    "total": 338,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "lg전자",
+    "name": "LG전자",
+    "rank": 1,
+    "score": 143.8149,
+    "previousRank": 2
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "삼성-블루스카이-5500",
+     "name": "삼성 블루스카이 5500",
+     "rank": 38,
+     "previousRank": 99,
+     "score": 14.6441
+    },
+    {
+     "slug": "신일전자-bldc-에어-서큘레이터",
+     "name": "신일전자 BLDC 에어 서큘레이터",
+     "rank": 25,
+     "previousRank": 56,
+     "score": 20.8664
+    },
+    {
+     "slug": "쿠쿠-w8300-ac-28w20fws",
+     "name": "쿠쿠 W8300 (AC-28W20FWS)",
+     "rank": 48,
+     "previousRank": 69,
+     "score": 13.0627
+    }
+   ],
    "items": {
     "lg-퓨리케어-360-플러스-as305dwwa": {
      "slug": "lg-퓨리케어-360-플러스-as305dwwa",
      "name": "LG 퓨리케어 360° 플러스 AS305DWWA",
      "rank": 10,
      "score": 54.657,
-     "previousRank": 13
+     "previousRank": 13,
+     "matrix": {
+      "trials": 192,
+      "mentions": 16,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 8
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 8,
+      "maxMentions": 8,
+      "minMentions": 0,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "위닉스-타워-프라임-플러스": {
      "slug": "위닉스-타워-프라임-플러스",
      "name": "위닉스 타워 프라임 플러스",
      "rank": 12,
      "score": 42.3982,
-     "previousRank": 11
+     "previousRank": 11,
+     "matrix": {
+      "trials": 192,
+      "mentions": 12,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Google AI Overviews",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -55,20 +398,191 @@
    "nameEn": "Vacuums & Floor Care",
    "total": 427,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "로보락-s10-maxv-ultra",
+    "name": "로보락 S10 MaxV Ultra",
+    "rank": 1,
+    "score": 66.9153,
+    "previousRank": 1
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "로보락",
+     "name": "로보락",
+     "rank": 24,
+     "previousRank": 77,
+     "score": 22.9009
+    },
+    {
+     "slug": "한경희-hevs-d100",
+     "name": "한경희 HEVS-D100",
+     "rank": 12,
+     "previousRank": 54,
+     "score": 29.0588
+    },
+    {
+     "slug": "파나소닉-mc-dc25w",
+     "name": "파나소닉 MC-DC25W",
+     "rank": 36,
+     "previousRank": 65,
+     "score": 18.75
+    }
+   ],
    "items": {
     "로보락-s10-maxv-ultra": {
      "slug": "로보락-s10-maxv-ultra",
      "name": "로보락 S10 MaxV Ultra",
      "rank": 1,
      "score": 66.9153,
-     "previousRank": 1
+     "previousRank": 1,
+     "matrix": {
+      "trials": 192,
+      "mentions": 21,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 5
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 5
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 5,
+      "minMentions": 1,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "lg전자-코드제로-a5": {
      "slug": "lg전자-코드제로-a5",
      "name": "LG전자 코드제로 A5",
      "rank": 5,
      "score": 51.0694,
-     "previousRank": 3
+     "previousRank": 3,
+     "matrix": {
+      "trials": 192,
+      "mentions": 16,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 9
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 9,
+      "maxMentions": 9,
+      "minMentions": 0,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -78,20 +592,191 @@
    "nameEn": "Furniture",
    "total": 454,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "한샘",
+    "name": "한샘",
+    "rank": 1,
+    "score": 245.8777,
+    "previousRank": 2
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "밀로티",
+     "name": "밀로티",
+     "rank": 48,
+     "previousRank": 141,
+     "score": 11.991
+    },
+    {
+     "slug": "poltrona-frau-2",
+     "name": "Poltrona Frau",
+     "rank": 43,
+     "previousRank": 72,
+     "score": 12.9417
+    },
+    {
+     "slug": "쏠앤까사-루나-고무나무-원목-평상형",
+     "name": "쏠앤까사 루나 고무나무 원목 평상형",
+     "rank": 37,
+     "previousRank": 64,
+     "score": 14.3039
+    }
+   ],
    "items": {
     "시디즈-t50-2세대": {
      "slug": "시디즈-t50-2세대",
      "name": "시디즈 T50 2세대",
      "rank": 16,
      "score": 26.3243,
-     "previousRank": 17
+     "previousRank": 17,
+     "matrix": {
+      "trials": 192,
+      "mentions": 5,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "GPT-6 Luna",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "허먼밀러-에어론": {
      "slug": "허먼밀러-에어론",
      "name": "허먼밀러 에어론",
      "rank": 10,
      "score": 43.9769,
-     "previousRank": 11
+     "previousRank": 11,
+     "matrix": {
+      "trials": 192,
+      "mentions": 14,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -101,20 +786,191 @@
    "nameEn": "Mattresses",
    "total": 460,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "템퍼",
+    "name": "템퍼",
+    "rank": 1,
+    "score": 144.4396,
+    "previousRank": 1
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "kurua-독립스프링-매트리스",
+     "name": "KURUA 독립스프링 매트리스",
+     "rank": 50,
+     "previousRank": 138,
+     "score": 9.2752
+    },
+    {
+     "slug": "슬립퍼-스테이블-하드-유로탑",
+     "name": "슬립퍼 스테이블 하드 유로탑",
+     "rank": 49,
+     "previousRank": 136,
+     "score": 9.5
+    },
+    {
+     "slug": "모베",
+     "name": "모베",
+     "rank": 38,
+     "previousRank": 85,
+     "score": 12.1629
+    }
+   ],
    "items": {
     "지누스-그린티-메모리폼-매트리스": {
      "slug": "지누스-그린티-메모리폼-매트리스",
      "name": "지누스 그린티 메모리폼 매트리스",
      "rank": 12,
      "score": 24.8113,
-     "previousRank": 16
+     "previousRank": 16,
+     "matrix": {
+      "trials": 192,
+      "mentions": 10,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 6
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 6,
+      "maxMentions": 6,
+      "minMentions": 0,
+      "maxModel": "Gemini 3.5 Flash-Lite",
+      "minModel": "GPT-6 Luna",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "퀵슬립-q4": {
      "slug": "퀵슬립-q4",
      "name": "퀵슬립 Q4",
      "rank": 9,
      "score": 31.5712,
-     "previousRank": 12
+     "previousRank": 12,
+     "matrix": {
+      "trials": 192,
+      "mentions": 9,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "Gemini 3.5 Flash-Lite",
+      "minModel": "Google AI Overviews",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -124,20 +980,191 @@
    "nameEn": "TVs & Displays",
    "total": 479,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "samsung-s95h-oled",
+    "name": "Samsung S95H OLED",
+    "rank": 1,
+    "score": 56.7414,
+    "previousRank": 1
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "crystal-uhd",
+     "name": "Crystal UHD",
+     "rank": 25,
+     "previousRank": 162,
+     "score": 14.3886
+    },
+    {
+     "slug": "삼성-더무빙스타일",
+     "name": "삼성 더무빙스타일",
+     "rank": 48,
+     "previousRank": 9,
+     "score": 10.2345
+    },
+    {
+     "slug": "benq",
+     "name": "BenQ",
+     "rank": 26,
+     "previousRank": 57,
+     "score": 14.3573
+    }
+   ],
    "items": {
     "lg-스탠바이미-2": {
      "slug": "lg-스탠바이미-2",
      "name": "LG 스탠바이미 2",
      "rank": 3,
      "score": 42.0054,
-     "previousRank": 3
+     "previousRank": 3,
+     "matrix": {
+      "trials": 144,
+      "mentions": 12,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 24,
+        "mentions": 2
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 24,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 24,
+        "mentions": 4
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 24,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 24,
+        "mentions": 2
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 24,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "samsung-s95h-oled": {
      "slug": "samsung-s95h-oled",
      "name": "Samsung S95H OLED",
      "rank": 1,
      "score": 56.7414,
-     "previousRank": 1
+     "previousRank": 1,
+     "matrix": {
+      "trials": 144,
+      "mentions": 14,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 24,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 24,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 24,
+        "mentions": 6
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 24,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 24,
+        "mentions": 2
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 24,
+        "mentions": 1
+       }
+      ],
+      "spread": 6,
+      "maxMentions": 6,
+      "minMentions": 0,
+      "maxModel": "Claude Haiku 5.5",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -147,20 +1174,191 @@
    "nameEn": "Small Kitchen Appliances",
    "total": 467,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "미닉스-더-플렌더-pro",
+    "name": "미닉스 더 플렌더 PRO",
+    "rank": 1,
+    "score": 71.8466,
+    "previousRank": 1
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "쿠쿠-미니-에어프라이어",
+     "name": "쿠쿠 미니 에어프라이어",
+     "rank": 47,
+     "previousRank": 74,
+     "score": 13.7789
+    },
+    {
+     "slug": "린클-프라임",
+     "name": "린클 프라임",
+     "rank": 13,
+     "previousRank": 36,
+     "score": 29.7967
+    },
+    {
+     "slug": "린클-그래비티-rc-gt500",
+     "name": "린클 그래비티 (RC-GT500)",
+     "rank": 30,
+     "previousRank": 53,
+     "score": 21.2981
+    }
+   ],
    "items": {
     "미닉스-더-플렌더-pro": {
      "slug": "미닉스-더-플렌더-pro",
      "name": "미닉스 더 플렌더 PRO",
      "rank": 1,
      "score": 71.8466,
-     "previousRank": 1
+     "previousRank": 1,
+     "matrix": {
+      "trials": 192,
+      "mentions": 18,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 1
+       }
+      ],
+      "spread": 3,
+      "maxMentions": 4,
+      "minMentions": 1,
+      "maxModel": "GPT-6 Luna",
+      "minModel": "Naver AI Tab",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "재원전자-버디쿡-에어프라이어-3-9l": {
      "slug": "재원전자-버디쿡-에어프라이어-3-9l",
      "name": "재원전자 버디쿡 에어프라이어 3.9L",
      "rank": 10,
      "score": 32.9084,
-     "previousRank": 11
+     "previousRank": 11,
+     "matrix": {
+      "trials": 192,
+      "mentions": 10,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 2
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 4
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 1
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 4,
+      "maxMentions": 4,
+      "minMentions": 0,
+      "maxModel": "Gemini 3.5 Flash-Lite",
+      "minModel": "GPT-6 Luna",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   },
@@ -170,20 +1368,191 @@
    "nameEn": "Coffee & Espresso Machines",
    "total": 389,
    "weekStart": "2026-12-20",
+   "previousWeek": "2026-12-13",
+   "top": {
+    "slug": "breville-barista-express",
+    "name": "Breville Barista Express",
+    "rank": 1,
+    "score": 109.3939,
+    "previousRank": 1
+   },
+   "surfaces": [
+    {
+     "modelId": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "role": "scored",
+     "weight": 25
+    },
+    {
+     "modelId": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "role": "scored",
+     "weight": 23
+    },
+    {
+     "modelId": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "role": "scored",
+     "weight": 19
+    },
+    {
+     "modelId": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "role": "scored",
+     "weight": 16
+    },
+    {
+     "modelId": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "role": "scored",
+     "weight": 9
+    },
+    {
+     "modelId": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "role": "scored",
+     "weight": 8
+    }
+   ],
+   "window": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20"
+   },
+   "movers": [
+    {
+     "slug": "크룹스-커피크러쉬",
+     "name": "크룹스 커피크러쉬",
+     "rank": 44,
+     "previousRank": 124,
+     "score": 14.1363
+    },
+    {
+     "slug": "gaggia-classic-espresso-machine",
+     "name": "Gaggia Classic espresso machine",
+     "rank": 40,
+     "previousRank": 88,
+     "score": 15.3406
+    },
+    {
+     "slug": "필립스",
+     "name": "필립스",
+     "rank": 37,
+     "previousRank": 82,
+     "score": 16.5103
+    }
+   ],
    "items": {
     "breville-barista-express": {
      "slug": "breville-barista-express",
      "name": "Breville Barista Express",
      "rank": 1,
      "score": 109.3939,
-     "previousRank": 1
+     "previousRank": 1,
+     "matrix": {
+      "trials": 192,
+      "mentions": 34,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 6
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 3
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 7
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 12
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 6
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 12,
+      "maxMentions": 12,
+      "minMentions": 0,
+      "maxModel": "Gemini 3.5 Flash-Lite",
+      "minModel": "Naver AI Tab",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     },
     "네스프레소-에센자-미니": {
      "slug": "네스프레소-에센자-미니",
      "name": "네스프레소 에센자 미니",
      "rank": 6,
      "score": 87.3051,
-     "previousRank": 4
+     "previousRank": 4,
+     "matrix": {
+      "trials": 192,
+      "mentions": 26,
+      "cells": [
+       {
+        "modelId": "openai/gpt-6-luna",
+        "modelName": "GPT-6 Luna",
+        "trials": 32,
+        "mentions": 6
+       },
+       {
+        "modelId": "serpapi/naver-ai-overview",
+        "modelName": "Naver AI Briefing",
+        "trials": 32,
+        "mentions": 0
+       },
+       {
+        "modelId": "anthropic/claude-haiku-5.5",
+        "modelName": "Claude Haiku 5.5",
+        "trials": 32,
+        "mentions": 6
+       },
+       {
+        "modelId": "google/gemini-3.5-flash-lite",
+        "modelName": "Gemini 3.5 Flash-Lite",
+        "trials": 32,
+        "mentions": 8
+       },
+       {
+        "modelId": "serpapi/google-ai-overview",
+        "modelName": "Google AI Overviews",
+        "trials": 32,
+        "mentions": 6
+       },
+       {
+        "modelId": "serpapi/naver-ai-mode",
+        "modelName": "Naver AI Tab",
+        "trials": 32,
+        "mentions": 0
+       }
+      ],
+      "spread": 8,
+      "maxMentions": 8,
+      "minMentions": 0,
+      "maxModel": "Gemini 3.5 Flash-Lite",
+      "minModel": "Naver AI Briefing",
+      "fromWeek": "2026-11-29",
+      "toWeek": "2026-12-20"
+     }
     }
    }
   }
