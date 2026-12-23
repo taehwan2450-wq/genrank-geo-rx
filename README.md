@@ -98,7 +98,7 @@ npm run dev
 | `npx tsc --noEmit` · `npm run lint` · `npm run build` | ✓ (정적/부분 프리렌더 45경로) |
 | `projects/genrank-geo-rx-research/verify13.mjs` | **167/167 ✓** — SSR 링크 16+8 · **출처: GenRank.com** 3곳 이상 · 임베드 캡처 4장 · 배치 저장 UI · og:image 절대 URL · 방 3·카테고리 8·항목 16 페이지 고유 metadata · 실시간/스냅샷/잘못된 키 폴백 (`verify13_out.json`) |
 | `projects/genrank-geo-rx-research/e2e13.mjs` | **74/74 ✓** — 390×844 오버플로 0 · 콘솔 에러 0 · 드래그·회전·치수 수정·문 열림 간섭·통로 경고·창문/콘센트 경고·공유 URL 복원·**배치 저장(localStorage) 후 새로고침 유지·불러오기**·PNG/체크리스트/.ics 다운로드 (`e2e13_out.json`) |
-| `projects/genrank-geo-rx-research/livecheck13.mjs` | 실배포 라이브 검증 — 실시간 API 8/8 · 출처 표기·임베드 캡처·OG·27개 주소 200 (`v13/livecheck13_out.json`) |
+| `projects/genrank-geo-rx-research/livecheck13.mjs` | **43/43 ✓** — 실배포 라이브 검증(실시간 API 8/8 · 출처 표기 3곳+ · 임베드 캡처 4장 · 배치 저장 UI · OG · 27개 주소 200 · 홈 134,553B) (`v13/livecheck13_out.json`) |
 
 ## 캡처 목록
 
