@@ -25,208 +25,62 @@ function clean(value: string | null, fallback: string, max: number): string {
   return (text || fallback).slice(0, max);
 }
 
-function formatViews(v: number | null): string {
-  if (v === null || Number.isNaN(v)) return "–";
-  return `${v.toLocaleString("ko-KR")}회`;
-}
-
-function gapText(g: number | null): string {
-  if (g === null || Number.isNaN(g)) return "위키 집계 제외";
-  if (g > 0) return `격차 +${g}계단 · AI 과대 추천`;
-  if (g < 0) return `격차 −${Math.abs(g)}계단 · AI가 놓친 보석`;
-  return "격차 0계단 · 균형";
-}
-
 /**
- * 동적 OG 이미지 (1200×630 PNG).
- * - layout=bubble: 「AI 거품 판독기」 결과 카드 — AI 순위 vs 위키 30일 조회수(대중 순위) 정면 대조.
- *   예: /api/og?layout=bubble&cat=트로트&entity=송가인&ai=1&pub=13&views=1439&gap=12&week=2026-52주&from=2026-11-22&to=2026-12-21
- * - 기본 레이아웃: title·sub·badge·kicker·foot 범용 카드.
+ * v13 동적 OG (1200×630 PNG)
+ * - 기본(home): 내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기
+ * - layout=room:     &preset=&name=&dims=
+ * - layout=palette:  &cat=&items=&week=
+ * - layout=item:     &name=&dims=&cat=&rank=
  */
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
-  const layout = sp.get("layout");
+  const layout = sp.get("layout") ?? "home";
   const { sans, serif } = await loadFonts();
 
-  if (layout === "bubble") {
-    const cat = clean(sp.get("cat"), "업종", 24);
-    const entity = clean(sp.get("entity"), "항목", 30);
-    const ai = clean(sp.get("ai"), "–", 4);
-    const pub = clean(sp.get("pub"), "–", 4);
-    const viewsRaw = sp.get("views");
-    const views = viewsRaw !== null && viewsRaw !== "" && !Number.isNaN(Number(viewsRaw)) ? formatViews(Number(viewsRaw)) : "–";
-    const gapRaw = sp.get("gap");
-    const gap = gapRaw !== null && gapRaw !== "" && !Number.isNaN(Number(gapRaw)) ? Number(gapRaw) : null;
-    const week = clean(sp.get("week"), "측정 주차", 16);
-    const from = clean(sp.get("from"), "–", 12);
-    const to = clean(sp.get("to"), "–", 12);
-    const isBubble = gap !== null && gap > 0;
-    const isGem = gap !== null && gap < 0;
-    const accent = isGem ? "#1d4ed8" : "#b3261e";
-    const accentSoft = isGem ? "#dbe4fb" : "#f6dcd8";
-    const label = isGem ? "AI가 놓친 보석 (저평가)" : isBubble ? "AI 거품 (과대 추천)" : "사람들 vs AI 대조";
-    const entitySize = entity.length > 16 ? "64px" : "84px";
+  let title = "내 원룸에 진짜 들어가?";
+  let sub = "AI 추천 가전·가구 2D 도면 간섭 판정기";
+  let badge = clean(sp.get("badge"), "2026-52주 · GenRank API v2 실시간", 44);
+  let chips = ["문 열림 90° 간섭", "최소 통로 60cm", "창문·콘센트 가림"];
+  let foot = "냉장고·세탁기·공기청정기·로봇청소기·매트리스·TV 16개 항목 · 제조사 공식 스펙";
+  let caption = "내 방 치수에 놓아 보고 10초 판정";
 
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            width: "1200px",
-            height: "630px",
-            display: "flex",
-            flexDirection: "column",
-            backgroundColor: "#f2eee4",
-            color: "#1c1917",
-            fontFamily: "NotoSansKR",
-            position: "relative",
-          }}
-        >
-          <div style={{ height: "62px", backgroundColor: "#1c1917", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 48px" }}>
-            <div style={{ display: "flex", alignItems: "center", fontSize: "21px", color: "#f5f5f4", fontWeight: 700 }}>
-              <div style={{ width: "32px", height: "32px", border: "1.5px solid #e7e5e4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", marginRight: "12px" }}>
-                BD
-              </div>
-              AI 거품 판독기
-            </div>
-            <div style={{ display: "flex", fontSize: "15px", color: "#d6d3d1" }}>사람들(한국어 위키 30일) vs AI 6곳 · GenRank 2027</div>
-          </div>
-
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "32px 48px 30px" }}>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", alignItems: "center", marginBottom: "12px" }}>
-                <div style={{ display: "flex", backgroundColor: accent, color: "#ffffff", fontSize: "19px", fontWeight: 700, padding: "7px 16px", marginRight: "12px" }}>{label}</div>
-                <div style={{ display: "flex", border: "1.5px solid #1c1917", fontSize: "17px", fontWeight: 700, padding: "7px 14px" }}>{cat}</div>
-                <div style={{ display: "flex", fontSize: "15px", color: "#57534e", marginLeft: "14px" }}>측정 {week}</div>
-              </div>
-              <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: entitySize, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-2px", color: "#0c0a09" }}>{entity}</div>
-              <div style={{ display: "flex", alignItems: "center", marginTop: "20px" }}>
-                <div style={{ display: "flex", flexDirection: "column", backgroundColor: "#fbf9f3", border: "1.5px solid #1c1917", padding: "16px 22px", marginRight: "16px", minWidth: "260px" }}>
-                  <div style={{ display: "flex", fontSize: "16px", color: "#57534e", fontWeight: 700 }}>AI 6곳 추천 순위 (GenRank)</div>
-                  <div style={{ display: "flex", fontSize: "52px", fontWeight: 700, lineHeight: 1.1, marginTop: "4px" }}>{ai}위</div>
-                </div>
-                <div style={{ display: "flex", fontSize: "30px", color: "#78716c", marginRight: "16px" }}>vs</div>
-                <div style={{ display: "flex", flexDirection: "column", backgroundColor: accentSoft, border: `1.5px solid ${accent}`, padding: "16px 22px", minWidth: "360px" }}>
-                  <div style={{ display: "flex", fontSize: "16px", color: "#44403c", fontWeight: 700 }}>
-                    한국어 위키백과 30일 조회수 · 대중 {pub}위
-                  </div>
-                  <div style={{ display: "flex", fontSize: "52px", fontWeight: 700, lineHeight: 1.1, marginTop: "4px", color: accent }}>{views}</div>
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2.5px solid #1c1917", paddingTop: "14px" }}>
-              <div style={{ display: "flex", fontSize: "22px", fontWeight: 700, color: accent }}>{gapText(gap)}</div>
-              <div style={{ display: "flex", fontSize: "15px", color: "#57534e" }}>
-                위키 {from} ~ {to} · 출처 GenRank.com × Wikimedia Pageviews
-              </div>
-            </div>
-          </div>
-          <div style={{ position: "absolute", right: "48px", top: "98px", width: "14px", height: "14px", backgroundColor: accent }} />
-        </div>
-      ),
-      {
-        width: 1200,
-        height: 630,
-        fonts: [
-          { name: "NotoSansKR", data: sans, weight: 500, style: "normal" },
-          { name: "NotoSerifKR", data: serif, weight: 700, style: "normal" },
-        ],
-        headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, immutable" },
-      },
-    );
+  if (layout === "room") {
+    const name = clean(sp.get("name"), "5평 원룸", 26);
+    const dims = clean(sp.get("dims"), "300×480cm", 18);
+    title = `${name} ${dims}`;
+    sub = "AI 추천 가전·가구 2D 도면 간섭 판정 — 이 방 크기로 바로 열립니다";
+    chips = ["현관문 90cm 기준", "문 열림 90° 부채꼴", "현관→중앙 통로 60cm"];
+    foot = "내 원룸에 진짜 들어가? · 방 프리셋 페이지";
+    caption = `${name} 평면도`;
+  } else if (layout === "palette") {
+    const cat = clean(sp.get("cat"), "대형 가전", 24);
+    const items = clean(sp.get("items"), "AI 추천 항목", 90);
+    const week = clean(sp.get("week"), "2026-52주", 16);
+    title = `${cat} AI 추천`;
+    sub = items;
+    badge = `${week} · GenRank API v2`;
+    chips = ["GenRank 실제 순위", "대표 규격 cm", "문 열림·배면 여유"];
+    foot = `GenRank ${cat} 주간 순위 실측 · 내 원룸에 진짜 들어가?`;
+    caption = `${cat} 팔레트`;
+  } else if (layout === "item") {
+    const name = clean(sp.get("name"), "LG B182W13", 36);
+    const dims = clean(sp.get("dims"), "55.5×58.5×140cm", 24);
+    const cat = clean(sp.get("cat"), "대형 가전", 20);
+    const rank = clean(sp.get("rank"), "13위", 10);
+    title = name;
+    sub = `${dims} · ${cat} GenRank ${rank} · AI 추천 항목 규격 카드`;
+    chips = ["대표 규격 출처 표기", "문 열림 여유", "배면 방열 여유"];
+    foot = "내 원룸에 진짜 들어가? · 항목 규격 카드";
+    caption = "항목 규격 카드";
+  } else {
+    const t = sp.get("title");
+    const s = sp.get("sub");
+    if (t) title = clean(t, title, 60);
+    if (s) sub = clean(s, sub, 110);
   }
 
-  /* v11: 업종별 동적 OG — AI 1위 vs 사람들(위키 30일 조회수) 1위 */
-  if (layout === "category") {
-    const cat = clean(sp.get("cat"), "업종", 24);
-    const aiName = clean(sp.get("aiName"), "AI 1위", 30);
-    const topName = clean(sp.get("topName"), "조회수 1위", 30);
-    const aiViews = clean(sp.get("aiViews"), "–", 12);
-    const topViews = clean(sp.get("topViews"), "–", 12);
-    const ratio = clean(sp.get("ratio"), "–", 8);
-    const topAiRank = clean(sp.get("topAiRank"), "–", 4);
-    const gapRaw = sp.get("gap");
-    const gap = gapRaw !== null && gapRaw !== "" && !Number.isNaN(Number(gapRaw)) ? Number(gapRaw) : null;
-    const week = clean(sp.get("week"), "측정 주차", 16);
-    const from = clean(sp.get("from"), "–", 12);
-    const to = clean(sp.get("to"), "–", 12);
-    const accent = gap !== null && gap < 0 ? "#1d4ed8" : "#b3261e";
-    const accentSoft = gap !== null && gap < 0 ? "#dbe4fb" : "#f6dcd8";
-
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            width: "1200px",
-            height: "630px",
-            display: "flex",
-            flexDirection: "column",
-            backgroundColor: "#f2eee4",
-            color: "#1c1917",
-            fontFamily: "NotoSansKR",
-            position: "relative",
-          }}
-        >
-          <div style={{ height: "62px", backgroundColor: "#1c1917", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 48px" }}>
-            <div style={{ display: "flex", alignItems: "center", fontSize: "21px", color: "#f5f5f4", fontWeight: 700 }}>
-              <div style={{ width: "32px", height: "32px", border: "1.5px solid #e7e5e4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", marginRight: "12px" }}>
-                BD
-              </div>
-              AI 거품 판독기 · 발행 전 10초 팩트 영수증
-            </div>
-            <div style={{ display: "flex", fontSize: "15px", color: "#d6d3d1" }}>GenRank 2027 · 0197</div>
-          </div>
-
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "30px 48px 28px" }}>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", alignItems: "center", marginBottom: "14px" }}>
-                <div style={{ display: "flex", backgroundColor: accent, color: "#ffffff", fontSize: "19px", fontWeight: 700, padding: "7px 16px", marginRight: "12px" }}>오늘의 뉴스감 · 업종 1위 대조</div>
-                <div style={{ display: "flex", border: "1.5px solid #1c1917", fontSize: "18px", fontWeight: 700, padding: "7px 14px" }}>{cat}</div>
-                <div style={{ display: "flex", fontSize: "15px", color: "#57534e", marginLeft: "14px" }}>측정 {week}</div>
-              </div>
-              <div style={{ display: "flex", alignItems: "stretch", marginTop: "4px" }}>
-                <div style={{ display: "flex", flexDirection: "column", backgroundColor: "#fbf9f3", border: "1.5px solid #1c1917", padding: "16px 22px", width: "480px" }}>
-                  <div style={{ display: "flex", fontSize: "16px", color: "#57534e", fontWeight: 700 }}>AI 6곳 1위 · GenRank</div>
-                  <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: "44px", fontWeight: 700, lineHeight: 1.1, marginTop: "6px" }}>{aiName}</div>
-                  <div style={{ display: "flex", fontSize: "24px", fontWeight: 700, marginTop: "8px" }}>위키 30일 {aiViews}회</div>
-                </div>
-                <div style={{ display: "flex", fontSize: "30px", color: "#78716c", alignItems: "center", padding: "0 18px" }}>vs</div>
-                <div style={{ display: "flex", flexDirection: "column", backgroundColor: accentSoft, border: `1.5px solid ${accent}`, padding: "16px 22px", width: "520px" }}>
-                  <div style={{ display: "flex", fontSize: "16px", color: "#44403c", fontWeight: 700 }}>사람들 1위 · 한국어 위키백과 30일 조회수 (AI {topAiRank}위)</div>
-                  <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: "44px", fontWeight: 700, lineHeight: 1.1, marginTop: "6px", color: accent }}>{topName}</div>
-                  <div style={{ display: "flex", fontSize: "24px", fontWeight: 700, marginTop: "8px", color: accent }}>{topViews}회 · {ratio}배</div>
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2.5px solid #1c1917", paddingTop: "14px" }}>
-              <div style={{ display: "flex", fontSize: "22px", fontWeight: 700, color: accent }}>{gapText(gap)}</div>
-              <div style={{ display: "flex", fontSize: "15px", color: "#57534e" }}>
-                위키 {from} ~ {to} · 출처 GenRank.com × Wikimedia Pageviews
-              </div>
-            </div>
-          </div>
-          <div style={{ position: "absolute", right: "48px", top: "98px", width: "14px", height: "14px", backgroundColor: accent }} />
-        </div>
-      ),
-      {
-        width: 1200,
-        height: 630,
-        fonts: [
-          { name: "NotoSansKR", data: sans, weight: 500, style: "normal" },
-          { name: "NotoSerifKR", data: serif, weight: 700, style: "normal" },
-        ],
-        headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, immutable" },
-      },
-    );
-  }
-
-  /* 기본 범용 레이아웃 */
-  const title = clean(sp.get("title"), "AI 거품 판독기 — 사람들(위키백과) vs AI 6곳", 96);
-  const sub = clean(sp.get("sub"), "한국어 위키백과 최근 30일 실제 조회수와 GenRank AI 6곳 추천 순위를 정면 대조", 120);
-  const badge = clean(sp.get("badge"), "GenRank API v2 × Wikimedia Pageviews API", 48);
-  const foot = clean(sp.get("foot"), "데이터 출처: GenRank.com · Wikimedia Pageviews API", 90);
-  const kicker = clean(sp.get("kicker"), "AI 거품 판독기 · GenRank 공모전 0197", 56);
+  const titleSize = title.length > 26 ? "46px" : title.length > 16 ? "56px" : "66px";
+  const subSize = sub.length > 62 ? "21px" : sub.length > 40 ? "24px" : "28px";
 
   return new ImageResponse(
     (
@@ -236,36 +90,100 @@ export async function GET(request: NextRequest) {
           height: "630px",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#f2eee4",
-          color: "#1c1917",
+          backgroundColor: "#F7F5EF",
+          color: "#181A1B",
           fontFamily: "NotoSansKR",
           position: "relative",
         }}
       >
-        <div style={{ height: "64px", backgroundColor: "#1c1917", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 48px" }}>
-          <div style={{ display: "flex", alignItems: "center", fontSize: "22px", color: "#f5f5f4", fontWeight: 700 }}>
-            <div style={{ width: "34px", height: "34px", border: "1.5px solid #e7e5e4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "15px", marginRight: "14px" }}>
-              BD
+        {/* 상단 바 */}
+        <div style={{ height: "64px", backgroundColor: "#181A1B", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 48px" }}>
+          <div style={{ display: "flex", alignItems: "center", fontSize: "21px", color: "#F7F5EF", fontWeight: 500 }}>
+            <div style={{ width: "34px", height: "34px", border: "1.5px solid #F7F5EF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", marginRight: "14px" }}>
+              R13
             </div>
-            AI 거품 판독기
+            내 원룸에 진짜 들어가?
           </div>
-          <div style={{ display: "flex", fontSize: "16px", color: "#d6d3d1" }}>{kicker}</div>
+          <div style={{ display: "flex", fontSize: "15px", color: "#C9C6BC" }}>GenRank 2027 · 참가번호 0197</div>
         </div>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "44px 48px 36px" }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", alignItems: "center", marginBottom: "22px" }}>
-              <div style={{ display: "flex", backgroundColor: "#b3261e", color: "#ffffff", fontSize: "21px", fontWeight: 700, padding: "8px 18px", marginRight: "14px" }}>{badge}</div>
-              <div style={{ display: "flex", border: "1.5px solid #1c1917", fontSize: "17px", fontWeight: 500, padding: "8px 14px" }}>종이·잉크 에디토리얼 · GenRank 공모전 0197</div>
+
+        {/* 본문 */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "row", padding: "34px 48px 26px", gap: "28px" }}>
+          {/* 왼쪽 텍스트 */}
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", minWidth: "0" }}>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", alignItems: "center", marginBottom: "16px" }}>
+                <div style={{ display: "flex", backgroundColor: "#0F6E6E", color: "#FFFFFF", fontSize: "18px", fontWeight: 500, padding: "7px 14px", marginRight: "10px" }}>
+                  {badge}
+                </div>
+                <div style={{ display: "flex", border: "1.5px solid #181A1B", fontSize: "16px", fontWeight: 500, padding: "7px 12px" }}>2D 도면 간섭 판정기</div>
+              </div>
+              <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: titleSize, fontWeight: 700, lineHeight: 1.08, letterSpacing: "-1.5px", color: "#101112" }}>
+                {title}
+              </div>
+              <div style={{ display: "flex", marginTop: "14px", fontSize: subSize, lineHeight: 1.3, color: "#3A3A36", fontWeight: 500, maxWidth: "640px" }}>
+                {sub}
+              </div>
+              <div style={{ display: "flex", marginTop: "20px", gap: "8px" }}>
+                {chips.map((c) => (
+                  <div key={c} style={{ display: "flex", border: "1.5px solid #181A1B", backgroundColor: "#FFFDF8", fontSize: "17px", fontWeight: 500, padding: "7px 11px" }}>
+                    {c}
+                  </div>
+                ))}
+              </div>
             </div>
-            <div style={{ display: "flex", fontFamily: "NotoSerifKR", fontSize: title.length > 46 ? "50px" : "62px", fontWeight: 700, lineHeight: 1.18, letterSpacing: "-1.5px", color: "#0c0a09", maxWidth: "1080px" }}>{title}</div>
-            <div style={{ display: "flex", marginTop: "20px", fontSize: "23px", lineHeight: 1.45, color: "#44403c", maxWidth: "1060px" }}>{sub}</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2.5px solid #181A1B", paddingTop: "14px" }}>
+              <div style={{ display: "flex", fontSize: "15px", color: "#3A3A36", fontWeight: 500, maxWidth: "520px" }}>{foot}</div>
+              <div style={{ display: "flex", fontSize: "15px", color: "#6B6A63" }}>genrank-geo-rx.vercel.app</div>
+            </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2.5px solid #1c1917", paddingTop: "18px" }}>
-            <div style={{ display: "flex", fontSize: "19px", fontWeight: 700 }}>{foot}</div>
-            <div style={{ display: "flex", fontSize: "18px", color: "#78716c" }}>genrank-geo-rx.vercel.app</div>
+
+          {/* 오른쪽 미니 도면 */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ display: "flex", width: "346px", height: "462px", backgroundColor: "#FCFAF4", border: "5px solid #181A1B", position: "relative" }}>
+              {/* 모눈 대용 선 */}
+              <div style={{ position: "absolute", left: "0px", top: "115px", width: "336px", height: "1px", backgroundColor: "#181A1B", opacity: 0.12 }} />
+              <div style={{ position: "absolute", left: "0px", top: "230px", width: "336px", height: "1px", backgroundColor: "#181A1B", opacity: 0.12 }} />
+              <div style={{ position: "absolute", left: "0px", top: "345px", width: "336px", height: "1px", backgroundColor: "#181A1B", opacity: 0.12 }} />
+              <div style={{ position: "absolute", left: "112px", top: "0px", width: "1px", height: "452px", backgroundColor: "#181A1B", opacity: 0.12 }} />
+              <div style={{ position: "absolute", left: "224px", top: "0px", width: "1px", height: "452px", backgroundColor: "#181A1B", opacity: 0.12 }} />
+
+              {/* 냉장고 (문 열림 여유) */}
+              <div style={{ position: "absolute", left: "18px", top: "20px", width: "62px", height: "74px", backgroundColor: "#FFFDF8", border: "2.5px solid #181A1B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 500 }}>
+                냉장고
+              </div>
+              <div style={{ position: "absolute", left: "18px", top: "94px", width: "62px", height: "58px", border: "1.5px dashed #8A5A00", backgroundColor: "#F6EEDC" }} />
+
+              {/* 세탁건조기 */}
+              <div style={{ position: "absolute", left: "18px", top: "164px", width: "70px", height: "62px", backgroundColor: "#FFFDF8", border: "2.5px solid #181A1B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 500 }}>
+                세탁기
+              </div>
+
+              {/* 매트리스 + 간섭 */}
+              <div style={{ position: "absolute", right: "16px", top: "24px", width: "104px", height: "188px", backgroundColor: "#FFFDF8", border: "2.5px solid #181A1B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: 500 }}>
+                매트리스
+              </div>
+
+              {/* 겹침 간섭 박스 */}
+              <div style={{ position: "absolute", right: "16px", bottom: "92px", width: "96px", height: "58px", backgroundColor: "#F7E3E0", border: "2.5px solid #C4342D", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 500, color: "#C4342D" }}>
+                간섭 · 겹침
+              </div>
+
+              {/* 현관문 + 90° 호 */}
+              <div style={{ position: "absolute", left: "118px", bottom: "-6px", width: "74px", height: "9px", backgroundColor: "#F7F5EF" }} />
+              <div style={{ position: "absolute", left: "118px", bottom: "0px", width: "92px", height: "92px", borderTop: "2.5px dashed #0F6E6E", borderRight: "2.5px dashed #0F6E6E", borderTopRightRadius: "100%", backgroundColor: "#E7F1EF" }} />
+              <div style={{ position: "absolute", left: "116px", bottom: "-2px", width: "3px", height: "96px", backgroundColor: "#181A1B" }} />
+              <div style={{ position: "absolute", left: "118px", bottom: "6px", fontSize: "11px", color: "#0F6E6E", fontWeight: 500 }}>현관문 90cm</div>
+
+              {/* 판정 도장 */}
+              <div style={{ position: "absolute", right: "14px", bottom: "18px", border: "2.5px solid #0F6E6E", color: "#0F6E6E", backgroundColor: "#E7F1EF", padding: "6px 10px", fontSize: "15px", fontWeight: 500 }}>
+                통과: 입주 가능
+              </div>
+            </div>
+            <div style={{ display: "flex", fontSize: "13px", color: "#6B6A63", marginTop: "8px" }}>{caption} · 300×480cm</div>
           </div>
         </div>
-        <div style={{ position: "absolute", right: "48px", top: "104px", width: "16px", height: "16px", backgroundColor: "#b3261e" }} />
+        <div style={{ position: "absolute", right: "48px", top: "93px", width: "14px", height: "14px", backgroundColor: "#C4342D" }} />
       </div>
     ),
     {

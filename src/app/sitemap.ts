@@ -1,20 +1,26 @@
 import type { MetadataRoute } from "next";
-import { CATEGORY_TABS, SNAPSHOT_META, listShareParams, BUBBLE_SITE } from "@/lib/bubble";
-
-const BASE = BUBBLE_SITE;
+import { getSnapshotCatalog } from "@/lib/catalog";
+import { CATEGORIES, ITEMS, PRESET_ORDER, SITE_URL, itemPath } from "@/lib/catalog-specs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date(SNAPSHOT_META.generatedAt);
+  const snap = getSnapshotCatalog();
+  const lastModified = new Date(snap.generatedAt);
   return [
-    { url: `${BASE}/`, lastModified, changeFrequency: "daily", priority: 1 },
-    ...CATEGORY_TABS.map((c) => ({
-      url: `${BASE}/?c=${c.key}`,
+    { url: `${SITE_URL}/`, lastModified, changeFrequency: "daily", priority: 1 },
+    ...PRESET_ORDER.map((preset) => ({
+      url: `${SITE_URL}/room/${preset}`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),
-    ...listShareParams().map((p) => ({
-      url: `${BASE}/bubble/${p.category}/${encodeURIComponent(p.entity)}`,
+    ...CATEGORIES.map((c) => ({
+      url: `${SITE_URL}/palette/${c.key}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...ITEMS.map((it) => ({
+      url: `${SITE_URL}${encodeURI(itemPath(it))}`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.7,

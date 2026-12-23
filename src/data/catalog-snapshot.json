@@ -1,0 +1,191 @@
+{
+ "generatedAt": "2026-12-22T23:51:54.739Z",
+ "source": "GenRank API v2 /categories/{key}/rankings?language=ko (실측 프로브 v13-api-probe.json)",
+ "weekStart": "2026-12-20",
+ "categories": {
+  "products-home-appliances-major": {
+   "key": "products-home-appliances-major",
+   "name": "대형 가전",
+   "nameEn": "Major Home Appliances",
+   "total": 459,
+   "weekStart": "2026-12-20",
+   "items": {
+    "lg-b182w13": {
+     "slug": "lg-b182w13",
+     "name": "LG B182W13",
+     "rank": 13,
+     "score": 28.5114,
+     "previousRank": 12
+    },
+    "lg-트롬-오브제컬렉션-워시콤보": {
+     "slug": "lg-트롬-오브제컬렉션-워시콤보",
+     "name": "LG 트롬 오브제컬렉션 워시콤보",
+     "rank": 11,
+     "score": 30.0037,
+     "previousRank": 8
+    }
+   }
+  },
+  "products-home-air": {
+   "key": "products-home-air",
+   "name": "공기청정기 및 냉난방 가전",
+   "nameEn": "Air Purifiers & Climate Appliances",
+   "total": 338,
+   "weekStart": "2026-12-20",
+   "items": {
+    "lg-퓨리케어-360-플러스-as305dwwa": {
+     "slug": "lg-퓨리케어-360-플러스-as305dwwa",
+     "name": "LG 퓨리케어 360° 플러스 AS305DWWA",
+     "rank": 10,
+     "score": 54.657,
+     "previousRank": 13
+    },
+    "위닉스-타워-프라임-플러스": {
+     "slug": "위닉스-타워-프라임-플러스",
+     "name": "위닉스 타워 프라임 플러스",
+     "rank": 12,
+     "score": 42.3982,
+     "previousRank": 11
+    }
+   }
+  },
+  "products-home-vacuums": {
+   "key": "products-home-vacuums",
+   "name": "청소기 및 로봇청소기",
+   "nameEn": "Vacuums & Floor Care",
+   "total": 427,
+   "weekStart": "2026-12-20",
+   "items": {
+    "로보락-s10-maxv-ultra": {
+     "slug": "로보락-s10-maxv-ultra",
+     "name": "로보락 S10 MaxV Ultra",
+     "rank": 1,
+     "score": 66.9153,
+     "previousRank": 1
+    },
+    "lg전자-코드제로-a5": {
+     "slug": "lg전자-코드제로-a5",
+     "name": "LG전자 코드제로 A5",
+     "rank": 5,
+     "score": 51.0694,
+     "previousRank": 3
+    }
+   }
+  },
+  "products-home-furniture": {
+   "key": "products-home-furniture",
+   "name": "가구",
+   "nameEn": "Furniture",
+   "total": 454,
+   "weekStart": "2026-12-20",
+   "items": {
+    "시디즈-t50-2세대": {
+     "slug": "시디즈-t50-2세대",
+     "name": "시디즈 T50 2세대",
+     "rank": 16,
+     "score": 26.3243,
+     "previousRank": 17
+    },
+    "허먼밀러-에어론": {
+     "slug": "허먼밀러-에어론",
+     "name": "허먼밀러 에어론",
+     "rank": 10,
+     "score": 43.9769,
+     "previousRank": 11
+    }
+   }
+  },
+  "products-home-mattresses": {
+   "key": "products-home-mattresses",
+   "name": "매트리스",
+   "nameEn": "Mattresses",
+   "total": 460,
+   "weekStart": "2026-12-20",
+   "items": {
+    "지누스-그린티-메모리폼-매트리스": {
+     "slug": "지누스-그린티-메모리폼-매트리스",
+     "name": "지누스 그린티 메모리폼 매트리스",
+     "rank": 12,
+     "score": 24.8113,
+     "previousRank": 16
+    },
+    "퀵슬립-q4": {
+     "slug": "퀵슬립-q4",
+     "name": "퀵슬립 Q4",
+     "rank": 9,
+     "score": 31.5712,
+     "previousRank": 12
+    }
+   }
+  },
+  "products-electronics-tvs": {
+   "key": "products-electronics-tvs",
+   "name": "TV 및 디스플레이",
+   "nameEn": "TVs & Displays",
+   "total": 479,
+   "weekStart": "2026-12-20",
+   "items": {
+    "lg-스탠바이미-2": {
+     "slug": "lg-스탠바이미-2",
+     "name": "LG 스탠바이미 2",
+     "rank": 3,
+     "score": 42.0054,
+     "previousRank": 3
+    },
+    "samsung-s95h-oled": {
+     "slug": "samsung-s95h-oled",
+     "name": "Samsung S95H OLED",
+     "rank": 1,
+     "score": 56.7414,
+     "previousRank": 1
+    }
+   }
+  },
+  "products-home-appliances-small": {
+   "key": "products-home-appliances-small",
+   "name": "소형 주방가전",
+   "nameEn": "Small Kitchen Appliances",
+   "total": 467,
+   "weekStart": "2026-12-20",
+   "items": {
+    "미닉스-더-플렌더-pro": {
+     "slug": "미닉스-더-플렌더-pro",
+     "name": "미닉스 더 플렌더 PRO",
+     "rank": 1,
+     "score": 71.8466,
+     "previousRank": 1
+    },
+    "재원전자-버디쿡-에어프라이어-3-9l": {
+     "slug": "재원전자-버디쿡-에어프라이어-3-9l",
+     "name": "재원전자 버디쿡 에어프라이어 3.9L",
+     "rank": 10,
+     "score": 32.9084,
+     "previousRank": 11
+    }
+   }
+  },
+  "products-home-coffee-machines": {
+   "key": "products-home-coffee-machines",
+   "name": "커피머신",
+   "nameEn": "Coffee & Espresso Machines",
+   "total": 389,
+   "weekStart": "2026-12-20",
+   "items": {
+    "breville-barista-express": {
+     "slug": "breville-barista-express",
+     "name": "Breville Barista Express",
+     "rank": 1,
+     "score": 109.3939,
+     "previousRank": 1
+    },
+    "네스프레소-에센자-미니": {
+     "slug": "네스프레소-에센자-미니",
+     "name": "네스프레소 에센자 미니",
+     "rank": 6,
+     "score": 87.3051,
+     "previousRank": 4
+    }
+   }
+  }
+ }
+}

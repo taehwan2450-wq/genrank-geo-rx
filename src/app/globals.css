@@ -1,24 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f2eee4;
-  --paper-deep: #e9e3d4;
-  --ink: #1c1917;
-  --accent: #c2410c;
-  --foreground: #1c1917;
-  /* AI 거품 판독기 — 종이·잉크 + 적/청 한 쌍만 쓴다 */
-  --bubble: #b3261e;
-  --bubble-soft: #f6dcd8;
-  --gem: #1d4ed8;
-  --gem-soft: #dbe4fb;
-  --stone-muted: #78716c;
+  --paper: #f7f5ef;
+  --paper-room: #fcfaf4;
+  --ink: #181a1b;
+  --muted: #6b6a63;
+  --teal: #0f6e6e;
+  --red: #c4342d;
+  --amber: #8a5a00;
 }
 
 @theme inline {
   --color-background: var(--paper);
-  --color-foreground: var(--foreground);
+  --color-foreground: var(--ink);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-    "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
@@ -28,83 +24,49 @@ html {
 
 body {
   background-color: var(--paper);
-  background-image: none;
-  color: var(--foreground);
+  color: var(--ink);
   font-family: var(--font-sans);
   word-break: keep-all;
   overflow-wrap: anywhere;
-}
-
-/* 제목용 세리프(편집·인쇄 느낌) */
-.display-serif {
-  font-family: "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, "Times New Roman", serif;
 }
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* 공통 카드 표면: 그림자 없는 종이 위 잉크 테두리 */
-.card {
-  border-radius: 0.75rem;
-  border: 1px solid rgb(28 25 23 / 0.16);
-  background-color: #fbf9f3;
-  box-shadow: none;
-}
-
-.ink-rule {
-  border-top: 2px solid var(--ink);
-}
-
-.paper-grid {
-  background-image: linear-gradient(rgb(28 25 23 / 0.045) 1px, transparent 1px);
-  background-size: 100% 28px;
-}
-
 ::selection {
-  background: rgb(194 65 12 / 0.22);
+  background: rgb(15 110 110 / 0.2);
 }
 
-/* v10.1 — 순위표 행마다 붙는 작은 GenRank 원문 링크(첫 HTML에 14개) */
+/* GenRank 원문 링크 (첫 HTML에 항목별 16개 + 카테고리 8개) */
 .genrank-mini {
-  color: #78716c;
+  color: #6b6a63;
   text-decoration-line: underline;
-  text-decoration-color: rgb(28 25 23 / 0.25);
+  text-decoration-color: rgb(24 26 27 / 0.3);
   text-underline-offset: 2px;
 }
 .genrank-mini:hover {
-  color: #1c1917;
-  text-decoration-color: #1c1917;
+  color: #181a1b;
+  text-decoration-color: #181a1b;
 }
 .genrank-cat {
-  color: #57534e;
+  color: #4d4c46;
   text-decoration-line: underline;
-  text-decoration-color: rgb(28 25 23 / 0.3);
+  text-decoration-color: rgb(24 26 27 / 0.3);
   text-underline-offset: 2px;
 }
 .genrank-cat:hover {
-  color: #1c1917;
+  color: #181a1b;
 }
 
-/* 스크롤바 (데스크톱) */
-@media (min-width: 640px) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(168 162 158) transparent;
-  }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
-
-/* 모바일 360~480px: 제목 자간을 줄여 줄바꿈을 다듬고 모서리를 조금 더 작게 (390×844 기준) */
-@media (max-width: 480px) {
-  h1 {
-    letter-spacing: -0.02em;
-  }
-  .card {
-    border-radius: 0.625rem;
-  }
-  pre {
-    font-size: 10px;
-  }
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,88 +78,5 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-  html,
-  body {
-    background: #ffffff !important;
-  }
-  body {
-    font-size: 11px;
-  }
-  main {
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
-    max-width: none !important;
-  }
-  .print-break-inside-avoid {
-    break-inside: avoid;
-  }
-  pre {
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-}
-
-/* ── v11 「발행 전 판정 영수증」 판정 도장 ── */
-.stamp {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 82px;
-  padding: 5px 8px 4px;
-  border: 3px solid currentColor;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 2px #fbf9f3, inset 0 0 0 3.5px currentColor;
-  transform: rotate(-6deg);
-  opacity: 0.95;
-  line-height: 1.02;
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-.stamp-glyph {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 900;
-  line-height: 1;
-  margin-bottom: 1px;
-}
-.stamp-main {
-  display: block;
-  font-family: "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, serif;
-  font-size: 16px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-.stamp-sub {
-  display: block;
-  margin-top: 2px;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  opacity: 0.85;
-}
-@media (min-width: 640px) {
-  .stamp {
-    min-width: 104px;
-    padding: 7px 12px 5px;
-  }
-  .stamp-main {
-    font-size: 20px;
-  }
-  .stamp-sub {
-    font-size: 9px;
   }
 }
