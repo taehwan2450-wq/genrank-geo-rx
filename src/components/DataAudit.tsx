@@ -29,7 +29,7 @@ const LINK_BY_KEYWORD: Record<string, string> = {
 };
 
 function shortUrl(url: string): string {
-  return url.replace(/^https:\/\//, "");
+  return url.replace(/^https:\/\/www\./, "");
 }
 
 function QLink({ url }: { url: string }) {
@@ -65,7 +65,7 @@ export function DataAudit() {
         <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#141413]/25 bg-[#141413] px-2.5 py-1.5 text-[#F7F5EF]">
           <h2 className="text-[15px] font-black tracking-tight sm:text-[17px]">데이터 실측 — AI 답변 원문 {num(AUDIT.meta.answersOk)}편</h2>
           <span className="font-mono text-[10px] text-[#C9C6BC]">
-            {AUDIT_SOURCE_LINE} · {AUDIT.meta.questions}개 질문 · {AUDIT.meta.periodStart}~{AUDIT.meta.periodEnd.slice(5)} (4주)
+            {AUDIT_SOURCE_LINE} · {AUDIT.meta.questions}개 질문 · 4주
           </span>
         </header>
 
