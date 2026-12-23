@@ -12,7 +12,7 @@ GenRank API v2 `GET /api/v2/questions/{slug}/results?language=ko&week={week}` �
 
 계산 항목
 1) 통과 폭·반입 표현 키워드별 건수와 합집합(중복 제거) — 첫 화면 큰 숫자 17편
-2) 제품 10종
+2) 제품 9종
    - 전체 등장 답변 수(제품 이름·모델명 정규식)
    - '이 제품 자체의 크기(W×H×D)를 말한 답변' 수
      → 정규식 근접 창(±200자)은 다른 제품·LCD 크기·일반 설치 예시를 오탐하므로,
@@ -44,7 +44,7 @@ DOOR_OPEN = re.compile(
     r"개폐\s*(?:반경|공간|범위|여유)|문짝\s*(?:간섭|여유|공간|반경)|열림\s*(?:반경|공간|여유)|개폐\s*반경"
 )
 
-# 10개 제품 — 도면 치수(w, d, h cm)는 제조사 공식 스펙. size_keys 는 원문 직접 판독으로
+# 9개 제품 — 도면 치수(w, d, h cm)는 제조사 공식 스펙. size_keys 는 원문 직접 판독으로
 # '그 제품 자체의 크기'를 말했다고 판정한 답변 키(week|question_slug|model_id).
 PRODUCTS = [
     {
@@ -54,9 +54,9 @@ PRODUCTS = [
         "kind": "세탁건조기",
         "pattern": re.compile(r"워시콤보|FH25KA|FH25WA", re.I),
         "size_keys": [
-            # 2026-11-29 GPT-6 Luna: FC2521SX6C 워시콤보 자체 "폭 700×높이 990×깊이 885mm"
-            "2026-11-29|home-appliances-major-best-washing-machine|openai/gpt-6-luna",
             # 2026-11-29 Naver AI Tab: 워시콤보 FH25WAX 자체 "70 x 136 x 83cm" (가로 70·깊이 83)
+            # - 2026-11-29 GPT-6 Luna 답변은 FC2521SX6C(폭 700×높이 990×깊이 885mm)의 치수라
+            #   이 제품에서 빼고 LG 트롬 워시콤보 FC2521(lg-fc2521tx6c)에만 남긴다(중복 방지).
             "2026-11-29|home-appliances-major-best-washing-machine|serpapi/naver-ai-mode",
         ],
     },
@@ -138,14 +138,6 @@ PRODUCTS = [
         ],
     },
     {
-        "id": "washer-tower",
-        "slug": "lg-w2421wamr",
-        "name": "LG 오브제컬렉션 워시타워 W2421WAMR",
-        "kind": "세탁건조기",
-        "pattern": re.compile(r"W2421WAMR", re.I),
-        "size_keys": [],
-    },
-    {
         "id": "washer-combo",
         "slug": "samsung-wd90h25bhw",
         "name": "삼성 비스포크 AI 콤보 WD90H25BHW",
@@ -216,7 +208,7 @@ def main():
     terms = {label: len(s) for label, s in sets.items()}
     terms["반입"] = len(banip_set)
 
-    # 2) 제품 10종 — 등장 답변 수 + 직접 판독 size_keys 검증
+    # 2) 제품 9종 — 등장 답변 수 + 직접 판독 size_keys 검증
     products = {}
     for p in PRODUCTS:
         rx = p["pattern"]

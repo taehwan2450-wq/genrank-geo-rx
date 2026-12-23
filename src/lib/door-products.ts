@@ -43,6 +43,10 @@ export interface DoorProductSpec {
   specUrl: string;
 }
 
+/**
+ * 9개 제품. LG 오브제컬렉션 워시타워 W2421WAMR 은 LG전자 공식 페이지에 ‘단종 제품’으로 표시되어
+ * 제외했다(높이 189cm로 문 높이 확인이 따로 필요하고, AI 답변에 제품 자체 치수 언급도 0편).
+ */
 export const DOOR_PRODUCTS: DoorProductSpec[] = [
   {
     id: "washer",
@@ -141,20 +145,6 @@ export const DOOR_PRODUCTS: DoorProductSpec[] = [
     cat: "대형 가전",
     specSource: "LG전자 FC2521TX6C 700×990×885mm (가로×높이×깊이) · 도어 열림 시 1,450mm",
     specUrl: "https://www.lge.co.kr/product/wash-combo/fc2521tx6c",
-  },
-  {
-    id: "washer-tower",
-    slug: "lg-w2421wamr",
-    genrankSlug: "lg-오브제컬렉션-워시타워-w2421wamr-세탁기-건조기-일체형-화이트",
-    name: "LG 오브제컬렉션 워시타워 W2421WAMR",
-    kind: "세탁건조기",
-    w: 70,
-    d: 83,
-    h: 189,
-    catKey: "products-home-appliances-major",
-    cat: "대형 가전",
-    specSource: "LG전자 W2421WAMR 700×1,890×830mm (가로×높이×깊이) · 도어 열림 시 1,410mm",
-    specUrl: "https://www.lge.co.kr/product/all-in-one-laundry/w2421wamr",
   },
   {
     id: "washer-combo",

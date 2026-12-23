@@ -102,6 +102,7 @@ export default function DoorCheck({
     ...(initialItem ? { item: initialItem } : {}),
   }));
   const [tick, setTick] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [copyLabel, setCopyLabel] = useState("메모 복사");
   const [fallback, setFallback] = useState<string | null>(null);
@@ -194,6 +195,13 @@ export default function DoorCheck({
 
   const p = data.passage;
   const rankedItems = items.filter((i) => i.ranked);
+  // 첫 화면에는 제품 버튼 4개만 보여 주고 나머지는 '더 보기'로 펼친다. 고른 제품은 항상 보이게 둔다.
+  const visibleRanked = showAll ? rankedItems : rankedItems.filter((i, idx) => idx < 4 || i.id === st.item);
+  const hiddenCount = rankedItems.length - visibleRanked.length;
+  const canExpand = rankedItems.length > 4;
+  const ownItemLite = items.find((i) => i.id === "own");
+  // 제품마다 반복하던 측정 주 문구는 목록 위에 한 번만 쓴다.
+  const weekLine = Array.from(new Set(rankedItems.map((i) => i.weekShort ?? i.weekIso ?? "").filter(Boolean))).join(" · ");
 
   return (
     <>
@@ -249,12 +257,18 @@ export default function DoorCheck({
             {hideItemPicker ? null : (
               <>
                 <h2>무엇을 들이나요?</h2>
+                {weekLine ? (
+                  <p className="items-week" data-testid="items-week">
+                    제품 순위 측정 주: <b>{weekLine}</b>
+                  </p>
+                ) : null}
                 <div className="items" id="items">
-                  {items.map((i) => (
+                  {visibleRanked.map((i) => (
                     <button
                       key={i.id}
                       type="button"
                       data-i={i.id}
+                      data-product="true"
                       aria-pressed={i.id === st.item}
                       onClick={() => update({ item: i.id })}
                     >
@@ -262,10 +276,34 @@ export default function DoorCheck({
                       <span>
                         {i.k}
                         {i.rank ? `, ${i.cat} ${i.rank}위` : ""}
-                        {i.weekIso ? ` · ${i.weekIso} 측정` : ""}
                       </span>
                     </button>
                   ))}
+                </div>
+                <div className="items-more">
+                  {canExpand ? (
+                    <button
+                      id="items-more"
+                      type="button"
+                      aria-expanded={showAll}
+                      aria-controls="items"
+                      onClick={() => setShowAll((s) => !s)}
+                    >
+                      {showAll ? "접기" : `더 보기 (${hiddenCount}개 제품)`}
+                    </button>
+                  ) : null}
+                  {ownItemLite ? (
+                    <button
+                      id="own-btn"
+                      type="button"
+                      data-i="own"
+                      aria-pressed={st.item === "own"}
+                      onClick={() => update({ item: "own" })}
+                    >
+                      <b>{ownItemLite.n}</b>
+                      <span>{ownItemLite.k}</span>
+                    </button>
+                  ) : null}
                 </div>
                 <div id="own" hidden={st.item !== "own"}>
                   <div className="row">

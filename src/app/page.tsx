@@ -123,7 +123,7 @@ export default async function Home() {
           <div className="chips">
             {rankings.items.map((i) => (
               <Link key={i.slug} className="chip" href={doorProductPath(i.slug)}>
-                {i.name} · {i.cat} {i.rank}위 ({i.weekIso})
+                {i.name} · {i.cat} {i.rank}위
               </Link>
             ))}
           </div>

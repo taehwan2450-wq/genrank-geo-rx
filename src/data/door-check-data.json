@@ -38,9 +38,8 @@
       "id": "washer",
       "name": "LG 트롬 워시콤보",
       "mentions": 25,
-      "sizeMentions": 2,
+      "sizeMentions": 1,
       "sizeKeys": [
-        "2026-11-29|home-appliances-major-best-washing-machine|openai/gpt-6-luna",
         "2026-11-29|home-appliances-major-best-washing-machine|serpapi/naver-ai-mode"
       ]
     },
@@ -112,13 +111,6 @@
         "2026-11-29|home-appliances-major-best-washing-machine|openai/gpt-6-luna",
         "2026-12-20|home-appliances-major-best-washing-machine|openai/gpt-6-luna"
       ]
-    },
-    "lg-w2421wamr": {
-      "id": "washer-tower",
-      "name": "LG 오브제컬렉션 워시타워 W2421WAMR",
-      "mentions": 3,
-      "sizeMentions": 0,
-      "sizeKeys": []
     },
     "samsung-wd90h25bhw": {
       "id": "washer-combo",

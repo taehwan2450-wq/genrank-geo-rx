@@ -151,7 +151,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ key: 
             <strong>GenRank.com</strong>
           </a>
           . AI 답변 집계는 2026년 11월 29일~12월 20일 4주, {DOOR_DATA.meta.questions}개 질문 · 정상 답변{" "}
-          {DOOR_DATA.meta.answersOk.toLocaleString("en-US")}편 원문을 직접 판독한 값이에요. 순위는 제품별 측정 주 기준이에요.
+          {DOOR_DATA.meta.answersOk.toLocaleString("en-US")}편 원문에서 통과 폭·반입 표현은 키워드로 집계하고, 제품 크기 언급 수는 원문을 직접
+          읽어 판정한 값이에요. 순위는 제품별 측정 주 기준이에요.
         </p>
         <p>
           제품 크기는 제조사 공식 규격이고 포장 크기는 확인하지 않았어요. 문짝을 떼면 폭이 4cm 늘어난다고 가정했어요(가정값). 포장과 손

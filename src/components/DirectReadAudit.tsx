@@ -11,14 +11,15 @@ export function DirectReadAudit() {
   return (
     <div data-testid="direct-read-audit">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-        <h2 className="text-[16px] font-black tracking-tight sm:text-[18px]">원문 직접 판독 — 제품 자체 크기를 말한 AI 답변 (10개 제품)</h2>
+        <h2 className="text-[16px] font-black tracking-tight sm:text-[18px]">원문 직접 판독 — 제품 자체 크기를 말한 AI 답변 ({DOOR_PRODUCTS.length}개 제품)</h2>
         <span className="font-mono text-[10px] text-[#5F5E58]">원문: answers.jsonl 정상 3,496편 · 집계: scripts/build-door-data.py</span>
       </div>
       <p className="mt-1 break-keep font-mono text-[10.5px] leading-snug text-[#2A2A27]">
         기존 v14 표의 &lsquo;이름 근처 ±200자 안에 cm/mm 수치&rsquo;는 다른 제품 크기·TV 화면 크기(mm)·일반 설치 예시까지 걸렸습니다.
-        예를 들어 워시콤보 6편 중 실제로 워시콤보 자체의 치수를 말한 답변은 2편(2026-11-29 GPT-6 Luna 700×990×885mm, 2026-11-29 네이버
-        AI탭 FH25WAX 70×136×83cm)이었고, 나머지 4편은 삼성 비스포크 AI 콤보의 LCD 크기(177.8mm·177mm), 다른 소형 모델 설치 공간(60cm), 특정
-        모델을 밝히지 않은 일반 깊이(875mm)였습니다. B182W13은 4편 모두 B182W13 자체 치수였습니다.
+        예를 들어 워시콤보 6편 중 실제로 워시콤보 자체의 치수를 말한 답변은 1편(2026-11-29 네이버
+        AI탭 FH25WAX 70×136×83cm)이었고, 2026-11-29 GPT-6 Luna 답변은 FC2521SX6C의 치수라 FC2521에만 남겨 중복을 뺐습니다. 나머지 4편은 삼성
+        비스포크 AI 콤보의 LCD 크기(177.8mm·177mm), 다른 소형 모델 설치 공간(60cm), 특정 모델을 밝히지 않은 일반 깊이(875mm)였습니다. B182W13은 4편
+        모두 B182W13 자체 치수였습니다.
       </p>
       <div className="mt-1.5 overflow-x-auto">
         <table className="w-full min-w-[820px] border-collapse font-mono text-[10.5px]">

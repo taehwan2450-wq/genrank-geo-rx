@@ -49,7 +49,7 @@ const SITE_JSON_LD = {
           name: "화면의 제품 순위와 측정 주는 어디서 오나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "GenRank API v2의 한국어 주간 순위(GET /categories/{key}/rankings?language=ko&limit=50)를 서버에서만 호출해 대형 가전·TV 카테고리의 실제 AI 추천 항목 순위를 가져옵니다. 응답은 주 1회 갱신되는 서버 캐시에 저장하고, 새 측정 주가 오면 다시 읽습니다. API 호출이 실패하면 저장본(src/data/rankings-snapshot.json)과 그 측정 주를 조용히 보여 줍니다.",
+            text: "GenRank API v2의 한국어 주간 순위(GET /categories/{key}/rankings?language=ko&limit=50)를 서버에서만 호출해 대형 가전·TV 카테고리의 실제 AI 추천 항목 순위를 가져옵니다. 응답은 주 1회 갱신되는 서버 캐시에 저장하고, 새 측정 주가 오면 다시 읽습니다. API 호출이 실패하면 미리 저장해 둔 순위 저장본과 그 측정 주를 조용히 보여 줍니다.",
           },
         },
         {

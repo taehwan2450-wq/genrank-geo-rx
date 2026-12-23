@@ -64,7 +64,9 @@ export default function AuditPage() {
               <strong>{p.headline}편</strong>이고, &lsquo;통로 폭&rsquo;만 정확히 찾으면 <strong>{p.strictTongro}편</strong>입니다. 첫
               화면의 큰 숫자는 이 재검증 값 <strong>{p.headline}편</strong>을 씁니다. 제품별 &lsquo;크기를 말한 답변&rsquo;은 정규식 근접
               창 대신 원문을 직접 읽어 <strong>제품 자체의 치수를 말한 답변</strong>만 다시 셌습니다(아래 표). 워시콤보는 6편 →{" "}
-              <strong>{DOOR_DATA.products["lg-트롬-오브제컬렉션-워시콤보"]?.sizeMentions ?? 0}편</strong>으로 줄었고, B182W13은 4편 그대로입니다.
+              <strong>{DOOR_DATA.products["lg-트롬-오브제컬렉션-워시콤보"]?.sizeMentions ?? 0}편</strong>으로 줄었고(2026-11-29 GPT-6 Luna 답변은
+              FC2521 치수라 FC2521에만 남김), B182W13은 4편 그대로입니다. LG 공식 페이지에 단종으로 표시된 워시타워 W2421WAMR은 표에서
+              빼 9개 제품입니다.
             </p>
           </div>
         </div>

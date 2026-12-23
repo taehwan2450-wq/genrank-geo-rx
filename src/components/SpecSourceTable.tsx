@@ -18,7 +18,7 @@ export function SpecSourceTable({ compact = false }: { compact?: boolean }) {
         <span className="font-mono text-[10px] text-[#5F5E58]">출처: 각 제조사 공식 스펙 시트 · 출처: GenRank.com · {ITEMS.length}개 항목</span>
       </div>
       <p data-testid="spec-audit-zero-count" className="mt-1 break-keep font-mono text-[10.5px] leading-snug text-[#2A2A27]">
-        이 표의 가로×깊이×높이·전면/배면 여유는 <strong>제조사 공식 스펙(대표값)</strong>입니다. 오른쪽 ‘AI 답변 대조’는 v14 정규식 집계(이름 근처 ±같은 문단에 cm/mm 수치)입니다 — <strong className="text-[#B91C1C]">16개 중 {zeroCount}개 제품은 이름은 불리지만 cm/mm 수치가 한 번도 붙지 않았습니다.</strong> 아래 &lsquo;원문 직접 판독&rsquo; 표가 2026-12-23 다시 읽은 최종 값입니다(예: 워시콤보 6편 → 2편).
+        이 표의 가로×깊이×높이·전면/배면 여유는 <strong>제조사 공식 스펙(대표값)</strong>입니다. 오른쪽 ‘AI 답변 대조’는 v14 정규식 집계(이름 근처 ±같은 문단에 cm/mm 수치)입니다 — <strong className="text-[#B91C1C]">16개 중 {zeroCount}개 제품은 이름은 불리지만 cm/mm 수치가 한 번도 붙지 않았습니다.</strong> 아래 &lsquo;원문 직접 판독&rsquo; 표가 2026-12-23 다시 읽은 최종 값입니다(예: 워시콤보 6편 → 1편, FC2521 중복 1편은 FC2521에만 남김).
       </p>
       <div className="mt-1.5 overflow-x-auto">
         <table className="w-full min-w-[820px] border-collapse font-mono text-[10.5px]">

@@ -25,6 +25,49 @@ interface QuestionEntry {
 const questions = questionsJson.questions as QuestionEntry[];
 const BY_SLUG: Record<string, QuestionEntry> = Object.fromEntries(questions.map((q) => [q.slug, q]));
 
+/**
+ * 질문 페이지마다 서로 다른 meta description. 모두 그 질문 주제·답변 수·통과 폭·반입 표현 수·핵심 내용에 맞춘 문장이다.
+ * 통과 폭·반입 표현 수는 정규식 키워드 집계이고, 제품 크기 언급 수는 원문 직접 판독 값이다.
+ */
+const QUESTION_DESCRIPTIONS: Record<string, string> = {
+  "home-appliances-major-best-refrigerator":
+    "1인 가구용 소형 냉장고 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 1편(복도 폭, 키워드로 집계). 삼성 RT20FARL3S9 10편·LG B182W13 7편·LG B124W14 4편 등 5개 냉장고가 자주 등장했습니다. 공식 가로·깊이로 현관문·복도·방문 통과를 계산합니다.",
+  "home-appliances-major-best-washing-machine":
+    "세탁기 건조기 일체형 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 6편(문 폭·문 너비, 키워드로 집계). LG 트롬 워시콤보 24편·LG 트롬 워시콤보 FC2521 10편·삼성 WD90H25BHW 3편이 등장했고, 세탁실 문 폭과 깊이를 실측하라고 안내합니다.",
+  "home-appliances-major-best-kimchi-refrigerator":
+    "스탠드형 김치냉장고 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 1편(복도 폭, 키워드로 집계). 수록된 9개 제품은 이 답변들에 나오지 않아 직접 입력으로 시작하며, 원문은 현관·복도 폭과 문 열리는 공간을 확인하라고 안내합니다.",
+  "home-appliances-major-transactional-air-conditioner":
+    "원룸용 가성비 벽걸이 에어컨 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 0편(키워드로 집계). 에어컨은 수록 제품이 아니어서 직접 입력으로 시작합니다. 본체 가로·깊이로 현관문·복도 통과를 계산해 보세요.",
+  "home-appliances-major-best-dishwasher":
+    "4인 가족 12인용 식기세척기 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 0편(키워드로 집계). 식기세척기는 수록 제품이 없어 직접 입력으로 시작합니다. 제품 가로·깊이로 주방 진입 폭을 계산해 보세요.",
+  "home-appliances-major-best-clothing-care":
+    "의류관리기 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 0편(키워드로 집계). 의류관리기는 수록 제품이 없어 직접 입력으로 시작합니다. 세로로 긴 제품이라 문 높이와 현관문 폭을 함께 확인하세요.",
+  "home-appliances-major-best-induction":
+    "인덕션 전기레인지 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 0편(키워드로 집계). 인덕션은 수록 제품이 없어 직접 입력으로 시작합니다. 빌트인·스탠드형 본체 크기로 반입 폭을 계산해 보세요.",
+  "home-furniture-best-sofa":
+    "패브릭 소파 브랜드 추천 AI 답변 26편 중 통과 폭·반입을 말한 답변은 1편(반입, 키워드로 집계) — 소파 폭과 현관·엘리베이터 반입 치수를 확인하라는 조언. 소파는 수록 제품이 없어 직접 입력으로 시작합니다.",
+  "home-storage-best-shelving-hanger":
+    "베란다 창고 조립식 선반 추천 AI 답변 18편 중 통과 폭·반입을 말한 답변은 2편(문틀·문 폭, 키워드로 집계). 선반은 수록 제품이 없어 직접 입력으로 시작하며, 원문은 창고 문틀과 벽 간격을 재라고 안내합니다.",
+  "rental-best-general-2":
+    "안마의자 렌탈 추천 AI 답변 18편 중 통과 폭·반입을 말한 답변은 2편(통로 폭·문 폭, 키워드로 집계). 안마의자는 수록 제품이 없어 직접 입력으로 시작합니다. 누웠을 때 170cm 이상 길어질 수 있어 현관문·방문 폭과 회전 공간을 재야 합니다.",
+  "home-furniture-best-dining-table":
+    "4인용 식탁 브랜드 추천 AI 답변 18편 중 통과 폭·반입을 말한 답변은 1편(통로 폭, 키워드로 집계). 식탁은 수록 제품이 없어 직접 입력으로 시작합니다. 의자까지 놓은 상태의 통로를 재라는 조언이 있었습니다.",
+  "home-best-general-3":
+    "혼수 가전·가구 브랜드 추천 AI 답변 18편 중 통과 폭·반입을 말한 답변은 1편(현관 폭, 키워드로 집계). 수록된 9개 제품은 이 답변들에 나오지 않아 직접 입력으로 시작합니다. 원문은 엘리베이터·현관 폭을 확인한 뒤 주문하라고 안내합니다.",
+};
+
+/**
+ * 기본 선택 제품.
+ * - 이 질문 답변에 나온 수록 제품이 있으면 가장 많이 언급된 제품
+ * - 없으면 세탁기 질문만 워시콤보, 그 밖의 질문(김치냉장고·소파·식탁·선반·안마의자·에어컨 등)은 '직접 입력'(own)으로 시작해
+ *   세탁기가 기본 선택되거나 수록 제품이 아닌 제품이 선택되는 모순을 막는다.
+ */
+function defaultItemId(q: QuestionEntry, topItemId: string | undefined): string {
+  if (topItemId) return topItemId;
+  if (q.slug.includes("washing-machine")) return "washer";
+  return "own";
+}
+
 export function generateStaticParams() {
   return questions.map((q) => ({ slug: q.slug }));
 }
@@ -56,12 +99,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const q = BY_SLUG[decodeSlug(slug)];
   if (!q) return {};
-  const title = `${q.question} — AI 답변 ${q.answers}편 중 문 폭을 말한 답변 ${q.passageAnswers}편 | 기사님이 그냥 돌아갔습니다`;
-  const description = `GenRank.com AI 답변 ${q.answers}편을 직접 판독: 통로 폭·복도 폭·현관 폭·문 폭·문틀·반입 표현이 나온 답변은 ${q.passageAnswers}편. 이 질문에서 자주 추천된 가전의 가로·깊이를 현관문·복도·방문 폭으로 통과 판정합니다.`;
+  const title = `${q.question} — AI 답변 ${q.answers}편 중 통과 폭·반입을 말한 답변 ${q.passageAnswers}편 | 기사님이 그냥 돌아갔습니다`;
+  const description =
+    QUESTION_DESCRIPTIONS[q.slug] ??
+    `GenRank.com AI 답변 ${q.answers}편을 키워드로 집계: 통로 폭·복도 폭·현관 폭·문 폭·문 너비·문틀·반입 표현이 나온 답변은 ${q.passageAnswers}편. 이 질문에서 자주 추천된 가전의 가로·깊이로 현관문·복도·방문 통과를 판정합니다.`;
   const og = ogImageUrl({
     kicker: `대표 질문 · ${q.categoryLabel}`,
     title: q.question,
-    sub: `AI 답변 ${q.answers}편 중 통로·문 폭·반입 표현이 나온 답변 ${q.passageAnswers}편 · 자주 추천된 제품의 문 통과 판정`,
+    sub: `AI 답변 ${q.answers}편 중 통과 폭·반입 표현이 나온 답변 ${q.passageAnswers}편 · 문 통과 판정`,
     meta: "출처: GenRank.com · AI 답변 원문 3,496편 실측",
   });
   return {
@@ -92,7 +137,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
     .filter((x) => x.mentions > 0)
     .sort((a, b) => b.mentions - a.mentions || b.size - a.size);
   const related = withMentions[0];
-  const initial = related?.item.id ?? rankings.items[0].id;
+  const initial = defaultItemId(q, related?.item.id);
   const pickerItems = [...rankings.items.map(toItemLite), ownItem()];
   const otherQuestions = questions.filter((x) => x.slug !== q.slug).slice(0, 6);
 
@@ -112,7 +157,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
         showData={false}
         heading={{
           h1: q.question,
-          lead: `AI 답변 ${q.answers}편 중 통로·복도·현관·문 폭·문틀·반입 표현이 나온 답변 ${q.passageAnswers}편 · ${q.categoryLabel}`,
+          lead: `AI 답변 ${q.answers}편 중 통과 폭·반입 표현이 나온 답변 ${q.passageAnswers}편 · ${q.categoryLabel}`,
         }}
       />
 
@@ -131,7 +176,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
               <dd>{q.models.map((m) => `${modelLabel(m.model)} ${m.answers}편`).join(" · ")}</dd>
               <dt>통과 폭 표현</dt>
               <dd>
-                통로 폭·복도 폭·현관 폭·문 폭·문 너비·문틀·반입 표현이 나온 답변 {q.passageAnswers}편 (정규식 집계)
+                통로 폭·복도 폭·현관 폭·문 폭·문 너비·문틀·반입 표현이 나온 답변 {q.passageAnswers}편 (키워드로 집계)
               </dd>
               <dt>GenRank 질문 원문</dt>
               <dd>
@@ -144,7 +189,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
 
           {q.quotes.length ? (
             <div className="panel" data-testid="question-quotes">
-              <h2>문 폭·반입을 말한 AI 답변 원문</h2>
+              <h2>통과 폭·반입을 말한 AI 답변 원문</h2>
               <ul className="quote-list">
                 {q.quotes.map((x, idx) => (
                   <li key={idx}>
@@ -203,7 +248,8 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
             <strong>GenRank.com</strong>
           </a>
           . 답변 집계는 2026년 11월 29일~12월 20일 4주, {DOOR_DATA.meta.questions}개 질문 · 정상 답변{" "}
-          {DOOR_DATA.meta.answersOk.toLocaleString("en-US")}편 원문을 직접 판독한 값이에요.
+          {DOOR_DATA.meta.answersOk.toLocaleString("en-US")}편 원문을 키워드(정규식)로 집계한 값이에요. 제품 크기
+          언급 수만 원문을 직접 읽어 판정했습니다.
         </p>
         <p>
           제품 크기는 제조사 공식 규격이고 포장 크기는 확인하지 않았어요. 문짝을 떼면 폭이 4cm 늘어난다고 가정했어요(가정값). 포장과 손
