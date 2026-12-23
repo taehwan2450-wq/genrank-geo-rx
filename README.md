@@ -13,7 +13,7 @@ npm run dev
 | GenRank API v2 경로 | 이 앱에서의 쓰임 |
 | --- | --- |
 | `GET /categories/{key}/rankings?language=ko&limit=50` | 대형 가전·공기청정·청소기·가구·매트리스·TV·소형 주방가전·커피머신 8개 카테고리의 실제 AI 추천 항목 16개(이름·순위·점수·전주 순위·측정 주차)를 팔레트로 실시간 호출. 5분 TTL 캐시 + 새 주차 자동 갱신 + 실패 시 실측 스냅샷 폴백 |
-| (화면 링크) `https://www.genrank.com/ko-kr/e/{slug}` · `/ko-kr/c/{key}` | 첫 HTML에 항목 16개 + 카테고리 8개 원문 링크를 그대로 노출 |
+| (화면 링크·출처) `https://www.genrank.com/ko-kr/e/{slug}` · `/ko-kr/c/{key}` | 첫 HTML에 항목 16개 + 카테고리 8개 원문 링크를 그대로 노출. 화면 상단·팔레트·판정 바·푸터·항목 카드마다 **출처: GenRank.com** 문구 표시 |
 
 **실캡처 (실배포 `https://genrank-geo-rx.vercel.app`)** · 모바일 `390×844` [첫 화면](https://genrank-geo-rx.vercel.app/screenshots/v13-mobile-first.png) · [간섭: 불가](https://genrank-geo-rx.vercel.app/screenshots/v13-mobile-interference.png) / 데스크톱 `1440×900` [첫 화면](https://genrank-geo-rx.vercel.app/screenshots/v13-desktop-first.png) · [간섭: 불가](https://genrank-geo-rx.vercel.app/screenshots/v13-desktop-interference.png)
 
@@ -40,6 +40,7 @@ npm run dev
    - **도면 공유 링크** — `?w=&h=&dw=&dp=&dW=&ds=&dh=&win=&wp=&ww=&out=&op=&i=slug,x,y,rot,w,d;...` 로 방·문·창문·콘센트·물건 배치를 통째로 복원
    - **구매 전 실측 체크리스트 복사** — 현관문 통과 폭·엘리베이터/계단 회전 반경·콘센트·배면 여유·문 90° 확인을 현재 배치 값으로 붙여 넣기
    - **이사·배송일 실측 리마인더 `.ics`** — 날짜 선택(기본 +7일 오전 10:00 KST), `VALARM TRIGGER:-PT30M`
+   - **배치 저장(localStorage)** — `☆ 이 배치 저장`으로 최대 5개 저장, 다시 열었을 때 `불러오기`/`삭제` (재방문 이유)
 
 ## 대표 규격의 출처 (투명성)
 
@@ -95,9 +96,9 @@ npm run dev
 | 스크립트 | 결과 |
 | --- | --- |
 | `npx tsc --noEmit` · `npm run lint` · `npm run build` | ✓ (정적/부분 프리렌더 45경로) |
-| `projects/genrank-geo-rx-research/verify13.mjs` | 결과는 `verify13_out.json` (SSR 링크 16+8 · og:image 절대 URL · 방 3·카테고리 8·항목 16 페이지 고유 metadata · 실시간/스냅샷/잘못된 키 폴백) |
-| `projects/genrank-geo-rx-research/e2e13.mjs` | Playwright E2E: 390×844 오버플로 0 · 콘솔 에러 0 · 드래그·회전·치수 수정·문 열림 간섭·통로 경고·창문/콘센트 경고·공유 URL 복원·PNG/체크리스트/.ics 다운로드 (결과 `e2e13_out.json`) |
-| `projects/genrank-geo-rx-research/livecheck13.mjs` | 실배포 라이브 검증 (결과 `v13/livecheck13_out.json`) |
+| `projects/genrank-geo-rx-research/verify13.mjs` | **167/167 ✓** — SSR 링크 16+8 · **출처: GenRank.com** 3곳 이상 · 임베드 캡처 4장 · 배치 저장 UI · og:image 절대 URL · 방 3·카테고리 8·항목 16 페이지 고유 metadata · 실시간/스냅샷/잘못된 키 폴백 (`verify13_out.json`) |
+| `projects/genrank-geo-rx-research/e2e13.mjs` | **74/74 ✓** — 390×844 오버플로 0 · 콘솔 에러 0 · 드래그·회전·치수 수정·문 열림 간섭·통로 경고·창문/콘센트 경고·공유 URL 복원·**배치 저장(localStorage) 후 새로고침 유지·불러오기**·PNG/체크리스트/.ics 다운로드 (`e2e13_out.json`) |
+| `projects/genrank-geo-rx-research/livecheck13.mjs` | 실배포 라이브 검증 — 실시간 API 8/8 · 출처 표기·임베드 캡처·OG·27개 주소 200 (`v13/livecheck13_out.json`) |
 
 ## 캡처 목록
 
@@ -106,3 +107,4 @@ npm run dev
 - `public/screenshots/v13-desktop-interference.png` · `v13-mobile-interference.png` — 매트리스를 현관문 90° 열림 부채꼴 위로 끌었을 때(불가: 간섭 발생 · 적색 해칭)
 - `public/og-v13.png` — 홈·기본 OG 이미지 1200×630 (제도 도면 스타일)
 - `public/screenshots/v13-live-desktop.png` · `v13-live-mobile.png` — 실배포 라이브 캡처(2026-12-23, GenRank API v2 실시간 8/8 · 통과: 입주 가능 · 최소 통로 90cm)
+- 홈 HTML 하단 `실제 화면 캡처 — 모바일 390×844 · 데스크톱 1440×900` 섹션에 위 4장이 `<img>`로 직접 임베드됩니다(출처: GenRank.com).

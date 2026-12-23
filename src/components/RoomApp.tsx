@@ -44,6 +44,28 @@ import {
 import { kstTodayYmd } from "@/lib/week";
 
 const WALLS: Wall[] = ["top", "bottom", "left", "right"];
+const SAVED_KEY = "roomfit-saved-v1";
+
+interface SavedLayout {
+  id: string;
+  name: string;
+  savedAt: string;
+  verdict: string;
+  room: RoomConfig;
+  placed: PlacedItem[];
+}
+
+function loadSavedLayouts(): SavedLayout[] {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw) as unknown;
+    if (!Array.isArray(arr)) return [];
+    return (arr as SavedLayout[]).filter((x) => x && typeof x.id === "string" && x.room && Array.isArray(x.placed)).slice(0, 5);
+  } catch {
+    return [];
+  }
+}
 
 export interface RoomAppProps {
   catalog: RoomCatalog;
@@ -90,19 +112,23 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
   const [message, setMessage] = useState<string | null>(null);
   const [icsDate, setIcsDate] = useState<string>(() => defaultIcsDate());
   const [restoredFromLink, setRestoredFromLink] = useState(false);
+  const [saved, setSaved] = useState<SavedLayout[]>([]);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const msgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 공유 URL 로 복원 (?w=&h=&...&i=slug,x,y,rot,w,d;...)
+  // 공유 URL 로 복원 (?w=&h=&...&i=slug,x,y,rot,w,d;...) + 저장한 배치 불러오기
   useEffect(() => {
     const decoded = decodeShareParams(window.location.search);
-    if (!decoded) return;
     const id = requestAnimationFrame(() => {
-      setRoom(decoded.room);
-      setPlaced(decoded.placed);
-      setSelected(null);
-      setActivePreset("custom");
-      setRestoredFromLink(true);
+      const stored = loadSavedLayouts();
+      if (stored.length) setSaved(stored);
+      if (decoded) {
+        setRoom(decoded.room);
+        setPlaced(decoded.placed);
+        setSelected(null);
+        setActivePreset("custom");
+        setRestoredFromLink(true);
+      }
     });
     return () => cancelAnimationFrame(id);
   }, []);
@@ -295,6 +321,43 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
     flash(`.ics 리마인더를 저장했습니다 (${date} 오전 10:00 · 30분 전 알림).`);
   };
 
+  /* ───────── localStorage 배치 저장(다시 찾아올 이유) ───────── */
+  const saveLayout = () => {
+    const entry: SavedLayout = {
+      id: `${Date.now()}`,
+      name: `${room.w}×${room.h}cm · ${placed.length}개 놓음 · ${fit.verdictLabel}`,
+      savedAt: new Date().toISOString(),
+      verdict: fit.verdictLabel,
+      room,
+      placed,
+    };
+    const next = [entry, ...saved].slice(0, 5);
+    setSaved(next);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    } catch {
+      // storage may be unavailable
+    }
+    flash(`이 배치를 브라우저에 저장했습니다 (저장 ${next.length}개) — 다음에 열어도 그대로 불러올 수 있습니다.`);
+  };
+  const loadLayout = (entry: SavedLayout) => {
+    setRoom(entry.room);
+    setPlaced(entry.placed);
+    setSelected(null);
+    setActivePreset("custom");
+    setRestoredFromLink(false);
+    flash(`저장한 배치를 불러왔습니다 (${entry.name}).`);
+  };
+  const deleteLayout = (id: string) => {
+    const next = saved.filter((s) => s.id !== id);
+    setSaved(next);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
   /* ───────── 화면 계산 ───────── */
   const selectedItem = selected ? catalog.bySlug[selected] : null;
   const selectedPlaced = selected ? placed.find((p) => p.slug === selected) : null;
@@ -307,6 +370,10 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
         ? `${topIssue.message}${issueCount > 1 ? ` 외 ${issueCount - 1}건` : ""}`
         : "";
   const todayYmd = kstTodayYmd();
+  const topPlaced = placed
+    .map((p) => catalog.bySlug[p.slug])
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
+    .sort((a, b) => a.rank - b.rank)[0];
   const verdictColor = fit.verdict === "pass" ? "#0F6E6E" : fit.verdict === "warn" ? "#8A5A00" : "#C4342D";
   const verdictBg = fit.verdict === "pass" ? "#E7F1EF" : fit.verdict === "warn" ? "#F6EEDC" : "#F7E3E0";
 
@@ -320,6 +387,10 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6A63]">
             <span className="border border-[#181A1B] bg-[#181A1B] px-1.5 py-0.5 text-[#F7F5EF]">ROOM FIT · 2D PLAN</span>
             <span>{catalog.weekIso}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              <strong className="text-[#181A1B]">출처: GenRank.com</strong>
+            </span>
             <span aria-hidden="true">·</span>
             <span data-testid="data-source" data-source={catalog.source}>
               {catalog.sourceLabel} ({catalog.liveCategories}/{catalog.totalCategories})
@@ -381,6 +452,12 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
           </dl>
           <p data-testid="verdict-summary" className="min-w-0 basis-full break-keep text-[11.5px] leading-snug text-[#3A3A36] sm:basis-auto sm:flex-1">
             {summaryLine}
+          </p>
+          <p data-testid="genrank-verdict-line" className="basis-full break-keep font-mono text-[10px] leading-snug text-[#6B6A63]">
+            출처: GenRank.com · {catalog.weekIso} AI 추천 순위 기준
+            {topPlaced
+              ? ` · 놓은 물건 중 최고 순위: ${topPlaced.name} (${topPlaced.categoryName} ${topPlaced.rank}위)`
+              : " · 팔레트에서 물건을 놓으면 GenRank 순위로 요약합니다"}
           </p>
         </section>
 
@@ -545,8 +622,8 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
                   {catalog.weekIso} · AI 6곳 추천 {Object.keys(catalog.bySlug).length}개 항목
                 </span>
               </div>
-              <p className="mt-0.5 break-keep text-[11px] leading-snug text-[#3A3A36]">
-                실제 GenRank API v2 주간 순위에서 가져온 항목입니다. 칩을 누르면 내 도면에 바로 놓입니다.
+              <p className="mt-1 break-keep font-mono text-[10px] text-[#3A3A36]">
+                <strong>출처: GenRank.com</strong> · 실제 GenRank API v2 주간 순위에서 가져온 항목입니다. 칩을 누르면 내 도면에 바로 놓입니다.
               </p>
               <div className="-mx-0.5 mt-2 flex gap-1 overflow-x-auto px-0.5 pb-1" role="tablist" aria-label="가전·가구 카테고리">
                 {catalog.categories.map((c) => {
@@ -575,7 +652,7 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
                 <div key={c.key} className={c.key === activeCat ? "mt-1.5 block" : "hidden"} role="tabpanel" aria-label={`${c.name} AI 추천`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <p className="break-keep text-[11.5px] font-bold text-[#3A3A36]">{c.blurb}</p>
-                    <a href={c.genrankUrl} target="_blank" rel="noopener noreferrer" data-testid={`cat-link-${c.key}`} className="genrank-cat font-mono text-[10px] font-bold">
+                    <a href={c.genrankUrl} target="_blank" rel="noopener noreferrer" data-testid={`cat-link-${c.key}`} className="inline-flex min-h-[30px] items-center border border-[#181A1B]/35 bg-[#FFFDF8] px-1.5 font-mono text-[10px] font-bold text-[#181A1B] hover:border-[#181A1B]">
                       GenRank {c.name} 전체 ↗
                     </a>
                   </div>
@@ -612,11 +689,17 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
                               {isPlaced ? "놓임 ✓" : "＋ 놓기"}
                             </button>
                           </div>
-                          <div className="mt-1 flex flex-wrap gap-x-3 font-mono text-[10px]">
-                            <a href={it.genrankUrl} target="_blank" rel="noopener noreferrer" className="genrank-mini">
-                              GenRank 원문 ↗
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px]">
+                            <a
+                              href={it.genrankUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-testid={`genrank-link-${it.slug}`}
+                              className="inline-flex min-h-[30px] items-center border border-[#181A1B]/45 bg-[#F7F5EF] px-1.5 font-bold text-[#181A1B] hover:border-[#181A1B]"
+                            >
+                              GenRank 원문 보기 ↗
                             </a>
-                            <Link href={itemPath(it)} className="font-bold text-[#0F6E6E] underline underline-offset-2">
+                            <Link href={itemPath(it)} className="inline-flex min-h-[30px] items-center border border-[#0F6E6E]/50 px-1.5 font-bold text-[#0F6E6E] underline underline-offset-2">
                               규격 카드 →
                             </Link>
                           </div>
@@ -674,6 +757,49 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
                   })}
                 </ul>
               )}
+              <div className="mt-2 border-t border-[#181A1B]/15 pt-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="save-layout"
+                    onClick={saveLayout}
+                    className="inline-flex min-h-[36px] items-center border border-[#181A1B] bg-[#181A1B] px-2 font-mono text-[11px] font-bold text-[#F7F5EF] hover:bg-[#333]"
+                  >
+                    ☆ 이 배치 저장
+                  </button>
+                  <span data-testid="saved-count" className="font-mono text-[10.5px] text-[#6B6A63]">
+                    저장 {saved.length}개
+                  </span>
+                  <span className="font-mono text-[10px] text-[#6B6A63]">— 다시 열 때 그대로 불러옵니다</span>
+                </div>
+                {saved.length > 0 ? (
+                  <ul data-testid="saved-list" className="mt-1 flex flex-col gap-1">
+                    {saved.map((s) => (
+                      <li key={s.id} className="flex items-center justify-between gap-1.5 border border-[#181A1B]/20 bg-[#FFFDF8] px-1.5 py-1">
+                        <span className="min-w-0 truncate font-mono text-[10px] text-[#3A3A36]">{s.name}</span>
+                        <span className="flex shrink-0 gap-1">
+                          <button
+                            type="button"
+                            data-testid="load-layout"
+                            onClick={() => loadLayout(s)}
+                            className="min-h-[30px] border border-[#0F6E6E] px-1.5 font-mono text-[10px] font-bold text-[#0F6E6E]"
+                          >
+                            불러오기
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="delete-layout"
+                            onClick={() => deleteLayout(s.id)}
+                            className="min-h-[30px] border border-[#181A1B]/30 px-1.5 font-mono text-[10px] font-bold text-[#6B6A63]"
+                          >
+                            삭제
+                          </button>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             </section>
           </aside>
 
@@ -971,7 +1097,7 @@ export default function RoomApp({ catalog, presetId, initialCategory, initialSlu
         {/* ── 데이터 출처 안내 ── */}
         <section className="mt-4 border-t border-[#181A1B]/20 pt-2 font-mono text-[10px] leading-relaxed text-[#6B6A63]">
           <p data-testid="week-line">
-            {catalog.weekFull} · 상태: {catalog.sourceLabel} ({catalog.liveCategories}/{catalog.totalCategories} 카테고리 실시간) · 갱신{" "}
+            {catalog.weekFull} · 출처: GenRank.com · 상태: {catalog.sourceLabel} ({catalog.liveCategories}/{catalog.totalCategories} 카테고리 실시간) · 갱신{" "}
             {new Date(catalog.fetchedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
           </p>
           <p className="break-keep">
