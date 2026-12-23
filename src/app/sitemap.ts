@@ -1,29 +1,32 @@
 import type { MetadataRoute } from "next";
-import { getSnapshotCatalog } from "@/lib/catalog";
-import { CATEGORIES, ITEMS, PRESET_ORDER, SITE_URL, itemPath } from "@/lib/catalog-specs";
+import { SITE_URL } from "@/lib/catalog-specs";
+import { DOOR_CATEGORIES, DOOR_PRODUCTS, doorCategoryPath, doorProductPath, doorQuestionPath } from "@/lib/door-products";
+import questionsJson from "@/data/door-questions.json";
+
+const questions = questionsJson.questions as { slug: string }[];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const snap = getSnapshotCatalog();
-  const lastModified = new Date(snap.generatedAt);
+  const lastModified = new Date();
   return [
-    { url: `${SITE_URL}/`, lastModified, changeFrequency: "daily", priority: 1 },
-    ...PRESET_ORDER.map((preset) => ({
-      url: `${SITE_URL}/room/${preset}`,
-      lastModified,
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
-    })),
-    ...CATEGORIES.map((c) => ({
-      url: `${SITE_URL}/palette/${c.key}`,
+    { url: `${SITE_URL}/`, lastModified, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/audit`, lastModified, changeFrequency: "weekly", priority: 0.8 },
+    ...DOOR_CATEGORIES.map((c) => ({
+      url: `${SITE_URL}${doorCategoryPath(c.key)}`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...ITEMS.map((it) => ({
-      url: `${SITE_URL}${encodeURI(itemPath(it))}`,
+    ...DOOR_PRODUCTS.map((p) => ({
+      url: `${SITE_URL}${doorProductPath(p.slug)}`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.7,
+    })),
+    ...questions.map((q) => ({
+      url: `${SITE_URL}${doorQuestionPath(q.slug)}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
   ];
 }
