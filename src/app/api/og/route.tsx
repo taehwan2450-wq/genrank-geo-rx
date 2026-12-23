@@ -26,7 +26,7 @@ function clean(value: string | null, fallback: string, max: number): string {
 }
 
 /**
- * v13 동적 OG (1200×630 PNG)
+ * v14 동적 OG (1200×630 PNG)
  * - 기본(home): 내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기
  * - layout=room:     &preset=&name=&dims=
  * - layout=palette:  &cat=&items=&week=
@@ -38,10 +38,10 @@ export async function GET(request: NextRequest) {
   const { sans, serif } = await loadFonts();
 
   let title = "내 원룸에 진짜 들어가?";
-  let sub = "AI 추천 가전·가구 2D 도면 간섭 판정기";
-  let badge = clean(sp.get("badge"), "2026-52주 · GenRank API v2 실시간", 44);
+  let sub = "AI가 '원룸·소형'이라 말한 1,200편 중 896편(74.7%)은 cm 수치를 안 적었습니다. AI 추천 가전·가구를 내 원룸 치수에 놓아 문 열림 90°·60cm 통로·창문 가림을 2D 도면으로 판정.";
+  let badge = clean(sp.get("badge"), "2026-11-29~12-20 · 3,496편 실측", 44);
   let chips = ["문 열림 90° 간섭", "최소 통로 60cm", "창문·콘센트 가림"];
-  let foot = "냉장고·세탁기·공기청정기·로봇청소기·매트리스·TV 16개 항목 · 제조사 공식 스펙";
+  let foot = "출처: GenRank.com · 답변 원문 3,496편 실측 · 제조사 공식 스펙 16개";
   let caption = "내 방 치수에 놓아 보고 10초 판정";
 
   if (layout === "room") {
@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
         <div style={{ height: "64px", backgroundColor: "#181A1B", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 48px" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: "21px", color: "#F7F5EF", fontWeight: 500 }}>
             <div style={{ width: "34px", height: "34px", border: "1.5px solid #F7F5EF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", marginRight: "14px" }}>
-              R13
+              R14
             </div>
             내 원룸에 진짜 들어가?
           </div>

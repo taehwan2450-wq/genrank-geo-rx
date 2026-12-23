@@ -6,4 +6,4 @@ export function ogImageUrl(params: Record<string, string>): string {
   return `${SITE_URL}/api/og?${sp.toString()}`;
 }
 
-export const DEFAULT_OG = `${SITE_URL}/og-v13.png`;
+export const DEFAULT_OG = `${SITE_URL}/og-v14.png`;

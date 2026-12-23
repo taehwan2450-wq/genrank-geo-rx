@@ -37,7 +37,7 @@ const SITE_JSON_LD = {
           name: "내 원룸에 진짜 들어가는지는 어떻게 판정하나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "방 가로×세로(cm), 현관문 위치·여는 방향(안쪽/바깥쪽·경첩), 창문·콘센트 위치를 설정하고 AI 추천 가전·가구를 도면에 끌어 놓으면 ① 물체-물체 겹침 ② 현관문 90° 열림 부채꼴 간섭 ③ 현관에서 방 중앙까지 60cm 통로(BFS 여유 폭) ④ 창문 앞 30cm·콘센트 가림 ⑤ 냉장고 문 열림·로봇청소기 도크 전면 60cm·배면 방열 5cm 여유를 실시간 계산해 '통과: 입주 가능 / 주의: 통로 좁음 / 불가: 간섭 발생' 세 가지 도장으로 판정합니다.",
+            text: "GenRank.com 답변 원문 3,496편 실측 결과 AI가 '원룸·소형'이라 말한 1,200편 중 896편(74.7%)은 cm/mm 수치를 적지 않았습니다. 방 가로×세로(cm), 현관문 위치·여는 방향(안쪽/바깥쪽·경첩), 창문·콘센트 위치를 설정하고 AI 추천 가전·가구를 도면에 끌어 놓으면 ① 물체-물체 겹침 ② 현관문 90° 열림 부채꼴 간섭 ③ 현관에서 방 중앙까지 60cm 통로(BFS 여유 폭) ④ 창문 앞 30cm·콘센트 가림 ⑤ 냉장고 문 열림·로봇청소기 도크 전면 60cm·배면 방열 5cm 여유를 실시간 계산해 '통과: 입주 가능 / 주의: 통로 좁음 / 불가: 간섭 발생' 세 가지 도장으로 판정합니다.",
           },
         },
         {
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기 | GenRank 2027",
   description:
-    "AI가 추천한 냉장고·세탁기·공기청정기·로봇청소기·매트리스·TV를 내 원룸 실제 치수와 현관문 위치·여는 방향에 놓아 보고 문 열림 90° 간섭, 60cm 통로, 창문·콘센트 가림을 10초 만에 2D 도면으로 판정합니다. GenRank API v2 실시간 연동.",
+    "AI가 '원룸·소형'이라 말한 답변 1,200편 중 896편(74.7%)은 cm 수치를 안 적었습니다(GenRank.com 답변 원문 3,496편 실측). AI 추천 냉장고·세탁기·공기청정기·로봇청소기·매트리스·TV를 내 원룸 실제 치수와 현관문 위치·여는 방향에 놓아 문 열림 90° 간섭, 60cm 통로, 창문·콘센트 가림을 10초 만에 2D 도면으로 판정합니다.",
   keywords: [
     "원룸 가전 배치",
     "원룸 도면",
@@ -88,14 +88,14 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기",
-    description: "결제 직전 밤, AI가 추천한 가전·가구를 내 원룸 치수에 놓아 보고 문 열림 90°·60cm 통로·창문 가림을 10초 만에 판정합니다.",
+    description: "AI가 '원룸·소형'이라 말한 1,200편 중 896편(74.7%)은 cm 수치를 안 적었습니다 — GenRank.com 답변 원문 3,496편 실측. 내 원룸 치수에 놓아 문 열림 90°·60cm 통로를 2D 도면으로 판정.",
     type: "website",
     locale: "ko_KR",
     url: "/",
     siteName: "내 원룸에 진짜 들어가?",
     images: [
       {
-        url: `${SITE_URL}/og-v13.png`,
+        url: `${SITE_URL}/og-v14.png`,
         width: 1200,
         height: 630,
         alt: "내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기",
@@ -106,15 +106,15 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "내 원룸에 진짜 들어가? — AI 추천 가전·가구 2D 도면 간섭 판정기",
-    description: "AI가 추천한 가전·가구를 내 원룸 치수에 놓아 보고 문 열림 90°·60cm 통로·창문 가림을 10초 만에 판정.",
-    images: [`${SITE_URL}/og-v13.png`],
+    description: "AI가 '원룸·소형'이라 말한 1,200편 중 896편(74.7%)은 cm 수치를 안 적었습니다. 내 원룸 치수에 놓아 문 열림 90°·60cm 통로를 2D 도면으로 판정.",
+    images: [`${SITE_URL}/og-v14.png`],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#181A1B",
+  themeColor: "#141413",
   colorScheme: "light",
 };
 

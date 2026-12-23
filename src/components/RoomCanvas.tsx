@@ -7,10 +7,10 @@ import { clamp, frontVector, type DoorSector, type FitResult, type PlacedItem, t
 const PAPER = "#F7F5EF";
 const PAPER_ROOM = "#FCFAF4";
 const PAPER_ITEM = "#FFFDF8";
-const INK = "#181A1B";
-const MUTED = "#6B6A63";
-const TEAL = "#0F6E6E";
-const RED = "#C4342D";
+const INK = "#141413";
+const MUTED = "#5F5E58";
+const TEAL = "#0F766E";
+const RED = "#B91C1C";
 const AMBER = "#8A5A00";
 
 const FONT = "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
@@ -171,7 +171,7 @@ export default function RoomCanvas({ room, placed, fit, selected, names, weekIso
       data-verdict={fit.verdict}
       viewBox={vb}
       preserveAspectRatio="xMidYMid meet"
-      className="block h-auto max-h-[78vh] w-full touch-none select-none md:h-full md:max-h-none md:min-h-0"
+      className="mx-auto block h-auto max-h-[56vh] w-full touch-none select-none sm:max-h-[70vh]"
       style={{ fontFamily: FONT }}
       role="img"
       aria-label={`원룸 2D 도면 ${room.w}×${room.h}cm — ${fit.verdictLabel}`}
@@ -195,8 +195,8 @@ export default function RoomCanvas({ room, placed, fit, selected, names, weekIso
           <line x1="0" y1="0" x2="0" y2="7" stroke={TEAL} strokeWidth="1.5" strokeOpacity="0.5" />
         </pattern>
         <pattern id="hatch-amber" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="7" height="7" fill="#B98214" fillOpacity="0.1" />
-          <line x1="0" y1="0" x2="0" y2="7" stroke="#B98214" strokeWidth="1.3" strokeOpacity="0.55" />
+          <rect width="7" height="7" fill="#8A5A00" fillOpacity="0.1" />
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#8A5A00" strokeWidth="1.3" strokeOpacity="0.55" />
         </pattern>
       </defs>
 
@@ -394,9 +394,22 @@ export default function RoomCanvas({ room, placed, fit, selected, names, weekIso
         </text>
       </g>
 
+      {/* 빈 상태 안내 (놓은 물건 0개) */}
+      {placed.length === 0 ? (
+        <g data-testid="canvas-empty-hint" pointerEvents="none">
+          <rect x={room.w / 2 - 112} y={room.h / 2 - 34} width="224" height="68" fill={PAPER} fillOpacity="0.94" stroke={INK} strokeWidth="1.4" strokeDasharray="5 4" />
+          <text x={room.w / 2} y={room.h / 2 - 8} textAnchor="middle" fontSize="13" fontWeight="800" fill={INK}>
+            아직 놓은 물건이 0개입니다
+          </text>
+          <text x={room.w / 2} y={room.h / 2 + 14} textAnchor="middle" fontSize="10.5" fill={MUTED}>
+            아래 ‘물건 놓기 / 교체’에서 골라 놓아 보세요
+          </text>
+        </g>
+      ) : null}
+
       {/* 도면 하단 출처 */}
       <text x={room.w} y={room.h + 70} textAnchor="end" fontSize="9.5" fill={MUTED}>
-        {weekIso} · 단위 cm · 제조사 공식 스펙 기반 대표 규격(구매 전 실측)
+        {weekIso} · 출처: GenRank.com · 단위 cm · 제조사 공식 스펙 기반 대표 규격(구매 전 실측)
       </text>
     </svg>
   );

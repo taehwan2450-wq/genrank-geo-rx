@@ -80,3 +80,69 @@ input[type="number"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* v14 데이터 실측·치수 출처 표 (제도지 표 스타일 — Tailwind 클래스 반복을 줄여 HTML 용량 절감) */
+.audit-wrap {
+  margin-top: 4px;
+  overflow-x: auto;
+}
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.audit-table th {
+  padding: 4px 6px;
+  text-align: left;
+  font-weight: 900;
+  background: #f7f5ef;
+  border-top: 1px solid #141413;
+  border-bottom: 1px solid #141413;
+}
+.audit-table td {
+  padding: 4px 6px;
+  vertical-align: top;
+  border-bottom: 1px solid rgb(20 20 19 / 0.15);
+}
+.audit-table .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.audit-table tr.emph {
+  background: #e7f1ef;
+}
+.audit-table tr.zero {
+  background: #f7e3e0;
+}
+.audit-table .strong {
+  font-weight: 900;
+}
+.audit-table .teal {
+  color: #0f766e;
+}
+.audit-table .red {
+  color: #b91c1c;
+}
+.audit-table .subnote {
+  display: block;
+  font-size: 9px;
+  font-weight: 400;
+  color: #5f5e58;
+}
+.audit-table .qname {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #141413;
+}
+.audit-table .muted {
+  color: #5f5e58;
+}
+.audit-table .model-note {
+  margin-left: 4px;
+  font-size: 9px;
+  font-weight: 400;
+  color: #5f5e58;
+}
