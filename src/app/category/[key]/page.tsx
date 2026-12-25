@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DoorCheck from "@/components/DoorCheck";
 import { DOOR_DATA, getDoorRankings } from "@/lib/door-rankings";
+import { getLiveAudit } from "@/lib/live-audit";
 import {
   DOOR_CATEGORIES,
   DOOR_CATEGORY_BY_KEY,
@@ -67,6 +68,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ key: 
   const cat = DOOR_CATEGORY_BY_KEY[decodeKey(key)];
   if (!cat) notFound();
   const rankings = await getDoorRankings();
+  const live = await getLiveAudit();
   const items = rankings.items.filter((i) => i.catKey === cat.key);
   if (!items.length) notFound();
   const first = items[0];
@@ -83,6 +85,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ key: 
       <DoorCheck
         items={pickerItems}
         data={DOOR_DATA}
+        live={live}
+        weekStart={rankings.weekStart}
         initialItem={first.id}
         showData={false}
         heading={{ h1: `${cat.label} AI 추천`, lead: `${cat.short} · ${cat.blurb}` }}

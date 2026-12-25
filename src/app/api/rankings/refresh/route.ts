@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { DOOR_RANKINGS_TAG } from "@/lib/door-rankings";
+import { LIVE_AUDIT_TAG } from "@/lib/live-audit";
 
 /**
  * 주 1회 순위 갱신 트리거 (vercel.json crons: 매주 월요일 00:00 UTC = 09:00 KST).
@@ -33,10 +34,12 @@ export async function GET(request: Request) {
     );
   }
   revalidateTag(DOOR_RANKINGS_TAG, "max");
+  revalidateTag(LIVE_AUDIT_TAG, "max");
   return Response.json(
     {
       ok: true,
       tag: DOOR_RANKINGS_TAG,
+      tags: [DOOR_RANKINGS_TAG, LIVE_AUDIT_TAG],
       schedule: "0 0 * * 1 (UTC) = 매주 월요일 09:00 KST",
       at: new Date().toISOString(),
     },

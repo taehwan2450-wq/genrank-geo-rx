@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DoorCheck from "@/components/DoorCheck";
 import { DOOR_DATA, getDoorRankings, getSnapshotDoorRankings } from "@/lib/door-rankings";
+import { getLiveAudit } from "@/lib/live-audit";
 import {
   DOOR_CATEGORIES,
   DOOR_CATEGORY_BY_KEY,
@@ -69,6 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const spec = DOOR_PRODUCT_BY_SLUG[decodeSlug(slug)];
   if (!spec) notFound();
   const rankings = await getDoorRankings();
+  const live = await getLiveAudit();
   const item = rankings.items.find((i) => i.slug === spec.slug);
   if (!item) notFound();
   const cat = DOOR_CATEGORY_BY_KEY[spec.catKey];
@@ -90,6 +92,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <DoorCheck
         items={[toItemLite(item)]}
         data={DOOR_DATA}
+        live={live}
+        weekStart={rankings.weekStart}
         initialItem={item.id}
         hideItemPicker
         showData={false}

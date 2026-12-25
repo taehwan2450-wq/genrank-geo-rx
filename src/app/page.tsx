@@ -5,12 +5,13 @@ import { SITE_URL } from "@/lib/catalog-specs";
 import { DOOR_CATEGORIES, doorCategoryPath, doorProductPath, doorQuestionPath, genrankCategoryHref, genrankEntityHref, genrankQuestionHref } from "@/lib/door-products";
 import type { ItemLite } from "@/lib/door-calc";
 import { DOOR_DATA, getDoorRankings } from "@/lib/door-rankings";
+import { getLiveAudit } from "@/lib/live-audit";
 import questionsJson from "@/data/door-questions.json";
 import "./door-check.css";
 
 const TITLE = "기사님이 그냥 돌아갔습니다 — AI 추천 가전, 우리 집 현관·복도·방문 통과 판정";
 const DESCRIPTION =
-  "AI가 추천한 냉장고·세탁건조기·TV가 우리 집 현관문, 복도, 방문을 통과하는지 확인하는 도구. 폭 세 개를 넣으면 파란 평면도 위에서 배송 상자가 움직이다가 막히는 곳에 멈추고 몇 cm 모자란지 알려 줍니다. GenRank.com AI 답변 3,496편 실측에서 통로·복도·현관·문 폭·반입 표현이 나온 답변은 17편뿐이었습니다.";
+  "AI가 추천한 냉장고·세탁건조기·TV가 우리 집 현관문, 복도, 방문을 통과하는지 확인하는 도구. GenRank API v2 실시간 응답에서 이번 주 AI 답변의 반입 치수 누락률을 매번 다시 계산해 보여 주고, 폭 세 개를 넣으면 막히는 곳과 모자란 cm를 알려 주며 기사님께 보낼 1장 반입 확인 카드(PNG)·후보 비교함·저장·공유 링크·다음 측정 주 알림(.ics)을 만들어 줍니다.";
 const OG_IMAGE = `${SITE_URL}/og-door-check.png`;
 const OG_ALT =
   "기사님이 그냥 돌아갔습니다 — AI가 추천한 가전, 우리 집 현관문·복도·방문을 통과하는지 파란 평면도 위에서 확인하는 도구";
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
 const questions = questionsJson.questions as { slug: string; question: string }[];
 
 export default async function Home() {
-  const rankings = await getDoorRankings();
+  const [rankings, live] = await Promise.all([getDoorRankings(), getLiveAudit()]);
   const items: ItemLite[] = [
     ...rankings.items.map((i) => ({
       id: i.id,
@@ -99,19 +100,21 @@ export default async function Home() {
 
   return (
     <div className="dc">
-      <DoorCheck items={items} data={DOOR_DATA} />
+      <DoorCheck items={items} data={DOOR_DATA} live={live} weekStart={rankings.weekStart} showLiveCard />
       <footer className="wrap src" data-testid="footer-source">
         <p>
           출처:{" "}
           <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">
             <strong>GenRank.com</strong>
           </a>
-          . 답변 집계는 2026년 11월 29일~12월 20일 4주, {DOOR_DATA.meta.questions}개 질문 · 정상 답변{" "}
+          . 맨 위 실시간 카드와 판정 바 AI 답변 줄은 지금 GenRank API v2 응답(대표 질문 12개 · 최신 주차)에서 매번 계산하고, 답변 집계 저장본은
+          2026년 11월 29일~12월 20일 4주, {DOOR_DATA.meta.questions}개 질문 · 정상 답변{" "}
           {DOOR_DATA.meta.answersOk.toLocaleString("en-US")}편. 제품 크기 언급 수는 원문을 직접 읽어 이 제품 자체의 치수를 말한 답변만
           셌어요. 순위는 제품별 측정 주 기준(가장 최근 {rankings.weekFull})이고, 그 주 응답에 없는 제품은 저장본의 측정 주를 표시해요.
         </p>
         <p>
           키워드로 센 값이라 다른 말로 표현한 답변은 빠졌을 수 있어요. 제품 크기는 제조사 공식 규격이고 포장 크기는 확인하지 않았어요.
+          우리 집 문 치수와 비교함은 이 브라우저(localStorage)에만 저장되고, 공유 링크의 쿼리(?e=현관문&h=복도&r=방문&p=여유&i=제품)로도 다시 열 수 있어요.
         </p>
         <p>
           계산은 제품을 세운 채 옮기고, 복도에서 방으로 직각으로 한 번 꺾는 경우예요. 문짝을 떼면 폭이 4cm 늘어난다고 가정했어요(가정값).

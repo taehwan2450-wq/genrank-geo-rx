@@ -510,7 +510,7 @@
 .dc .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 2px solid var(--line);
   border-radius: 4px;
@@ -596,4 +596,457 @@
 .dc .src .nav-links a {
   color: var(--pad);
   font-weight: 600;
+}
+
+/* ── 2026-12-25 보강: 실시간 누락률 카드 · 검색/빈 상태 · 비교함 · 저장 · 공유 카드 ── */
+.dc .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.dc .head .concept {
+  justify-self: start;
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  opacity: 0.96;
+}
+.dc .cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dc .cta-card {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #10131c;
+  font-weight: 800;
+  text-align: start;
+}
+.dc .cta-ghost {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* 실시간 누락률 카드 */
+.dc .live {
+  background: #eef3ff;
+  border-bottom: 2px solid #c9d7f5;
+  padding-block: 22px 24px;
+}
+.dc .live.wrap {
+  max-width: none;
+  padding-inline: 0;
+}
+.dc .live-in {
+  max-width: 1160px;
+  margin: auto;
+  padding-inline: 18px;
+  display: grid;
+  gap: 8px;
+}
+.dc .live-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pad);
+  line-height: 1.4;
+}
+.dc .live h2 {
+  font-size: clamp(24px, 5.4vw, 34px);
+}
+.dc .live-big {
+  font-size: clamp(17px, 3.4vw, 23px);
+  line-height: 1.45;
+  font-weight: 600;
+}
+.dc .live-big b {
+  font-weight: 800;
+}
+.dc .live-omit {
+  font-size: clamp(17px, 3.4vw, 23px);
+  line-height: 1.4;
+  font-weight: 600;
+}
+.dc .live-omit b {
+  color: var(--redt);
+  font-weight: 800;
+}
+.dc .omit-bar {
+  position: relative;
+  height: 32px;
+  background: #d5e2fb;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 4px 0 2px;
+}
+.dc .omit-bar i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  min-width: 3px;
+}
+.dc .omit-bar span {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a0500;
+  font-size: 14px;
+  font-weight: 800;
+}
+.dc .live-terms {
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+.dc .live-meta {
+  font-size: 13.5px;
+  color: var(--mute);
+  line-height: 1.55;
+}
+.dc .live-meta a,
+.dc .live-link {
+  color: var(--pad);
+  font-weight: 700;
+}
+.dc .live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+.dc .live-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #10131c;
+  color: #ffffff;
+  font-weight: 700;
+}
+.dc .live-btn:disabled {
+  opacity: 0.6;
+}
+.dc .live-err-msg {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.dc .live-retry-note {
+  max-width: 1160px;
+  margin: auto;
+  padding: 8px 18px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--redt);
+}
+.dc .sk-line,
+.dc .sk-bar {
+  background: #c9d7f5;
+  border-radius: 4px;
+  animation: dc-pulse 1.2s ease-in-out infinite;
+}
+.dc .sk-lg {
+  height: 26px;
+  width: 74%;
+}
+.dc .sk-md {
+  height: 22px;
+  width: 46%;
+}
+.dc .sk-bar {
+  height: 32px;
+  width: 100%;
+}
+@keyframes dc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.dc .live-loading {
+  font-size: 14px;
+  color: var(--mute);
+  font-weight: 600;
+}
+
+/* 제품 검색·빈 상태 */
+.dc .search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dc .search-row input {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  font: inherit;
+  color: inherit;
+  appearance: none;
+}
+.dc .search-row button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  font-weight: 600;
+}
+.dc .empty-box {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 2px dashed var(--line);
+  border-radius: 4px;
+  background: #ffffff;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+.dc .empty-box b {
+  font-size: 16px;
+}
+.dc .empty-box p {
+  color: var(--mute);
+}
+.dc .empty-box button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  font-weight: 600;
+}
+
+/* 비교함 */
+.dc .basket-add {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+.dc .basket-add button {
+  justify-self: start;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--pad);
+  color: #ffffff;
+  font-weight: 800;
+}
+.dc .basket-add button:disabled {
+  background: #b9c3d6;
+  color: #ffffff;
+}
+.dc .basket-msg {
+  margin-top: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--redt);
+}
+.dc .basket {
+  padding-block: 0 30px;
+  display: grid;
+  gap: 10px;
+}
+.dc .basket-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 860px) {
+  .dc .basket-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.dc .basket-card {
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 14px;
+  background: #ffffff;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.dc .basket-card h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.dc .basket-card h3 small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.dc .basket-dims {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.dc .basket-verdict {
+  font-weight: 600;
+}
+.dc .basket-verdict.ok b {
+  color: #0f766e;
+}
+.dc .basket-verdict.no b {
+  color: var(--redt);
+}
+.dc .basket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.dc .basket-actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.dc .basket-actions button[aria-pressed="true"] {
+  background: var(--box);
+  border-color: var(--box);
+  color: #241503;
+}
+
+/* 저장 배지·초기화 */
+.dc .saved-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.dc .saved-note {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.dc .saved-row button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  font-weight: 600;
+}
+
+/* 메모 카드 안 보조 버튼 */
+.dc .card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.dc .card-actions button {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #241503;
+  color: #ffffff;
+  font-weight: 600;
+  justify-self: start;
+}
+.dc .card-link {
+  font-weight: 800;
+  color: #241503;
+}
+@media (min-width: 860px) {
+  .dc .card .card-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 기사님께 보낼 반입 확인 카드 미리보기 */
+.dc .card-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(16, 19, 28, 0.74);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+  color: #141413;
+}
+.dc .card-modal-in {
+  width: 100%;
+  max-width: 540px;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.dc .card-modal-in h2 {
+  font-size: 24px;
+}
+.dc .card-modal-in img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.dc .card-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dc .card-modal-actions a,
+.dc .card-modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.dc .card-modal-actions #card-download {
+  background: var(--pad);
+  border-color: var(--pad);
+  color: #ffffff;
 }

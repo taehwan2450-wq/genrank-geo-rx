@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DoorCheck from "@/components/DoorCheck";
 import { DOOR_DATA, getDoorRankings } from "@/lib/door-rankings";
+import { getLiveAudit } from "@/lib/live-audit";
 import { doorProductPath, doorQuestionPath, genrankQuestionHref } from "@/lib/door-products";
 import { ogImageUrl, ownItem, toItemLite } from "@/lib/door-view";
 import questionsJson from "@/data/door-questions.json";
@@ -132,6 +133,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
   const q = BY_SLUG[decodeSlug(slug)];
   if (!q) notFound();
   const rankings = await getDoorRankings();
+  const live = await getLiveAudit();
   const withMentions = rankings.items
     .map((i) => ({ item: i, mentions: q.products[i.slug]?.mentions ?? 0, size: q.products[i.slug]?.sizeMentions ?? 0 }))
     .filter((x) => x.mentions > 0)
@@ -153,6 +155,8 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
       <DoorCheck
         items={pickerItems}
         data={DOOR_DATA}
+        live={live}
+        weekStart={rankings.weekStart}
         initialItem={initial}
         showData={false}
         heading={{

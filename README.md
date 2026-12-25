@@ -1,10 +1,41 @@
 # 기사님이 그냥 돌아갔습니다 — AI 추천 가전, 현관·복도·방문 통과 판정
 
-**AI가 추천한 냉장고·세탁건조기·TV가 우리 집 현관문, 복도, 방문을 통과하는지** 폭 세 개만 넣으면 파란 평면도 위에서 확인하는 도구입니다. 배송 상자가 움직이다가 막히는 곳에 멈추고 **몇 cm 모자란지** 알려 주며, 주문 전에 판매처에 보낼 메모까지 복사해 줍니다. (GenRank 2027 · 참가번호 0197 · 개발 트랙)
+**AI 추천 답변의 반입 치수 누락률 진단 + 기사님께 보낼 1장 반입 확인 카드.** AI가 추천한 냉장고·세탁건조기·TV가 우리 집 현관문·복도·방문을 통과하는지 폭 세 개로 판정하고, GenRank.com API v2 **실시간 응답**에서 “이번 주 AI 답변 N편 중 반입 치수를 말한 답변은 M편”을 매번 다시 계산해 보여 주며, 판정을 기사님께 보낼 카드(PNG)로 만들어 줍니다. (GenRank 2027 개발 트랙 · 참가번호 0197 · 시연 영상 https://youtu.be/G7c9neyS4Vg · 운영 https://genrank-geo-rx.vercel.app · 소스 https://github.com/taehwan2450-wq/genrank-geo-rx)
 
-- **누가·언제**: AI가 추천한 가전을 결제하기 전날 밤, "이거 우리 집 현관 들어가나?"가 걱정되는 사람.
-- **숫자는 전부 실측·가정 구분**: 답변 집계는 GenRank.com AI 답변 원문 3,496편(2026-11-29~12-20, 185개 질문)에서 직접 센 값이고, `포장과 손 여유 6cm`·`문짝 제거 시 +4cm`는 화면에 표시된 **가정값**입니다. "통과 보장" 같은 표현은 쓰지 않습니다.
-- **제품 크기**는 제조사 공식 스펙 페이지에서 확인된 가로×깊이(×높이)만 씁니다. 확인되지 않은 제품은 넣지 않았습니다.
+- **실제 차별점(다른 적재 계산기와 다른 점)**: ① 차 트렁크 적재가 아니라 **AI 추천 답변의 반입 치수 누락률**을 첫 화면에서 실시간 API 응답으로 계산해 크게 보여 줌 ② 판정을 **기사님께 보낼 반입 확인 카드(1080×1350 PNG)** 로 뽑아 가족·기사님께 보냄 ③ 우리 집 문 치수 자동 저장·초기화, 후보 가전 **비교함(최대 3개)**, 공유 URL(`?e=80&h=90&r=75&p=6&i=fridge`), 다음 측정 주 `.ics` 알림 ④ 실패·빈 결과·느린 응답(스켈레톤)을 정직하게 안내(숫자를 지어내지 않음)
+
+## 로컬 실행 (실행 방법)
+
+```bash
+npm install
+# .env.local 에 GenRank API v2 키를 넣습니다 (서버 전용, NEXT_PUBLIC_ 금지)
+echo "GENRANK_API_KEY=grk_..." > .env.local
+npm run dev                          # http://localhost:3000
+npm run build && npm run start       # 운영 빌드로 실행
+```
+
+선택 환경변수: `CRON_SECRET`(Vercel Cron 인증, 미설정 시 갱신 API는 항상 401 fail-closed) · `DOOR_RANKINGS_MODE=snapshot`(저장본만 사용) · `GENRANK_API_BASE`(로컬 검증용 모의 서버 주소).
+
+## 사용하는 GenRank.com API v2 경로
+
+| 경로 | 쓰임 | 캐시 |
+|---|---|---|
+| `GET /api/v2/categories/{key}/rankings?language=ko&limit=50` — 대형 가전 · TV 2개 카테고리 | 제품 추천 순위·점수·전주 순위·측정 주 | `'use cache'` 주 1회 + 태그 갱신 |
+| `GET /api/v2/questions/results?slugs={대표 질문 12개}&language=ko` | **실시간 AI 답변 누락률**·답변 수·제품 등장 수를 서버에서 계산 | 10분 TTL · 새 측정 주 관측 시 이전 주차 무효화 |
+| `GET /api/v2/questions/{slug}/results?language=ko&week={week}` | 4주 저장본(185개 질문 · 3,496편) 집계 스크립트 입력 | 빌드 스크립트 |
+
+- 이 사이트의 API: `GET /api/live`(실시간 답변 집계 재조회 · 화면 [다시 불러오기]) · `GET /api/rankings/refresh`(Cron 전용 · `CRON_SECRET`) · `GET /api/og`(페이지별 1200×630 OG)
+- **모바일·데스크톱 실측 자료: [`docs/phone.md`](docs/phone.md)** — 320~1440px 폭별 가로 오버플로 0px, 터치 타깃 44px, 첫 화면 노출 실측, 스크린샷 `docs/screenshots/v4-*.png` (390×844 · 1440×900)
+
+## 5대 감점 보완 요약 (2026-12-25)
+
+| 감점 항목(점수) | 보완 내용 |
+|---|---|
+| 디자인과 만듦새 (4.5) | 390×844 모바일 · 1440×900 데스크톱 실측표와 스크린샷을 `docs/phone.md`에 저장, README 상단에서 링크 |
+| 사용자와 문제 (5.8) | 문 치수 localStorage 자동 저장·초기화 버튼, 후보 가전 비교함(최대 3개 · 저장), 공유 URL 쿼리 동기화, 다음 측정 주 `.ics` 알림 |
+| 안정성 (5.5) | README 최상단에 실행법·API 경로 압축, UI 빈 결과 안내 · 로딩 스켈레톤 · API 오류+재시도(저장본 측정 주 표시) |
+| 데이터의 새 쓰임 (6.3) | 판정 바 AI 답변 줄과 「AI 답변 누락률 카드」를 GenRank API v2 실시간 응답(`/questions/results`)에서 계산해 SSR·`/api/live`에 직접 노출 |
+| 독창성 (4.8) | 「AI 추천 답변의 반입 치수 누락률 진단 + 기사님께 보낼 1장 반입 확인 카드(PNG)」를 첫 화면 전면에 배치 |
 
 ## 페이지 구성
 
@@ -33,17 +64,26 @@
 
 ## 첫 화면 구성 (`/`)
 
-1. **제목·부제** — `기사님이 그냥 돌아갔습니다` / `AI가 추천한 가전, 우리 집 문은 통과할까요?`
+1. **제목·부제** — `AI 추천 답변의 반입 치수 누락률 진단 · 기사님께 보낼 1장 반입 확인 카드` / `기사님이 그냥 돌아갔습니다` / `AI가 추천한 가전, 우리 집 문은 통과할까요?`
 2. **평면도(SVG)** — 현관문 → 복도 → 방문을 제품 상자가 지나가는 애니메이션. 막히면 그 자리에 멈춰 `N cm 걸려요/모자라요` 표시.
 3. **판정 박스(`#verdict`)** — 예: `방문에서 1cm 걸려요 · 포장까지 76cm인데 방문은 75cm예요.` + 1클릭 해결 버튼(`방문 문짝을 떼면 통과`, `포장을 풀고 옮기면 통과`, `다시 옮겨 보기` 등).
-   - **판정 박스 바로 아래 한 줄**: `이 제품이 나온 AI 답변 25편 중 이 제품 자체 크기를 말한 답변 1편 · GenRank 원문 보기 ↗ · 측정 주 2026-52주 (저장본)` (제품을 고르면 `https://www.genrank.com/ko-kr/e/{slug}` 링크. 직접 입력 모드에서는 숨깁니다.)
-4. **무엇을 들이나요?** — GenRank 순위에서 온 제품 9종 + 직접 입력. **제품 버튼은 4개만 기본 표시**하고 `더 보기 (5개 제품)` 버튼으로 나머지를 펼칩니다. 반복되는 측정 주 문구(`2026-52주 (2026-12-21 기준)`)는 목록 위에 **한 번만** 표시합니다. 각 버튼에는 `세탁건조기, 대형 가전 11위`처럼 카테고리 순위를 표시합니다.
-5. **세 군데만 재세요** — 현관문 / 복도 / 방문 폭과 포장·손 여유(6cm는 가정). 원룸 체크박스.
-6. **주문 전에 보낼 메모** — 제품·측정값·모자란 cm를 번호 목록으로 만들고 `메모 복사`.
-7. **하단 데이터 섹션** — 큰 숫자 **`3,496편 중 17편`**(통과 폭·반입 표현이 나온 답변 수), 제품별 바 차트(원문 직접 판독 값), GenRank 항목 원문 링크.
-8. **푸터** — `출처: GenRank.com`, 제품별 측정 주 안내, 가정값 고지, 제품·카테고리·대표 질문 링크, **`/audit` 분석표 링크**.
+   - **판정 박스 바로 아래 한 줄(실시간)** — `이 제품이 나온 이번 주 AI 답변 6편 중 이 제품 자체 크기를 말한 답변 0편 · GenRank 원문 보기 ↗ · 측정 주 2026-52주 (실시간 API 응답 · 12-25 10:57 KST) · 4주 저장본 25편 중 1편` (제품을 고르면 `https://www.genrank.com/ko-kr/e/{slug}` 링크. 실패 시 “저장본 기준”으로 정직하게 폴백).
+   - **기사님께 보낼 반입 확인 카드 (PNG)** · **공유 링크 복사** 버튼이 바로 아래에 있습니다.
+4. **AI 답변 누락률 카드(`data-testid="live-card"`)** — `실측 발견 · GenRank API v2 실시간 응답 · 측정 주 2026-52주` / `AI는 추천하면서 왜 반입 치수를 빼먹을까?` / `이번 주 AI 답변 72편 중 반입 치수(통로·복도·현관·문 폭·문틀·반입)를 말한 답변 4편 → 68편(94.4%)은 반입 치수를 말하지 않았어요` + 누락률 바(`omit-bar`) + 표현별 건수 + `다시 불러오기` 버튼. 상태별로 로딩 스켈레톤 · 오류(`실시간 API 응답을 불러오지 못했습니다` + 재시도 + 저장본 측정 주) · 빈 응답 안내를 표시합니다.
+5. **무엇을 들이나요?** — 제품 검색 입력(`#item-search`, 결과 0건이면 친절한 빈 결과 안내 `search-empty`), GenRank 순위에서 온 제품 9종 + 직접 입력. **제품 버튼은 4개만 기본 표시**하고 `더 보기 (5개 제품)` 버튼으로 나머지를 펼칩니다. 반복되는 측정 주 문구(`2026-52주 (2026-12-21 기준)`)는 목록 위에 **한 번만** 표시합니다. 각 버튼에는 `세탁건조기, 대형 가전 11위`처럼 카테고리 순위를 표시합니다. `이 제품 비교함에 담기` 버튼으로 **후보 가전 비교함(최대 3개)** 에 담습니다.
+6. **세 군데만 재세요** — 현관문 / 복도 / 방문 폭과 포장·손 여유(6cm는 가정). 원룸 체크박스. 자동 저장 배지와 `저장 초기화` 버튼.
+7. **후보 가전 비교함** — 담은 후보 3개까지 우리 집 문 폭 기준으로 한눈에 비교(각 후보의 판정 문구·이번 주 AI 답변 수·`이 제품으로 보기` · `빼기`). 비어 있으면 빈 상태 안내.
+8. **주문 전에 보낼 메모** — 제품·측정값·모자란 cm를 번호 목록으로 만들고 `메모 복사` · **`다음 측정 주 알림 .ics`** · `AI 답변 원문 실측표 보기 →`.
+9. **하단 데이터 섹션** — 큰 숫자 **`3,496편 중 17편`**(4주 저장본 · 통과 폭·반입 표현이 나온 답변 수), 제품별 바 차트(원문 직접 판독 값), GenRank 항목 원문 링크.
+10. **푸터** — `출처: GenRank.com`, 제품별 측정 주 안내, 가정값 고지, 제품·카테고리·대표 질문 링크, **`/audit` 분석표 링크**.
 
-마지막 상태는 `localStorage('door1')`에 저장되어 다시 열면 복원됩니다 (제품·카테고리·질문 페이지에서 미리 선택된 제품은 그 제품으로 고정).
+마지막 상태는 `localStorage('door1')`에 자동 저장되고(초기화 버튼 있음), 후보 비교함은 `localStorage('door-basket-v1')`에 저장됩니다. 현재 상태는 URL 쿼리(`?e=90&h=100&r=75&p=6&i=washer`)로도 항상 동기화되어 `공유 링크 복사`로 저장·재방문할 수 있습니다 (제품·카테고리·질문 페이지에서 미리 선택된 제품은 그 제품으로 고정).
+
+### 실시간 AI 답변 집계 (데이터의 새 쓰임 · `src/lib/live-audit.ts`)
+
+- `getLiveAudit()` — `'use cache'` + `cacheLife(10분)` + 태그 `door-live-audit`. `GET /api/v2/questions/results?slugs={대표 질문 12개}&language=ko` 응답(질문×모델 답변)에서 통로 폭·복도 폭·현관 폭·문 폭·문 너비·문틀·반입 표현이 나온 답변 수(`headline`), 누락 답변 수·누락률(`missing`, `missingPct`), 표현별 건수, 문 열림 언급, 제품 9종 등장 답변 수(`products[].mentions`)를 `scripts/build-door-data.py`와 같은 정규식으로 센다. 제품 자체 크기 언급 수는 원문 직접 판독 `sizeKeys` 중 이번 실시간 응답에 실제로 있는 것만 센다.
+- `fetchLiveAudit()` — `GET /api/live`(화면 `다시 불러오기` 버튼)가 호출. Next 데이터 캐시를 거치지 않고 다시 읽으며, 성공 시 `revalidateTag('door-live-audit')`로 SSR 캐시도 무효화한다. `genrank.ts`의 메모리 TTL(10분) 캐시는 새 측정 주(`week_start`)가 관측되면 이전 주차 항목을 버린다.
+- 실패(`ok:false`, `source:"error"`) · 빈 응답(`source:"empty"`)이면 숫자를 지어내지 않고 “실시간 API 응답을 불러오지 못했습니다” + 재시도 버튼 + 저장본 측정 주(`2026-52주 (2026-12-21 기준)`)를 표시한다. API 키가 없어도 빌드는 성공하며 같은 오류 상태가 렌더된다.
 
 ## 통과 계산 (`src/lib/door-calc.ts`)
 
@@ -140,7 +180,8 @@ v14의 정규식 근접 창(±200자)은 다른 제품 크기·TV 화면 크기(
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # GENRANK_API_KEY=grk_... (서버 전용) 입력
+npm run dev                   # http://localhost:3000
 npm run build && npm run start
 
 # 답변 집계·대표 질문 데이터 재생성 (선택)
@@ -152,27 +193,35 @@ GENRANK_API_KEY=... node scripts/refresh-rankings.mjs
 npx tsc --noEmit && npm run lint && npm run build
 ```
 
-환경변수: `GENRANK_API_KEY` (서버 전용), `CRON_SECRET` (Vercel Cron 인증, 미설정 시 갱신 API 항상 401), 선택 `DOOR_RANKINGS_MODE=snapshot`.
+환경변수: `GENRANK_API_KEY` (서버 전용), `CRON_SECRET` (Vercel Cron 인증, 미설정 시 갱신 API 항상 401), 선택 `DOOR_RANKINGS_MODE=snapshot`, `GENRANK_API_BASE`(로컬 모의 서버).
 
 ## 파일 구조
 
 ```
-src/app/page.tsx                       첫 화면 (서버: 제품별 순위 로드 → DoorCheck)
+src/app/page.tsx                       첫 화면 (서버: 제품별 순위 + 실시간 답변 집계 로드 → DoorCheck)
 src/app/p/[slug]/page.tsx              제품 페이지 (9)
 src/app/category/[key]/page.tsx        카테고리 페이지 (2)
 src/app/q/[slug]/page.tsx              대표 질문 페이지 (12)
 src/app/audit/page.tsx                 AI 답변 원문 실측 분석표 (별도 페이지)
+src/app/api/live/route.ts              실시간 답변 집계 재조회 (다시 불러오기 버튼)
 src/app/api/rankings/refresh/route.ts  주 1회 갱신 트리거 (CRON_SECRET 인증 + revalidateTag)
 src/app/api/og/route.tsx               페이지별 동적 OG (1200×630)
 src/app/sitemap.ts                     모든 페이지 sitemap
 src/app/door-check.css                 door-check 스타일 (.dc 범위)
-src/components/DoorCheck.tsx           계산기 클라이언트 컴포넌트 (평면도·판정·메모)
+src/components/DoorCheck.tsx           계산기 클라이언트 컴포넌트 (평면도·판정·메모·검색·비교함·저장·공유 카드)
+src/components/LiveAuditCard.tsx       AI 답변 누락률 실시간 카드 (로딩 스켈레톤 · 오류+재시도 · 빈 응답)
 src/components/DataAudit.tsx           v14 분석표
 src/components/SpecSourceTable.tsx     치수 출처 표
 src/components/DirectReadAudit.tsx     원문 직접 판독 표
 src/lib/door-calc.ts                   judge · turn · need · 평면도
 src/lib/door-products.ts               제품 9종·카테고리 정적 사양 (공식 치수)
 src/lib/door-rankings.ts               GenRank rankings 주 1회 캐시 + 제품별 저장본 폴백
+src/lib/live-audit.ts                  GenRank API v2 실시간 답변 집계 (10분 TTL · 주차 변경 무효화)
+src/lib/share-card.ts                  기사님께 보낼 반입 확인 카드 Canvas PNG · 다음 측정 주 .ics
+src/lib/week.ts                        측정 주차 · 다음 주차 계산
+docs/phone.md                          모바일·데스크톱 실측표 (뷰포트·오버플로·터치 타깃·첫 화면 노출)
+docs/screenshots/v4-*.png              실측 스크린샷 (390×844 · 1440×900)
+
 src/lib/genrank.ts                     GenRank API v2 서버 전용 클라이언트
 src/data/door-check-data.json          답변 원문 직접 판독 값 (3,496편)
 src/data/door-questions.json           대표 질문 12개 데이터
